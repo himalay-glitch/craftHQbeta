@@ -1,0 +1,849 @@
+/* Motion for the story page's scenes. Two parts.
+
+   1. Shared: a few repeats that OutputCards.tsx borrows for its own pictures (a page's lines writing in, the sweep over
+      a preview that's starting, the cursor in a live build). `.hold` on a wrapper stops them ("Pause animations" or
+      reduced motion), showing the finished picture. Keep these names: OutputCards depends on them.
+
+   2. Scenes: the Status box's scene for each status (StatusScene.tsx). One set of keyframes per moving part, all
+      written as percentages of the same loop, so a scene's parts stay in step: the pen is always at the end of the
+      line it's writing, a tick lands as the reading line leaves. Loops rise in and lift away instead of snapping back
+      to the start. One-offs play once as the story arrives and hold their last frame. With no animation at all
+      (paused, or reduced motion) every part rests on its finished picture, and what only exists in motion (the pen, the
+      caret, a scan line, a ripple) isn't shown. */
+
+/* ---- 1. Shared ---- */
+
+.write {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation-duration: 3.4s;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+
+.write.s0 { animation-name: write0; }
+.write.s1 { animation-name: write1; }
+.write.s2 { animation-name: write2; }
+.write.s3 { animation-name: write3; }
+.write.s4 { animation-name: write4; }
+.write.s5 { animation-name: write5; }
+
+/* Each starts 10% after the one before, draws in 14%, holds, and all clear together at the end of the loop. */
+@keyframes write0 { 0% { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } 14% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes write1 { 0%, 10% { stroke-dashoffset: 1; opacity: 0; } 11% { opacity: 1; } 24% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes write2 { 0%, 20% { stroke-dashoffset: 1; opacity: 0; } 21% { opacity: 1; } 34% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes write3 { 0%, 30% { stroke-dashoffset: 1; opacity: 0; } 31% { opacity: 1; } 44% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes write4 { 0%, 40% { stroke-dashoffset: 1; opacity: 0; } 41% { opacity: 1; } 54% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes write5 { 0%, 50% { stroke-dashoffset: 1; opacity: 0; } 51% { opacity: 1; } 64% { stroke-dashoffset: 0; } 88% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+
+/* The cursor in a live build. */
+.blink {
+  animation: blink 1s steps(1, end) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* A line sweeping down over a preview that's starting, and back. */
+.sweep {
+  animation: sweep 2.6s ease-in-out infinite;
+}
+@keyframes sweep {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(52px); }
+}
+
+.hold .write,
+.hold .blink,
+.hold .sweep {
+  animation: none;
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transform: translateY(26px);
+}
+.hold .write,
+.hold .blink {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .write,
+  .blink,
+  .sweep {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+/* ---- 2. Scenes ---- */
+
+@keyframes writingPage {
+  0% { opacity: 0; transform: translateY(2.5px); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  5% { opacity: 1; transform: translateY(0); }
+  90% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+  97%, 100% { opacity: 0; transform: translateY(-2.5px); }
+}
+.writingPage { animation: writingPage 5.2s linear infinite both; }
+@keyframes writingTitle {
+  0%, 6% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  6.5% { opacity: 1; }
+  13% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.writingTitle { stroke-dasharray: 1.02 1; animation: writingTitle 5.2s linear infinite both; }
+@keyframes writingL1 {
+  0%, 16% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  16.5% { opacity: 1; }
+  26% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.writingL1 { stroke-dasharray: 1.02 1; animation: writingL1 5.2s linear infinite both; }
+@keyframes writingL2 {
+  0%, 28% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  28.5% { opacity: 1; }
+  36% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.writingL2 { stroke-dasharray: 1.02 1; animation: writingL2 5.2s linear infinite both; }
+@keyframes writingSub {
+  0%, 40% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  40.5% { opacity: 1; }
+  46% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.writingSub { stroke-dasharray: 1.02 1; animation: writingSub 5.2s linear infinite both; }
+@keyframes writingL3 {
+  0%, 48% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  48.5% { opacity: 1; }
+  58% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.writingL3 { stroke-dasharray: 1.02 1; animation: writingL3 5.2s linear infinite both; }
+@keyframes writingL4 {
+  0%, 60% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  60.5% { opacity: 1; }
+  67% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.writingL4 { stroke-dasharray: 1.02 1; animation: writingL4 5.2s linear infinite both; }
+@keyframes writingB0 {
+  0%, 15% { opacity: 0; transform: scale(0.3); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  18% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.writingB0 { transform-box: fill-box; transform-origin: center; animation: writingB0 5.2s linear infinite both; }
+@keyframes writingB1 {
+  0%, 27% { opacity: 0; transform: scale(0.3); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  30% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.writingB1 { transform-box: fill-box; transform-origin: center; animation: writingB1 5.2s linear infinite both; }
+@keyframes writingB2 {
+  0%, 47% { opacity: 0; transform: scale(0.3); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  50% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.writingB2 { transform-box: fill-box; transform-origin: center; animation: writingB2 5.2s linear infinite both; }
+@keyframes writingB3 {
+  0%, 59% { opacity: 0; transform: scale(0.3); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  62% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.writingB3 { transform-box: fill-box; transform-origin: center; animation: writingB3 5.2s linear infinite both; }
+@keyframes writingPen {
+  0% { transform: translate(42px, 24px); opacity: 0; }
+  4% { transform: translate(42px, 24px); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  6% { transform: translate(42px, 24px); opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  13% { transform: translate(62px, 24px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  16% { transform: translate(49px, 35px); opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  26% { transform: translate(76px, 35px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  28% { transform: translate(49px, 43px); opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  36% { transform: translate(70px, 43px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  40% { transform: translate(42px, 54px); opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  46% { transform: translate(56px, 54px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  48% { transform: translate(49px, 63px); opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  58% { transform: translate(74px, 63px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  60% { transform: translate(49px, 71px); opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  67% { transform: translate(66px, 71px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  74% { transform: translate(80px, 58px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+  80% { transform: translate(84px, 54px); opacity: 0; }
+  100% { transform: translate(84px, 54px); opacity: 0; }
+}
+.writingPen { opacity: 0; animation: writingPen 5.2s linear infinite both; }
+@keyframes codingBody {
+  0% { opacity: 0; transform: translateY(2px); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  5% { opacity: 1; transform: translateY(0); }
+  90% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+  97%, 100% { opacity: 0; transform: translateY(-2px); }
+}
+.codingBody { animation: codingBody 5.6s linear infinite both; }
+@keyframes codingS0 {
+  0%, 7% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: linear; }
+  7.5% { opacity: 1; }
+  11.24% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.codingS0 { stroke-dasharray: 1.02 1; animation: codingS0 5.6s linear infinite both; }
+@keyframes codingS1 {
+  0%, 12.65% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: linear; }
+  13.15% { opacity: 1; }
+  19% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.codingS1 { stroke-dasharray: 1.02 1; animation: codingS1 5.6s linear infinite both; }
+@keyframes codingS2 {
+  0%, 21% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: linear; }
+  21.5% { opacity: 1; }
+  25.36% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.codingS2 { stroke-dasharray: 1.02 1; animation: codingS2 5.6s linear infinite both; }
+@keyframes codingS3 {
+  0%, 26.82% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: linear; }
+  27.32% { opacity: 1; }
+  29.73% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.codingS3 { stroke-dasharray: 1.02 1; animation: codingS3 5.6s linear infinite both; }
+@keyframes codingS4 {
+  0%, 31.18% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: linear; }
+  31.68% { opacity: 1; }
+  37% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.codingS4 { stroke-dasharray: 1.02 1; animation: codingS4 5.6s linear infinite both; }
+@keyframes codingS5 {
+  0%, 39% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: linear; }
+  39.5% { opacity: 1; }
+  45.75% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.codingS5 { stroke-dasharray: 1.02 1; animation: codingS5 5.6s linear infinite both; }
+@keyframes codingS6 {
+  0%, 47.25% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: linear; }
+  47.75% { opacity: 1; }
+  51% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.codingS6 { stroke-dasharray: 1.02 1; animation: codingS6 5.6s linear infinite both; }
+@keyframes codingS7 {
+  0%, 53% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: linear; }
+  53.5% { opacity: 1; }
+  57.87% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.codingS7 { stroke-dasharray: 1.02 1; animation: codingS7 5.6s linear infinite both; }
+@keyframes codingS8 {
+  0%, 59.26% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: linear; }
+  59.76% { opacity: 1; }
+  69% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.codingS8 { stroke-dasharray: 1.02 1; animation: codingS8 5.6s linear infinite both; }
+@keyframes codingS9 {
+  0%, 71% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: linear; }
+  71.5% { opacity: 1; }
+  74% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.codingS9 { stroke-dasharray: 1.02 1; animation: codingS9 5.6s linear infinite both; }
+@keyframes codingCaret {
+  0% { transform: translate(27px, 33px); opacity: 0; }
+  5% { transform: translate(27px, 33px); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  7% { transform: translate(27px, 33px); opacity: 1; animation-timing-function: linear; }
+  19% { transform: translate(64px, 33px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  21% { transform: translate(33px, 41px); opacity: 1; animation-timing-function: linear; }
+  37% { transform: translate(80px, 41px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  39% { transform: translate(33px, 49px); opacity: 1; animation-timing-function: linear; }
+  51% { transform: translate(68px, 49px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  53% { transform: translate(39px, 57px); opacity: 1; animation-timing-function: linear; }
+  69% { transform: translate(88px, 57px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  71% { transform: translate(27px, 65px); opacity: 1; animation-timing-function: linear; }
+  74% { transform: translate(34px, 65px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  77% { transform: translate(34px, 65px); opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  80% { transform: translate(34px, 65px); opacity: 0.15; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  83% { transform: translate(34px, 65px); opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  86% { transform: translate(34px, 65px); opacity: 0.15; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  89% { transform: translate(34px, 65px); opacity: 1; }
+  100% { transform: translate(34px, 65px); opacity: 1; }
+}
+.codingCaret { opacity: 0; animation: codingCaret 5.6s linear infinite both; }
+@keyframes codingBand {
+  0%, 4% { opacity: 0; transform: translateY(33px); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  6% { opacity: 1; transform: translateY(33px); }
+  20% { opacity: 1; transform: translateY(33px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  20% { opacity: 1; transform: translateY(41px); }
+  38% { opacity: 1; transform: translateY(41px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  38% { opacity: 1; transform: translateY(49px); }
+  52% { opacity: 1; transform: translateY(49px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  52% { opacity: 1; transform: translateY(57px); }
+  70% { opacity: 1; transform: translateY(57px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  70% { opacity: 1; transform: translateY(65px); }
+  75% { opacity: 1; transform: translateY(65px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  89% { opacity: 1; transform: translateY(65px); }
+  100% { opacity: 1; transform: translateY(65px); }
+}
+.codingBand { opacity: 0; animation: codingBand 5.6s linear infinite both; }
+@keyframes screensMarks {
+  0%, 92% { opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+  98%, 100% { opacity: 0; }
+}
+.screensMarks { animation: screensMarks 5.4s linear infinite both; }
+@keyframes screensFrameA {
+  0%, 3% { opacity: 0; transform: scale(1.06); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  8% { opacity: 1; transform: scale(1); }
+  37% { opacity: 1; transform: scale(1); animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+  41%, 100% { opacity: 0; transform: scale(1); }
+}
+.screensFrameA { opacity: 0; transform-box: fill-box; transform-origin: center; animation: screensFrameA 5.4s linear infinite both; }
+@keyframes screensScanA {
+  0%, 7% { opacity: 0; transform: translateY(0); }
+  9% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  35% { opacity: 1; transform: translateY(50px); }
+  38%, 100% { opacity: 0; transform: translateY(50px); }
+}
+.screensScanA { opacity: 0; animation: screensScanA 5.4s linear infinite both; }
+@keyframes screensTickA {
+  0%, 37% { opacity: 0; transform: scale(0.4); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  43% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.screensTickA { transform-box: fill-box; transform-origin: center; animation: screensTickA 5.4s linear infinite both; }
+@keyframes screensFrameB {
+  0%, 45% { opacity: 0; transform: scale(1.06); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  50% { opacity: 1; transform: scale(1); }
+  79% { opacity: 1; transform: scale(1); animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+  83%, 100% { opacity: 0; transform: scale(1); }
+}
+.screensFrameB { opacity: 0; transform-box: fill-box; transform-origin: center; animation: screensFrameB 5.4s linear infinite both; }
+@keyframes screensScanB {
+  0%, 49% { opacity: 0; transform: translateY(0); }
+  51% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  77% { opacity: 1; transform: translateY(60px); }
+  80%, 100% { opacity: 0; transform: translateY(60px); }
+}
+.screensScanB { opacity: 0; animation: screensScanB 5.4s linear infinite both; }
+@keyframes screensTickB {
+  0%, 79% { opacity: 0; transform: scale(0.4); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  85% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.screensTickB { transform-box: fill-box; transform-origin: center; animation: screensTickB 5.4s linear infinite both; }
+@keyframes reviewMarks {
+  0%, 92% { opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+  98%, 100% { opacity: 0; }
+}
+.reviewMarks { animation: reviewMarks 5.4s linear infinite both; }
+@keyframes reviewT0 {
+  0%, 13% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  13.5% { opacity: 1; }
+  19% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.reviewT0 { stroke-dasharray: 1.02 1; animation: reviewT0 5.4s linear infinite both; }
+@keyframes reviewT1 {
+  0%, 29% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  29.5% { opacity: 1; }
+  35% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.reviewT1 { stroke-dasharray: 1.02 1; animation: reviewT1 5.4s linear infinite both; }
+@keyframes reviewT2 {
+  0%, 45% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  45.5% { opacity: 1; }
+  51% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.reviewT2 { stroke-dasharray: 1.02 1; animation: reviewT2 5.4s linear infinite both; }
+@keyframes reviewT3 {
+  0%, 61% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  61.5% { opacity: 1; }
+  67% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.reviewT3 { stroke-dasharray: 1.02 1; animation: reviewT3 5.4s linear infinite both; }
+@keyframes reviewT4 {
+  0%, 77% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  77.5% { opacity: 1; }
+  83% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.reviewT4 { stroke-dasharray: 1.02 1; animation: reviewT4 5.4s linear infinite both; }
+@keyframes reviewBand {
+  0%, 4% { opacity: 0; transform: translateY(33px); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  7% { opacity: 1; transform: translateY(33px); }
+  7% { opacity: 1; transform: translateY(33px); }
+  19% { opacity: 1; transform: translateY(33px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  23% { opacity: 1; transform: translateY(41px); }
+  35% { opacity: 1; transform: translateY(41px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  39% { opacity: 1; transform: translateY(49px); }
+  51% { opacity: 1; transform: translateY(49px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  55% { opacity: 1; transform: translateY(57px); }
+  67% { opacity: 1; transform: translateY(57px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  71% { opacity: 1; transform: translateY(65px); }
+  83% { opacity: 1; transform: translateY(65px); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  88%, 100% { opacity: 0; transform: translateY(65px); }
+}
+.reviewBand { opacity: 0; animation: reviewBand 5.4s linear infinite both; }
+@keyframes verifyMarks {
+  0%, 93% { opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+  98%, 100% { opacity: 0; }
+}
+.verifyMarks { animation: verifyMarks 5.6s linear infinite both; }
+@keyframes verifyGlass {
+  0% { transform: translate(106px, 18px); opacity: 0; }
+  4% { transform: translate(106px, 18px); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  7% { transform: translate(104px, 20px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  14% { transform: translate(66px, 33px); opacity: 1; }
+  25% { transform: translate(66px, 33px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  35% { transform: translate(60px, 47px); opacity: 1; }
+  47% { transform: translate(60px, 47px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  57% { transform: translate(64px, 61px); opacity: 1; }
+  69% { transform: translate(64px, 61px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  78% { transform: translate(100px, 68px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+  84% { transform: translate(104px, 70px); opacity: 0; }
+  100% { transform: translate(104px, 70px); opacity: 0; }
+}
+.verifyGlass { opacity: 0; animation: verifyGlass 5.6s linear infinite both; }
+@keyframes verifyBox0 {
+  0%, 17% { opacity: 0; transform: scale(0.4); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  22% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.verifyBox0 { transform-box: fill-box; transform-origin: center; animation: verifyBox0 5.6s linear infinite both; }
+@keyframes verifyTick0 {
+  0%, 20% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  20.5% { opacity: 1; }
+  26% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.verifyTick0 { stroke-dasharray: 1.02 1; animation: verifyTick0 5.6s linear infinite both; }
+@keyframes verifyBox1 {
+  0%, 39% { opacity: 0; transform: scale(0.4); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  44% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.verifyBox1 { transform-box: fill-box; transform-origin: center; animation: verifyBox1 5.6s linear infinite both; }
+@keyframes verifyTick1 {
+  0%, 42% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  42.5% { opacity: 1; }
+  48% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.verifyTick1 { stroke-dasharray: 1.02 1; animation: verifyTick1 5.6s linear infinite both; }
+@keyframes verifyBox2 {
+  0%, 61% { opacity: 0; transform: scale(0.4); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  66% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.verifyBox2 { transform-box: fill-box; transform-origin: center; animation: verifyBox2 5.6s linear infinite both; }
+@keyframes verifyTick2 {
+  0%, 64% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  64.5% { opacity: 1; }
+  70% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.verifyTick2 { stroke-dasharray: 1.02 1; animation: verifyTick2 5.6s linear infinite both; }
+@keyframes verifySeal {
+  0%, 76% { opacity: 0; transform: scale(0.4); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  83% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.verifySeal { transform-box: fill-box; transform-origin: center; animation: verifySeal 5.6s linear infinite both; }
+@keyframes verifySealTick {
+  0%, 81% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  81.5% { opacity: 1; }
+  88% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.verifySealTick { stroke-dasharray: 1.02 1; animation: verifySealTick 5.6s linear infinite both; }
+@keyframes emptyIn {
+  0% { opacity: 0; transform: translate(0px, 3px); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  100% { opacity: 1; transform: translate(0, 0); }
+  100% { opacity: 1; transform: translate(0, 0); }
+}
+.emptyIn { animation: emptyIn 0.5s linear 1 both; }
+@keyframes askLine {
+  0%, 4% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  4.5% { opacity: 1; }
+  28% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.askLine { stroke-dasharray: 1.02 1; animation: askLine 1.5s linear 1 both; }
+@keyframes askBubble {
+  0%, 20% { opacity: 0; transform: scale(0.5); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  50% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.askBubble { transform-box: fill-box; transform-origin: 0% 85%; animation: askBubble 1.5s linear 1 both; }
+@keyframes askGlyph {
+  0%, 46% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  46.5% { opacity: 1; }
+  76% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.askGlyph { stroke-dasharray: 1.02 1; animation: askGlyph 1.5s linear 1 both; }
+@keyframes askDot {
+  0%, 72% { opacity: 0; transform: scale(0.3); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  88% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.askDot { transform-box: fill-box; transform-origin: center; animation: askDot 1.5s linear 1 both; }
+@keyframes planL0 {
+  0%, 2% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  2.5% { opacity: 1; }
+  14% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.planL0 { stroke-dasharray: 1.02 1; animation: planL0 1.6s linear 1 both; }
+@keyframes planL1 {
+  0%, 9% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  9.5% { opacity: 1; }
+  21% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.planL1 { stroke-dasharray: 1.02 1; animation: planL1 1.6s linear 1 both; }
+@keyframes planL2 {
+  0%, 16% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  16.5% { opacity: 1; }
+  28% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.planL2 { stroke-dasharray: 1.02 1; animation: planL2 1.6s linear 1 both; }
+@keyframes planL3 {
+  0%, 23% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  23.5% { opacity: 1; }
+  35% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.planL3 { stroke-dasharray: 1.02 1; animation: planL3 1.6s linear 1 both; }
+@keyframes planL4 {
+  0%, 30% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  30.5% { opacity: 1; }
+  42% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.planL4 { stroke-dasharray: 1.02 1; animation: planL4 1.6s linear 1 both; }
+@keyframes planSeal {
+  0%, 46% { opacity: 0; transform: scale(1.35); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  66% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.planSeal { transform-box: fill-box; transform-origin: center; animation: planSeal 1.6s linear 1 both; }
+@keyframes planTick {
+  0%, 62% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  62.5% { opacity: 1; }
+  84% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.planTick { stroke-dasharray: 1.02 1; animation: planTick 1.6s linear 1 both; }
+@keyframes planRing {
+  0%, 64% { opacity: 0; transform: scale(1); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  64.5% { opacity: 0.55; }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+.planRing { opacity: 0; transform-box: fill-box; transform-origin: center; animation: planRing 1.6s linear 1 both; }
+@keyframes queueGhost0 {
+  0% { opacity: 0; transform: translate(-6px, 0px); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  26% { opacity: 1; transform: translate(0, 0); }
+  100% { opacity: 1; transform: translate(0, 0); }
+}
+.queueGhost0 { animation: queueGhost0 1.4s linear 1 both; }
+@keyframes queueGhost1 {
+  0%, 8% { opacity: 0; transform: translate(-6px, 0px); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  34% { opacity: 1; transform: translate(0, 0); }
+  100% { opacity: 1; transform: translate(0, 0); }
+}
+.queueGhost1 { animation: queueGhost1 1.4s linear 1 both; }
+@keyframes queueBench {
+  0%, 4% { opacity: 0; transform: scale(0.7); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  34% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.queueBench { transform-box: fill-box; transform-origin: center; animation: queueBench 1.4s linear 1 both; }
+@keyframes queueCard {
+  0%, 16% { opacity: 0; transform: translate(-28px, 0px); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  62% { opacity: 1; transform: translate(0, 0); }
+  100% { opacity: 1; transform: translate(0, 0); }
+}
+.queueCard { animation: queueCard 1.4s linear 1 both; }
+@keyframes queueNext {
+  0%, 62% { opacity: 0; transform: translate(-4px, 0px); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  86% { opacity: 1; transform: translate(0, 0); }
+  100% { opacity: 1; transform: translate(0, 0); }
+}
+.queueNext { animation: queueNext 1.4s linear 1 both; }
+@keyframes tryPointer {
+  0%, 12% { opacity: 0; transform: translate(26px, 14px) scale(1); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  16% { opacity: 1; }
+  58% { opacity: 1; transform: translate(0, 0) scale(1); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  66% { transform: translate(0, 0) scale(0.88); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  78% { transform: translate(0, 0) scale(1); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+.tryPointer { transform-box: fill-box; transform-origin: 0 0; animation: tryPointer 1.8s linear 1 both; }
+@keyframes tryButton {
+  0%, 60% { transform: scale(1); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  68% { transform: scale(0.94); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  80%, 100% { transform: scale(1); }
+}
+.tryButton { transform-box: fill-box; transform-origin: center; animation: tryButton 1.8s linear 1 both; }
+@keyframes tryRipple {
+  0%, 64% { opacity: 0; transform: scale(1); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  64.5% { opacity: 0.55; }
+  100% { opacity: 0; transform: scale(2.0); }
+}
+.tryRipple { opacity: 0; transform-box: fill-box; transform-origin: center; animation: tryRipple 1.8s linear 1 both; }
+@keyframes mergeMain {
+  0% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  0.5% { opacity: 1; }
+  28% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.mergeMain { stroke-dasharray: 1.02 1; animation: mergeMain 1.6s linear 1 both; }
+@keyframes mergeBranch {
+  0%, 16% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  16.5% { opacity: 1; }
+  58% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.mergeBranch { stroke-dasharray: 1.02 1; animation: mergeBranch 1.6s linear 1 both; }
+@keyframes mergeC0 {
+  0%, 36% { opacity: 0; transform: scale(0.3); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  50% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.mergeC0 { transform-box: fill-box; transform-origin: center; animation: mergeC0 1.6s linear 1 both; }
+@keyframes mergeC1 {
+  0%, 46% { opacity: 0; transform: scale(0.3); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  60% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.mergeC1 { transform-box: fill-box; transform-origin: center; animation: mergeC1 1.6s linear 1 both; }
+@keyframes mergeTarget {
+  0%, 60% { opacity: 0; transform: scale(0.4); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  80% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.mergeTarget { transform-box: fill-box; transform-origin: center; animation: mergeTarget 1.6s linear 1 both; }
+@keyframes mergePulse {
+  0%, 78% { opacity: 0; transform: scale(1); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  78.5% { opacity: 0.55; }
+  100% { opacity: 0; transform: scale(1.9); }
+}
+.mergePulse { opacity: 0; transform-box: fill-box; transform-origin: center; animation: mergePulse 1.6s linear 1 both; }
+@keyframes mergeTick {
+  0%, 74% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  74.5% { opacity: 1; }
+  92% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.mergeTick { stroke-dasharray: 1.02 1; animation: mergeTick 1.6s linear 1 both; }
+@keyframes doneRing {
+  0% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  0.5% { opacity: 1; }
+  50% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.doneRing { stroke-dasharray: 1.02 1; animation: doneRing 1.4s linear 1 both; }
+@keyframes doneTick {
+  0%, 42% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  42.5% { opacity: 1; }
+  78% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.doneTick { stroke-dasharray: 1.02 1; animation: doneTick 1.4s linear 1 both; }
+@keyframes doneRipple {
+  0%, 70% { opacity: 0; transform: scale(1); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  70.5% { opacity: 0.4; }
+  100% { opacity: 0; transform: scale(1.25); }
+}
+.doneRipple { opacity: 0; transform-box: fill-box; transform-origin: center; animation: doneRipple 1.4s linear 1 both; }
+@keyframes stuckSign {
+  0% { opacity: 0; transform: scale(0.7); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  28% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.stuckSign { transform-box: fill-box; transform-origin: center; animation: stuckSign 1.4s linear 1 both; }
+@keyframes stuckBar {
+  0%, 22% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  22.5% { opacity: 1; }
+  46% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.stuckBar { stroke-dasharray: 1.02 1; animation: stuckBar 1.4s linear 1 both; }
+@keyframes stuckDot {
+  0%, 42% { opacity: 0; transform: scale(0.3); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  56% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.stuckDot { transform-box: fill-box; transform-origin: center; animation: stuckDot 1.4s linear 1 both; }
+@keyframes stuckShake {
+  0%, 50% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  59% { transform: rotate(-6deg); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  69% { transform: rotate(4.5deg); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  79% { transform: rotate(-2.5deg); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  89% { transform: rotate(1deg); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  100% { transform: rotate(0deg); }
+}
+.stuckShake { transform-box: fill-box; transform-origin: 50% 100%; animation: stuckShake 1.4s linear 1 both; }
+@keyframes cancelRing {
+  0% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  0.5% { opacity: 1; }
+  55% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.cancelRing { stroke-dasharray: 1.02 1; animation: cancelRing 1.2s linear 1 both; }
+@keyframes cancelSlash {
+  0%, 45% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  45.5% { opacity: 1; }
+  90% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.cancelSlash { stroke-dasharray: 1.02 1; animation: cancelSlash 1.2s linear 1 both; }
+
+/* "Pause animations" stops what repeats; each part then rests on its finished picture. */
+.hold .writingPage,
+.hold .writingTitle,
+.hold .writingL1,
+.hold .writingL2,
+.hold .writingSub,
+.hold .writingL3,
+.hold .writingL4,
+.hold .writingB0,
+.hold .writingB1,
+.hold .writingB2,
+.hold .writingB3,
+.hold .writingPen,
+.hold .codingBody,
+.hold .codingS0,
+.hold .codingS1,
+.hold .codingS2,
+.hold .codingS3,
+.hold .codingS4,
+.hold .codingS5,
+.hold .codingS6,
+.hold .codingS7,
+.hold .codingS8,
+.hold .codingS9,
+.hold .codingCaret,
+.hold .codingBand,
+.hold .screensMarks,
+.hold .screensFrameA,
+.hold .screensScanA,
+.hold .screensTickA,
+.hold .screensFrameB,
+.hold .screensScanB,
+.hold .screensTickB,
+.hold .reviewMarks,
+.hold .reviewT0,
+.hold .reviewT1,
+.hold .reviewT2,
+.hold .reviewT3,
+.hold .reviewT4,
+.hold .reviewBand,
+.hold .verifyMarks,
+.hold .verifyGlass,
+.hold .verifyBox0,
+.hold .verifyTick0,
+.hold .verifyBox1,
+.hold .verifyTick1,
+.hold .verifyBox2,
+.hold .verifyTick2,
+.hold .verifySeal,
+.hold .verifySealTick {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .writingPage,
+  .writingTitle,
+  .writingL1,
+  .writingL2,
+  .writingSub,
+  .writingL3,
+  .writingL4,
+  .writingB0,
+  .writingB1,
+  .writingB2,
+  .writingB3,
+  .writingPen,
+  .codingBody,
+  .codingS0,
+  .codingS1,
+  .codingS2,
+  .codingS3,
+  .codingS4,
+  .codingS5,
+  .codingS6,
+  .codingS7,
+  .codingS8,
+  .codingS9,
+  .codingCaret,
+  .codingBand,
+  .screensMarks,
+  .screensFrameA,
+  .screensScanA,
+  .screensTickA,
+  .screensFrameB,
+  .screensScanB,
+  .screensTickB,
+  .reviewMarks,
+  .reviewT0,
+  .reviewT1,
+  .reviewT2,
+  .reviewT3,
+  .reviewT4,
+  .reviewBand,
+  .verifyMarks,
+  .verifyGlass,
+  .verifyBox0,
+  .verifyTick0,
+  .verifyBox1,
+  .verifyTick1,
+  .verifyBox2,
+  .verifyTick2,
+  .verifySeal,
+  .verifySealTick,
+  .emptyIn,
+  .askLine,
+  .askBubble,
+  .askGlyph,
+  .askDot,
+  .planL0,
+  .planL1,
+  .planL2,
+  .planL3,
+  .planL4,
+  .planSeal,
+  .planTick,
+  .planRing,
+  .queueGhost0,
+  .queueGhost1,
+  .queueBench,
+  .queueCard,
+  .queueNext,
+  .tryPointer,
+  .tryButton,
+  .tryRipple,
+  .mergeMain,
+  .mergeBranch,
+  .mergeC0,
+  .mergeC1,
+  .mergeTarget,
+  .mergePulse,
+  .mergeTick,
+  .doneRing,
+  .doneTick,
+  .doneRipple,
+  .stuckSign,
+  .stuckBar,
+  .stuckDot,
+  .stuckShake,
+  .cancelRing,
+  .cancelSlash {
+    animation: none;
+  }
+}

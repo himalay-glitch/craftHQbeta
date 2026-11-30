@@ -70,7 +70,7 @@ function stepsFor(storyRef: string, wide: boolean, need?: NeedKind): Step[] {
     {
       key: "status",
       title: "Where it is, and whose turn",
-      body: "Planning, Building, In review, Pull request, Done, in that order. To move the story yourself, click a status with an outline: it moves at once, and you can undo it.",
+      body: "The strip shows how far along it is: Planning, Building, In review, Pull request, Done. To move it yourself, pick a stage under Move to: it moves at once, and you can undo it.",
       target: () => q("[data-tour=panel] section[aria-label=Status]"),
       place: "left",
     },
@@ -84,8 +84,8 @@ function stepsFor(storyRef: string, wide: boolean, need?: NeedKind): Step[] {
     {
       key: "tabs",
       title: "What was made, and the history",
-      body: "Pages, Preview and Code each open to show what’s there or when it comes. Preview has this story on its own, or the whole app. History is the last box, newest first.",
-      // From 1024 px the right-hand side is boxes (Shubham, 27 Nov): the Pages, Preview and Code boxes together; a tab
+      body: "Pages, Preview and Pull request each open to show what’s there or when it comes. Preview has the current change, and the final one once the build is done. History is the last box, newest first.",
+      // From 1024 px the right-hand side is boxes (Shubham, 27 Nov): the Pages, Preview and Pull request boxes together; a tab
       // row where there are tabs.
       target: () => q("[data-tour=panel] [data-tour=output]") ?? q("[data-tour=panel] [role=tablist]"),
       place: "left",

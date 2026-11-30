@@ -1,5 +1,6 @@
 import type { NeedKind } from "@/types/dashboard";
 import type { ActivityItem, ActivityKind, Device, FileRef, MainState, PhaseKey, PrMerge, StoryFacts, StoryItem } from "@/types/stories";
+import { STALL_MINUTES } from "./estimate";
 import { PHASE_LABEL } from "./phases";
 import { prNumberFor } from "./thread";
 
@@ -45,7 +46,20 @@ export function buildActivity(s: StoryItem, facts: StoryFacts, now?: number): Ac
   // The whole app, every screen from A to Z, is there at every stage (Shubham, 27 Nov): with this story in it once
   // it's built, and before that the app as it is now. One machine runs at a time, this story's preview or this.
   const built = s.need !== "stuck" && (status === "in_review" || status === "pull_request" || status === "done");
-  a.push(item(s, "preview", { title: "Whole app · Web", scope: "app", withStory: built, state: "done", detail: "Ready to try", device: "web", run: "off", at: "Nov 10" }));
+  a.push(
+    item(s, "preview", {
+      title: "Whole app · Web",
+      scope: "app",
+      withStory: built,
+      // What main has gained since this story was built: the whole app has it too, so its label says so.
+      alsoIn: built && s.main?.behind.length ? s.main.behind : undefined,
+      state: "done",
+      detail: "Ready to try",
+      device: "web",
+      run: "off",
+      at: "Nov 10",
+    }),
+  );
   a.push(item(s, "read", { title: "Story", state: untouched ? "info" : "done", detail: untouched ? "Not planned yet" : "Read", at: "Nov 10" }));
   if (status === "new" || status === "cancelled") {
     if (status === "cancelled") a.push(item(s, "stage", { title: "Cancelled", state: "info", detail: "", move: { from: "Planning", to: "Cancelled" }, at: "Nov 12" }));
@@ -67,13 +81,15 @@ export function buildActivity(s: StoryItem, facts: StoryFacts, now?: number): Ac
   const building = status === "in_progress" || stuck;
   // A run under way (the board's live line) says which phase it's in, here as on the board.
   const phase = status === "in_progress" && s.live ? s.live.phase : undefined;
+  // A run that has said nothing for a while has stalled: it waits, it doesn't spin (20 Nov notes).
+  const quiet = phase && (s.live?.quietMinutes ?? 0) >= STALL_MINUTES ? s.live?.quietMinutes : undefined;
   a.push(
     item(s, "build", {
       title: "Build",
-      state: building ? (stuck ? "failed" : "working") : "done",
-      detail: building ? (stuck ? "Paused" : phase ? PHASE_LABEL[phase] : "Running the checks") : "Built · 6 steps",
+      state: building ? (stuck ? "failed" : quiet ? "waiting" : "working") : "done",
+      detail: building ? (stuck ? "Paused" : quiet ? `No word for ${quiet} min` : phase ? PHASE_LABEL[phase] : "Running the checks") : "Built · 6 steps",
       progress: building ? (phase ? { done: BUILD_STEP[phase] ?? 0, total: 4 } : { done: 4, total: 6 }) : undefined,
-      startedAt: phase && s.live && now ? (s.live.startedAt ?? now - (s.live.minutesAgo ?? 0) * 60_000) : undefined,
+      startedAt: phase && !quiet && s.live && now ? (s.live.startedAt ?? now - (s.live.minutesAgo ?? 0) * 60_000) : undefined,
       at: "Nov 12",
     }),
   );
@@ -172,7 +188,8 @@ export function taskFor(text: string, story: StoryItem, built: boolean): Task | 
       ms: 3000,
     };
   }
-  // The whole app, every screen: there before the build too, as the app is now. "app" here isn't the mobile app.
+  // The whole app, every screen with this story in it: the final preview, which comes once the build is done (Shubham,
+  // 30 Nov). "app" here isn't the mobile app.
   if (has(text, /\b(whole|entire|full) (app|product)\b|\ba to z\b/)) {
     const device = deviceIn(text.replace(/\b(whole|entire|full) (app|product)\b/gi, ""), "web");
     return {
@@ -183,7 +200,7 @@ export function taskFor(text: string, story: StoryItem, built: boolean): Task | 
       done: `Running on ${device}`,
       reply: built
         ? `The whole app is running on ${device}, with this story in it: every screen, from the first one. Open it under Preview, and stop it there when you’re done.`
-        : `The whole app is running on ${device}, as it is now: this story isn’t in it yet, it comes with the build. Open it under Preview, and stop it there when you’re done.`,
+        : "The final preview isn’t there yet. It’s the whole app with this story in it, and it comes when the build is done.",
       device,
       ms: 2400,
     };
@@ -196,7 +213,7 @@ export function taskFor(text: string, story: StoryItem, built: boolean): Task | 
         title: `Preview · ${DEVICE_NAME[device]}`,
         doing: "Checking the preview",
         done: "Made after the build",
-        reply: "There’s nothing of this story to preview yet: it comes with the build, once the plan is approved. Meanwhile the whole app, as it is now, is under Preview.",
+        reply: "There’s nothing of this story to preview yet: it comes with the build, once the plan is approved.",
         device,
         ms: 1200,
       };

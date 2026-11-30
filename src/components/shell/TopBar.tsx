@@ -2,6 +2,7 @@ import { DropdownMenu, Tooltip } from "radix-ui";
 import { Menu } from "lucide-react";
 import type { SearchItem, Viewer } from "@/types/dashboard";
 import { ICON_BTN, MENU_CONTENT, MENU_ITEM } from "@/components/dashboard/classes";
+import { ModeSwitch } from "@/components/mode";
 import { Notifications } from "@/components/notifications";
 import { AvatarMenu } from "./AvatarMenu";
 import { NAV, currentPath, isCurrent } from "./nav";
@@ -74,6 +75,8 @@ export function TopBar({ viewer, search, current, project }: TopBarProps) {
           </div>
 
           <div className="flex items-center justify-end gap-2">
+            {/* Manual | Auto: how your stories run (Shubham, 30 Nov). */}
+            <ModeSwitch />
             <Notifications />
             <AvatarMenu viewer={viewer} />
           </div>

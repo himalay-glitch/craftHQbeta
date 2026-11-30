@@ -17,7 +17,17 @@ interface Line {
   note?: string;
   /** Messages show only under Everything. */
   message?: boolean;
+  /** The marker's colour on the timeline (DESIGN.md §2.7, colour only where it means something): a move on the story
+   *  is dark, a robot's run is the Builder's orange, a question still waiting is amber; the rest stay grey. */
+  tone?: "move" | "robot" | "ask";
 }
+
+const TONE = {
+  move: "bg-[#111112] text-white",
+  robot: "bg-bot-builder-bg text-bot-builder",
+  ask: "bg-warning-tint text-warning-ink",
+  plain: "bg-[#F4F4F5] text-[var(--tx2)]",
+} as const;
 
 type Filter = "updates" | "all";
 
@@ -31,12 +41,12 @@ function lineOf(e: ThreadEntry): Line | null {
     case "created":
       return { id: e.id, icon: Sparkles, text: `${e.by.kind === "agent" ? "The agent" : e.by.name} created the story` };
     case "stage":
-      return { id: e.id, icon: ArrowRight, text: e.text };
+      return { id: e.id, icon: ArrowRight, text: e.text, tone: "move" };
     case "run":
       // The summary usually says its steps already ("Built in 42m · 6 steps").
-      return e.running ? null : { id: e.id, icon: Hammer, text: e.summary, note: /step/i.test(e.summary) ? undefined : `${e.steps.length} steps` };
+      return e.running ? null : { id: e.id, icon: Hammer, text: e.summary, note: /step/i.test(e.summary) ? undefined : `${e.steps.length} steps`, tone: "robot" };
     case "question":
-      return { id: e.id, icon: CircleHelp, text: e.question, note: e.answer ? `${answerText(e)} · ${e.answer.by}` : "Not answered yet" };
+      return { id: e.id, icon: CircleHelp, text: e.question, note: e.answer ? `${answerText(e)} · ${e.answer.by}` : "Not answered yet", tone: e.answer ? undefined : "ask" };
     case "message": {
       const words = plainText(e.text, e.report);
       if (!words && !e.files?.length) return null;
@@ -86,14 +96,16 @@ export function HistoryList({ entries, onSee }: { entries: ThreadEntry[]; onSee:
               {(i === 0 || shown[i - 1].day !== line.day) && (
                 <li className={`pb-1 text-xs font-medium text-[var(--tx2)] ${i === 0 ? "" : "pt-3"}`}>{line.day}</li>
               )}
-              <li>
+              {/* A timeline: each marker joins the next one on the same day with a hairline. */}
+              <li className="relative">
+                {shown[i + 1]?.day === line.day && <span aria-hidden="true" className="absolute top-[28px] -bottom-[7px] left-[9.5px] w-px bg-black/10" />}
                 <button
                   type="button"
                   onClick={() => onSee(line.id)}
                   title="See it in the chat"
                   className="-mx-2 flex w-[calc(100%+16px)] gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors duration-[120ms] hover:bg-hover"
                 >
-                  <span aria-hidden="true" className="mt-px flex size-5 flex-none items-center justify-center rounded-full bg-[#F4F4F5] text-[var(--tx2)]">
+                  <span aria-hidden="true" className={`relative mt-px flex size-5 flex-none items-center justify-center rounded-full ${TONE[line.tone ?? "plain"]}`}>
                     <line.icon size={12} strokeWidth={1.75} />
                   </span>
                   <span className="line-clamp-2 min-w-0 flex-1 text-sm text-pretty text-[var(--tx)]">

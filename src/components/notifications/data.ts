@@ -22,6 +22,7 @@ export const NOTICES: Notice[] = [
   { id: "review-33", storyId: 33, from: { kind: "bot", id: "tester" }, text: ["", "Event Discuss tab: posts, replies and likes", " is ready for your review"], when: "just now", action: "Review" },
   { id: "review-52", storyId: 52, from: { kind: "bot", id: "tester" }, text: ["", "Explore: discovery (search + browse, list + map)", " is ready for your review"], when: "2m ago", action: "Review" },
   { id: "conflict-26", storyId: 26, from: { kind: "bot", id: "pm" }, text: ["Deepak’s hq-25 merged and changes the same lines as ", "Home feed states: loading, empty, error, offline", ". It’s settled when you create the pull request"], when: "20m ago", action: "Review" },
+  { id: "quiet-54", storyId: 54, from: { kind: "bot", id: "pm" }, text: ["", "Your calendar: see your upcoming plans", " has stalled: no word from its run for 41 min"], when: "31m ago", action: "Open" },
   { id: "stuck-21", storyId: 21, from: { kind: "bot", id: "debugger" }, text: ["", "Test story", " is stuck: its preview couldn’t start"], when: "1h ago", action: "Open" },
   { id: "question-28", storyId: 28, from: { kind: "bot", id: "pm" }, text: ["The PM needs a decision on ", "Create a login screen", ": what it should add"], when: "1h ago", action: "Answer" },
   { id: "plan-30", storyId: 30, from: { kind: "bot", id: "pm" }, text: ["The plan for ", "Loop handover test: answers follow the story owner", " is ready for your OK"], when: "8d ago", action: "Read plan" },
@@ -35,7 +36,7 @@ export const NOTICES: Notice[] = [
 // What this viewer has read, kept in this browser until the API keeps it. The three new reviews, the conflict and
 // the ready pull request start unread.
 const KEY = "crafthq:notifications:read";
-const FIRST_UNREAD = ["review-43", "review-33", "review-52", "conflict-26", "pr-53"];
+const FIRST_UNREAD = ["review-43", "review-33", "review-52", "conflict-26", "quiet-54", "pr-53"];
 const FIRST_READ = NOTICES.filter((n) => !FIRST_UNREAD.includes(n.id)).map((n) => n.id);
 
 const listeners = new Set<() => void>();

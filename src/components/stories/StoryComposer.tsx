@@ -1,5 +1,5 @@
-import { useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from "react";
-import { ArrowUp, AtSign, Maximize2, Minimize2, Plus, RefreshCw, Sparkles } from "lucide-react";
+import { useRef, useState, type ClipboardEvent, type CSSProperties, type DragEvent, type KeyboardEvent } from "react";
+import { ArrowUp, AtSign, Maximize2, Mic, Minimize2, Plus, RefreshCw, Square, X } from "lucide-react";
 import type { Person } from "@/types/dashboard";
 import type { FileRef, Segment } from "@/types/stories";
 import { ICON_BTN } from "@/components/dashboard/classes";
@@ -9,14 +9,17 @@ import { names, parseText } from "./RichText";
 import { SuggestionList, useSuggestions, type Suggestion } from "./Suggestions";
 import chat from "./chat.module.css";
 import { nextAsk, type NextAskInput } from "./nextAsk";
+import { DICTATION_ERROR, useDictation } from "./dictation";
 
 export const COMPOSER_INPUT_ID = "story-composer-input";
+/** The box's file picker, so a step outside it ("Add screens" in the welcome) can open it. */
+export const COMPOSER_FILES_ID = "story-composer-files";
 
 interface StoryComposerProps {
   storyId: number;
   people: Person[];
   stories: { id: number; title: string }[];
-  /** Offer "Rebuild after sending" (the story is in review). */
+  /** A message can rebuild the story (it's in review or at its pull request), once "Ask for changes" turns `rebuild` on. */
   canRebuild: boolean;
   rebuild: boolean;
   onRebuildChange: (rebuild: boolean) => void;
@@ -28,6 +31,8 @@ interface StoryComposerProps {
   /** The line above the box: what a note does in the story's status (statuses guide: a note is a conversation,
    *  a status is an instruction). */
   hint?: string;
+  /** The empty box's words, when something outside it asked for particular ones ("Add details" in the welcome). */
+  placeholder?: string;
   /** The writer: tagging yourself needs no warning. */
   viewerName?: string;
   onSend: (message: { text: Segment[]; files: FileRef[]; rebuild: boolean }) => void;
@@ -63,20 +68,20 @@ const FIELD_MAX = 160;
 /** A key, as DESIGN.md §7.18 draws it: muted on the field fill, at least 18 px square. */
 const KBD = "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-sm bg-field px-1 font-sans text-xs font-medium text-[var(--tx2)]";
 
-// Ask PM's message box, so the two chats feel like one (Shubham, 25 Nov): a two-row card, the field with a sparkle
-// on top and the controls under it. Since 27 Nov the controls are quiet, as in today's AI chat boxes (ChatGPT,
-// Claude, Gemini): a round "+" to attach, a borderless Rebuild toggle that turns blue when it's on, and the send
-// button, soft until there's something to send.
+// A small, one-row box (Shubham, 30 Nov: "a small field instead of this big, like Grok"): "+" to attach on the left,
+// the words in the middle, the microphone and send on the right, all on one 48 px pill. It grows only as the words do,
+// the buttons staying at the foot. No Rebuild toggle (Shubham, 30 Nov: "we can remove that"): a note is a note.
+// Choosing "Ask for changes" on the review card is what makes a message rebuild the story, and the box then says so
+// on a small blue line you can cancel.
 
 /**
- * The message box of the story's chat, which is the robots': a two-row card with Attach (or paste, or drop anything
- * on it) and a send button that wakes up as you type. Everything sent here goes to the agent; people talk
- * in Messages (Shubham, 26 Nov: no Team on the story page). So "@" lists nobody, and a teammate tagged here anyway
- * gets a line saying they won't see it. "#" links another story. In review, "Rebuild after sending"
- * turns a note into a change request (a note, then Approved). The draft is kept per story. A long paste becomes a
- * card above the field ("Edit as text" puts it back), and a long message can make the box bigger.
+ * The message box of the story's chat, which is the robots': Attach (or paste, or drop anything on it), dictate, and
+ * a send button that wakes up as you type. Everything sent here goes to the agent; people talk in Messages (Shubham,
+ * 26 Nov: no Team on the story page). So "@" lists nobody, and a teammate tagged here anyway gets a line saying they
+ * won't see it. "#" links another story. The draft is kept per story. A long paste becomes a card above the words
+ * ("Edit as text" puts it back), and a long message can make the box bigger.
  */
-export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, onRebuildChange, suggestions = [], suggestFrom, hint, viewerName, onSend }: StoryComposerProps) {
+export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, onRebuildChange, suggestions = [], suggestFrom, hint, placeholder, viewerName, onSend }: StoryComposerProps) {
   // The story page renders only in the browser (client:only), so local storage can be read straight away.
   const [text, setText] = useState(() => readDraft(storyId));
   const [files, setFiles] = useState<Attachment[]>([]);
@@ -111,12 +116,38 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
             .map((s) => ({ key: String(s.id), insert: `#${storyRef(s.id)}`, label: s.title, meta: storyRef(s.id), icon: null })),
   });
 
+  // Dictation (dictation.ts): what you say goes into the box where the caret was, as you say it, and stays there for
+  // you to read and send. `spoken` holds the text around that spot while you speak.
+  const spoken = useRef<{ before: string; after: string } | null>(null);
+  // The meter's ref callback apart from the rest, so the rest can be read while the box draws.
+  const { meter, ...dictation } = useDictation({
+    onText: (settled, pending) => {
+      const around = spoken.current;
+      if (!around) return;
+      const said = `${settled}${pending}`.replace(/^\s+/, "");
+      const at = around.before.length + said.length;
+      list.placeCaret(at);
+      update(`${around.before}${said}${around.after}`, at);
+      requestAnimationFrame(() => {
+        const el = inputRef.current;
+        if (el) setTall(el.scrollHeight > FIELD_MAX);
+      });
+    },
+  });
+  const dictate = () => {
+    const at = Math.min(caret, text.length);
+    const before = text.slice(0, at);
+    spoken.current = { before: before && !/\s$/.test(before) ? `${before} ` : before, after: text.slice(at) };
+    void dictation.start();
+    inputRef.current?.focus();
+  };
+
   const canSend = Boolean(text.trim() || files.length);
   // The suggested next message shows only in an empty box, as Claude's does: typing hides it, emptying the box brings
   // it back.
   const suggestion = suggestFrom ? nextAsk(suggestFrom) : null;
   const turn = `${suggestFrom?.entries.length ?? 0}:${suggestion}`;
-  const ghost = suggestion && turn !== dismissed && !text && files.length === 0 ? suggestion : null;
+  const ghost = suggestion && turn !== dismissed && !text && files.length === 0 && !dictation.listening ? suggestion : null;
   /** Tab (or the hint, or "Use suggestion" on touch): the suggestion is written into the box, ready to send or edit. */
   const takeGhost = () => {
     if (!ghost) return;
@@ -162,6 +193,8 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
 
   const send = () => {
     if (!canSend) return;
+    if (dictation.listening) dictation.stop();
+    spoken.current = null;
     onSend({
       text: text.trim() ? parseText(text.trim(), people, stories) : [],
       files: files.map((a) => ({
@@ -180,6 +213,12 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (list.onKeyDown(e)) return;
+    // Esc stops dictating; the words stay in the box.
+    if (e.key === "Escape" && dictation.listening) {
+      e.preventDefault();
+      dictation.stop();
+      return;
+    }
     if (e.key === "Escape" && expanded) {
       e.preventDefault();
       setExpanded(false);
@@ -236,6 +275,13 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
         </p>
       )}
 
+      {/* A dictation stop that wasn't yours says why, above the box (nothing sits under it). */}
+      {!dictation.listening && dictation.error && (
+        <p role="alert" className={`m-0 mb-2 px-3 text-xs text-pretty text-danger-ink ${chat.appear}`}>
+          {DICTATION_ERROR[dictation.error]}
+        </p>
+      )}
+
       <div
         onDragOver={(e) => {
           if (!hasFiles(e)) return;
@@ -251,7 +297,7 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
           setDragging(false);
           addFiles(e.dataTransfer.files);
         }}
-        className={`relative rounded-[20px] border bg-white p-3 transition-[border-color] duration-[160ms] ${
+        className={`relative rounded-[24px] border bg-white p-2 transition-[border-color] duration-[160ms] ${
           dragging ? "border-[var(--cta)]" : "border-[var(--card-line)] focus-within:border-[var(--ctl)]"
         }`}
       >
@@ -265,8 +311,30 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
           />
         )}
 
+        {/* "Ask for changes": this message also rebuilds the story. Said in the box, with a way back to a plain note. */}
+        {canRebuild && rebuild && (
+          <div className={`flex px-1 pt-0.5 pb-1.5 ${chat.appear}`}>
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[#E9F0FE] pr-1 pl-2.5 text-xs font-medium text-[#1F57C3]">
+              <RefreshCw aria-hidden="true" size={12} strokeWidth={2} />
+              Sending this rebuilds the story
+              <button
+                type="button"
+                aria-label="Don’t rebuild, send it as a note"
+                title="Send it as a note instead"
+                onClick={() => {
+                  onRebuildChange(false);
+                  inputRef.current?.focus();
+                }}
+                className="inline-flex size-5 items-center justify-center rounded-full transition-colors duration-[120ms] hover:bg-[#DCE7FD]"
+              >
+                <X aria-hidden="true" size={12} strokeWidth={2} />
+              </button>
+            </span>
+          </div>
+        )}
+
         {files.length > 0 && (
-          <div className="mb-2.5 px-1">
+          <div className="px-1 pt-1 pb-2">
             <AttachedFiles
               files={files}
               onRemove={(id) => {
@@ -278,7 +346,8 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
           </div>
         )}
 
-        {/* Long messages: grow the box to most of the window, or back (Esc too), as ChatGPT's box does. */}
+        {/* Long messages: grow the box to most of the window, or back (Esc too), as ChatGPT's box does. Top right, over
+            the column where send sits at the foot. */}
         {(tall || expanded) && (
           <button
             type="button"
@@ -296,23 +365,32 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
           </button>
         )}
 
-        <div className={`flex items-start gap-2 px-1 ${tall || expanded ? "pr-8" : ""}`}>
-          {/* As tall as one line of the box, so the mark sits on the first line's middle. */}
-          <span className="flex h-6 flex-none items-center">
-            <Sparkles aria-hidden="true" size={16} strokeWidth={1.75} className="text-[var(--tx2)]" />
-          </span>
+        {/* One row: attach, the words, then the microphone and send. The buttons sit at the foot as the words grow. */}
+        <div className="flex items-end gap-1">
+          <button
+            type="button"
+            onClick={() => pickerRef.current?.click()}
+            aria-label="Attach files"
+            title="Attach files, screenshots, recordings or logs (or paste, or drop them here)"
+            className={`${ICON_BTN} flex-none`}
+          >
+            <Plus aria-hidden="true" size={18} strokeWidth={1.75} />
+          </button>
           <label htmlFor={COMPOSER_INPUT_ID} className="sr-only">
             Tell PM about {storyRef(storyId)}
           </label>
           {/* The field and the suggestion share one grid cell, so a suggestion longer than a line makes the box taller
-              instead of running over the buttons. */}
-          <div className="grid min-w-0 flex-1">
+              instead of running over the buttons. 4 px above and below: a line of words is as tall as the buttons. */}
+          <div className="grid min-w-0 flex-1 py-1 pl-1">
           <textarea
             id={COMPOSER_INPUT_ID}
             ref={inputRef}
             value={text}
             rows={1}
             onChange={(e) => {
+              // Typing while dictating: the keyboard takes over, and what was said stays.
+              if (dictation.listening) dictation.stop();
+              if (dictation.error) dictation.clearError();
               update(e.target.value, e.target.selectionStart);
               // The text is in the field already, so its full height can be read now.
               setTall(e.target.scrollHeight > FIELD_MAX);
@@ -331,7 +409,7 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
                 addPasted(pastedText);
               }
             }}
-            placeholder={ghost ? "" : `Tell PM about ${storyRef(storyId)}`}
+            placeholder={ghost ? "" : dictation.listening ? (dictation.onDevice ? "Listening on this device…" : "Listening…") : (placeholder ?? `Tell PM about ${storyRef(storyId)}`)}
             aria-describedby={
               described || canRebuild || ghost
                 ? [tagged.length > 0 && `${COMPOSER_INPUT_ID}-hint`, (hint || canRebuild) && `${COMPOSER_INPUT_ID}-note`, ghost && `${COMPOSER_INPUT_ID}-ghost`].filter(Boolean).join(" ")
@@ -342,65 +420,71 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
             }`}
           />
           {ghost && (
-            <p key={ghost} aria-hidden="true" className={`pointer-events-none m-0 line-clamp-3 text-base text-pretty text-[var(--tx2)] [grid-area:1/1] ${chat.labelIn}`}>
+            <p key={ghost} aria-hidden="true" className={`pointer-events-none m-0 line-clamp-2 text-base text-pretty text-[var(--tx2)] max-sm:line-clamp-1 [grid-area:1/1] ${chat.labelIn}`}>
               {ghost}
             </p>
           )}
           </div>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-1">
-          <button
-            type="button"
-            onClick={() => pickerRef.current?.click()}
-            aria-label="Attach files"
-            title="Attach files, screenshots, recordings or logs (or paste, or drop them here)"
-            className={ICON_BTN}
-          >
-            <Plus aria-hidden="true" size={16} strokeWidth={1.75} />
-          </button>
-          {canRebuild && (
-            <button
-              type="button"
-              aria-pressed={rebuild}
-              onClick={() => onRebuildChange(!rebuild)}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm transition-colors duration-[120ms] ${
-                rebuild ? "bg-[#E9F0FE] text-[#1F57C3] hover:bg-[#DCE7FD]" : "text-[var(--tx2)] hover:bg-black/5 hover:text-[var(--tx)]"
-              }`}
-            >
-              <RefreshCw aria-hidden="true" size={14} strokeWidth={1.75} />
-              Rebuild after sending
-            </button>
-          )}
-          <span className="flex-1" />
-          {/* With a suggestion showing: Tab to use it, in the send hint's place (pressing the hint works too). Touch
-              screens have no Tab key, so there it's a "Use suggestion" button. */}
+          {/* A suggestion showing: the Tab key to use it (pressing it works too). Touch screens have no Tab key, so
+              there it says Use. */}
           {ghost && (
             <button
               type="button"
               onClick={takeGhost}
               tabIndex={-1}
               aria-label="Use suggestion"
-              className="mr-1 inline-flex h-8 items-center gap-1 rounded-full px-2 text-xs text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-hover hover:text-[var(--tx)] pointer-coarse:text-sm"
+              title="Use suggestion (Tab)"
+              className="inline-flex h-8 flex-none items-center rounded-full px-1.5 text-sm text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-hover hover:text-[var(--tx)]"
             >
               <kbd className={`${KBD} pointer-coarse:hidden`}>Tab</kbd>
-              <span className="pointer-coarse:hidden">to use</span>
-              <span className="hidden pointer-coarse:inline">Use suggestion</span>
+              <span className="hidden px-1 pointer-coarse:inline">Use</span>
             </button>
           )}
-          {/* How to send, once there's something to send; not on touch screens, which have no Enter key to hint at. */}
-          {canSend && (
-            <span aria-hidden="true" className="mr-2 hidden items-center gap-1 text-xs text-[var(--tx2)] md:inline-flex pointer-coarse:hidden">
-              <kbd className={KBD}>↵</kbd>
-              {canRebuild && rebuild ? "to send and rebuild" : "to send"}
-            </span>
-          )}
+          {/* Dictate, where the browser can turn speech into text. Listening, it turns into a blue pill with a meter
+              that follows your voice and a stop square; where the words are made is in its tooltip and the
+              placeholder. */}
+          {dictation.supported &&
+            (dictation.listening ? (
+              <button
+                type="button"
+                aria-pressed="true"
+                onClick={dictation.stop}
+                aria-label="Stop dictating"
+                title={`Stop dictating (Esc). ${dictation.onDevice ? "Your speech is turned into text on this device." : "Your browser’s speech service turns it into text."}`}
+                className={`inline-flex h-8 flex-none items-center gap-2 rounded-full bg-[#E9F0FE] px-3 text-[#1F57C3] transition-colors duration-[120ms] hover:bg-[#DCE7FD] ${chat.appear}`}
+              >
+                <span ref={meter} aria-hidden="true" className="flex h-3.5 items-center gap-0.5" style={{ "--level": 0 } as CSSProperties}>
+                  {[0.55, 1, 0.75, 0.4].map((k) => (
+                    <span
+                      key={k}
+                      className="h-full w-0.5 rounded-full bg-current transition-transform duration-75 ease-linear motion-reduce:transition-none"
+                      style={{ transform: `scaleY(calc(0.2 + var(--level) * ${0.8 * k}))` }}
+                    />
+                  ))}
+                </span>
+                <Square aria-hidden="true" size={10} strokeWidth={0} className="fill-current" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                aria-pressed="false"
+                onClick={dictate}
+                aria-label="Dictate"
+                title="Dictate: speak, and the words appear here to check before you send"
+                className={`${ICON_BTN} flex-none`}
+              >
+                <Mic aria-hidden="true" size={16} strokeWidth={1.75} />
+              </button>
+            ))}
+          <span role="status" className="sr-only">
+            {dictation.listening ? `Listening${dictation.onDevice ? " on this device" : ""}. Press Escape to stop.` : ""}
+          </span>
           <button
             type="button"
             onClick={send}
             disabled={!canSend}
             aria-label={canRebuild && rebuild ? "Send and rebuild" : "Send"}
-            title={canRebuild && rebuild ? "Send and rebuild" : "Send (Enter)"}
+            title={canRebuild && rebuild ? "Send and rebuild (Enter)" : "Send (Enter)"}
             className="inline-flex size-8 flex-none items-center justify-center rounded-full bg-[var(--cta)] text-white transition-[background-color,color,transform] duration-[120ms] hover:bg-[var(--cta-h)] active:scale-95 disabled:bg-field disabled:text-faint"
           >
             {canRebuild && rebuild ? <RefreshCw aria-hidden="true" size={16} strokeWidth={2} /> : <ArrowUp aria-hidden="true" size={16} strokeWidth={2} />}
@@ -410,14 +494,14 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
         {dragging && (
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 flex items-center justify-center rounded-[20px] bg-white/90 text-sm font-medium text-[var(--cta)] ${chat.appear}`}
+            className={`pointer-events-none absolute inset-0 flex items-center justify-center rounded-[24px] bg-white/90 text-sm font-medium text-[var(--cta)] ${chat.appear}`}
           >
             Drop files to attach them
           </div>
         )}
       </div>
 
-      {/* What a note does here (in review, what Rebuild after sending changes). Not on screen (Shubham, 26 Nov: no line
+      {/* What a note does here (in review, whether sending rebuilds). Not on screen (Shubham, 26 Nov: no line
           under the box); screen readers still hear it as the box's description. */}
       {ghost && (
         <p id={`${COMPOSER_INPUT_ID}-ghost`} className="sr-only">
@@ -429,13 +513,14 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
           {canRebuild
             ? rebuild
               ? "Sets the story to Approved: Builder rebuilds with your note, Checker checks it again, then you review."
-              : "A note gets a reply. It never changes the code unless you turn on Rebuild after sending."
+              : "A note gets a reply. It never changes the code; to change it, choose Ask for changes."
             : hint}
         </p>
       )}
 
       <input
         ref={pickerRef}
+        id={COMPOSER_FILES_ID}
         type="file"
         multiple
         tabIndex={-1}

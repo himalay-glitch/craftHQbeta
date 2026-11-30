@@ -27,6 +27,7 @@ import { BTN_PRIMARY, BTN_SECONDARY, MENU_CONTENT, MENU_ITEM } from "@/component
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { BotAvatar } from "@/components/ask/BotAvatar";
 import tokens from "@/components/dashboard/tokens.module.css";
+import { AUTO_BY, type AutoChange, type AutoLine } from "./auto";
 import chat from "./chat.module.css";
 import { plainText } from "./decisions";
 import { elapsed } from "./clock";
@@ -35,6 +36,7 @@ import { isOnline } from "./presence";
 import { letter, type QuestionEntry } from "./questions";
 import { usePausedMotion } from "./motion-pref";
 import { Collapse } from "./Collapse";
+import { HappenedMark, HappenedWords, NowPill, type Person } from "./Lines";
 import { RichText } from "./RichText";
 import { RunTrail } from "./RunTrail";
 import { StageIcon } from "./StageIcon";
@@ -70,13 +72,20 @@ interface StoryThreadProps {
   onSaveDecision?: (entryId: string, text: string, from: string) => void;
   /** Messages already saved as decisions: they say so, and offer it no more. */
   savedIds?: ReadonlySet<string>;
+  /** Names to set in ink in the small lines, and faces for whoever the story waits on. */
+  people?: Person[];
+  /** Auto is on and the decision is still on screen: what the PM would do (and a button to let it), or why Auto stops. */
+  auto?: AutoLine;
+  /** An answer the PM gave on Auto can be changed: what that does now. Absent on a closed story. */
+  autoChange?: AutoChange;
 }
 
 // One design language with Ask PM's chat (Shubham, 25 Nov: the two are the same thing, so they should look it). The
 // agent's and teammates' words sit on the page with no bubble, in DESIGN.md's Reading type (16/24), under a face and
 // a name with its time beside it, smaller and muted (Shubham, 26 Nov: a clear type hierarchy); yours
 // are a light grey bubble on the right. Cards: 18 px corners and a hairline ring, no shadow (Shubham, 26 Nov: clean).
-const TEXT = "text-base text-pretty whitespace-pre-wrap text-[var(--tx)]";
+// `wrap-anywhere`: a long word (a preview's web address) breaks where it must rather than pushing a phone screen sideways.
+const TEXT = "text-base text-pretty whitespace-pre-wrap wrap-anywhere text-[var(--tx)]";
 const THEIR_TEXT = `max-w-full ${TEXT}`;
 const MINE_BUBBLE = `w-fit max-w-[80%] rounded-[20px] bg-[#F2F2F4] px-4 py-2.5 ${TEXT}`;
 // A quiet text button beside a card's main ones ("Let the defaults stand", "Ask a question").
@@ -88,8 +97,9 @@ const CARD = "w-full max-w-[460px] rounded-[18px] bg-white p-4 ring-1 ring-black
 // on DESIGN.md §3.2's roles:
 // - What was said (the robot's and people's words): Reading, 16 px, in ink. Only conversation is this size.
 // - What you do next: Body, 14 px, in ink, behind a small "Next" tag.
-// - What happened (a run's summary, the story's stage changes, "Saved as a decision"): Caption, 12 px, muted, a 12 px
-//   mark in front (a tick for a finished run, a dot for a change), always at the start of the words' column.
+// - The small lines, Caption, 12 px, at the start of the words' column, each looking like what it is (Shubham, 30 Nov;
+//   Lines.tsx): a finished run is an outlined capsule that opens, a stage change or hand-off is a plain line with its
+//   kind's icon, and the state now, at the chat's foot, is a filled pill.
 const HAPPENED = "m-0 flex items-start gap-1.5 text-xs text-pretty text-[var(--tx2)]";
 /** The 12 px mark in front of a "what happened" line, as tall as its line. */
 const MARK = "flex h-4 w-3 flex-none items-center justify-center";
@@ -259,10 +269,12 @@ function StoryCardButton({ card, onOpen }: { card: StoryCard; onOpen?: () => voi
 // and "Send to someone" on a soft strip at the foot. The card itself stays plain white: no gradient (Shubham, 27 Nov),
 // no shadow.
 
-type Tone = "attention" | "stuck";
+type Tone = "attention" | "stuck" | "settled";
 const TONE: Record<Tone, { ink: string; tile: string }> = {
   attention: { ink: "text-warning-ink", tile: "bg-warning-tint text-warning-ink" },
   stuck: { ink: "text-danger-ink", tile: "bg-danger-tint text-danger-ink" },
+  // Decided on Auto: nobody has to act, so it's neutral (DESIGN.md §2.7: attention is for what needs a person).
+  settled: { ink: "text-[var(--tx2)]", tile: "bg-field text-[var(--tx)]" },
 };
 
 /** A filled secondary button (DESIGN.md §7.1), quieter than the main one beside it. */
@@ -320,9 +332,9 @@ function MoveChip({ move }: { move: { from: string; to: string } }) {
  * someone sends it at once, with Undo; the story then waits on them and is paused for you. A soft strip across the
  * card's foot, with a few of the faces it could go to.
  */
-export function Handoff({ people, onSend }: NonNullable<AskCard["handoff"]>) {
+export function Handoff({ people, onSend, joined = false }: NonNullable<AskCard["handoff"]> & { /** Under the Auto strip: no gap, a hairline between. */ joined?: boolean }) {
   return (
-    <div className="-mx-4 mt-4 -mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-[#FAFAFA] px-4 py-2.5">
+    <div className={`-mx-4 -mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-[#FAFAFA] px-4 py-2.5 ${joined ? "border-t border-black/[0.06]" : "mt-4"}`}>
       <span className="flex min-w-0 items-center gap-2.5 text-sm text-[var(--tx2)]">
         <span aria-hidden="true" className="flex flex-none -space-x-1.5">
           {people.slice(0, 3).map((p) => (
@@ -358,6 +370,29 @@ export function Handoff({ people, onSend }: NonNullable<AskCard["handoff"]>) {
   );
 }
 
+/**
+ * Auto, on a decision that's still on screen (Shubham, 30 Nov; auto.ts). Auto applies from a story's next step, so a
+ * step that was already waiting stays with you: the strip says what the PM would do, and one button lets it. Where
+ * Auto has to stop (no recommended option, a sign-in, a second failure), it says why and offers nothing. A soft strip
+ * across the card's foot, as "Send to someone" is; `last`: nothing follows it, so it closes the card.
+ */
+function AutoStrip({ line, last }: { line: AutoLine; last: boolean }) {
+  return (
+    <div className={`-mx-4 mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-[#FAFAFA] px-4 py-2.5 ${last ? "-mb-4" : ""}`}>
+      <p className="m-0 min-w-0 flex-1 basis-56 text-sm text-pretty text-[var(--tx2)]">{line.text}</p>
+      {line.go && (
+        <button
+          type="button"
+          onClick={line.go}
+          className="inline-flex h-8 flex-none items-center justify-center rounded-full bg-white px-3.5 text-sm font-medium whitespace-nowrap text-[var(--tx)] ring-1 ring-black/[0.08] transition-shadow duration-[120ms] hover:ring-black/[0.16] active:translate-y-px"
+        >
+          Let the PM go ahead
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** The decision waiting on the viewer: what it is, its buttons, and who else could decide. In the conversation's card,
  *  or in the message box's place (DecisionDock). */
 export function DecisionCard({
@@ -365,13 +400,17 @@ export function DecisionCard({
   refusal,
   className = CARD,
   onAsk,
+  auto,
 }: {
   ask: AskCard;
   refusal?: AskRefusal;
   className?: string;
   /** In the message box's place: a quiet way to write first, at the end of the buttons (nothing under the card). */
   onAsk?: () => void;
+  /** Auto is on: what the PM would do with this, or why it stops here. */
+  auto?: AutoLine;
 }) {
+  const sends = Boolean(ask.handoff && ask.handoff.people.length > 0);
   const tone: Tone = ask.tone === "stuck" ? "stuck" : "attention";
   const target = ask.move ? STAGE_OF[ask.move.to] : undefined;
   const tile =
@@ -414,7 +453,8 @@ export function DecisionCard({
           )}
         </div>
       )}
-      {!refusal && ask.handoff && ask.handoff.people.length > 0 && <Handoff {...ask.handoff} />}
+      {!refusal && auto && <AutoStrip line={auto} last={!sends} />}
+      {!refusal && sends && ask.handoff && <Handoff {...ask.handoff} joined={Boolean(auto)} />}
     </div>
   );
 }
@@ -451,15 +491,23 @@ function Fold({ line, time, rows }: { line: string; time?: string; rows: { label
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex max-w-full items-center gap-1.5 rounded-[4px] py-0.5 text-left text-xs text-[var(--tx2)] transition-colors duration-[120ms] hover:text-[var(--tx)]"
+        // Done: an outlined capsule, since it opens (Lines.tsx). It hangs 8 px out so its tick lines up with the marks
+        // of the lines around it.
+        className="-ml-2 inline-flex h-6 max-w-[calc(100%+8px)] items-center gap-1.5 rounded-full bg-white pr-1.5 pl-2 text-left text-xs text-[var(--tx2)] ring-1 ring-black/[0.08] transition-[box-shadow,color] duration-[120ms] hover:text-[var(--tx)] hover:ring-black/[0.16] aria-expanded:text-[var(--tx)] aria-expanded:ring-black/[0.16]"
       >
         <Check aria-hidden="true" size={12} strokeWidth={2} className="flex-none text-[var(--green)]" />
         <span className="min-w-0 truncate">{line}</span>
-        {time && <span className="flex-none tabular-nums">· {time}</span>}
+        {time && (
+          <>
+            <span aria-hidden="true" className="h-3 w-px flex-none bg-black/10" />
+            <span className="flex-none text-[var(--tx)] tabular-nums">{time}</span>
+          </>
+        )}
         <ChevronRight aria-hidden="true" size={12} strokeWidth={2} className={`flex-none transition-transform duration-[120ms] ${open ? "rotate-90" : ""}`} />
       </button>
       <Collapse open={open}>
-        <ol className="m-0 flex list-none flex-col gap-1.5 border-l border-[var(--line)] p-0 py-1 pl-3">
+        {/* Its steps hang from the tick: the hairline runs down from under it. */}
+        <ol className="m-0 mt-1.5 ml-1.5 flex list-none flex-col gap-1.5 border-l border-[var(--line)] p-0 py-1 pl-3">
           {rows.map((r, i) => (
             <li key={`${r.label}-${i}`} className="text-xs">
               <span className="flex items-baseline gap-2">
@@ -594,6 +642,8 @@ export function Question({
   className = CARD,
   onAsk,
   onReadMore,
+  auto,
+  autoChange,
 }: {
   entry: QuestionEntry;
   /** `text`: answered in their own words under "Something else" (`option` is -1). */
@@ -605,6 +655,10 @@ export function Question({
   onAsk?: () => void;
   /** "Read more in the plan": opens the plan, where the detail is. */
   onReadMore?: () => void;
+  /** Auto is on and this question is still open: what the PM would answer, or why it stops here. */
+  auto?: AutoLine;
+  /** Answered by the PM on Auto: whether it can be changed now, and what changing it does. */
+  autoChange?: AutoChange;
 }) {
   const [choice, setChoice] = useState<number | "other" | null>(null);
   const [otherText, setOtherText] = useState("");
@@ -614,6 +668,61 @@ export function Question({
   // A full decision (numbered, with sentences for options) names its options by letter; a quick question doesn't.
   const lettered = entry.number !== undefined;
   const fallback = entry.fallback;
+  const number =
+    entry.number !== undefined ? (
+      <span className="flex-none rounded-md bg-field px-1.5 font-mono text-xs text-[var(--tx2)] tabular-nums">
+        <span className="sr-only">Decision </span>#{entry.number}
+      </span>
+    ) : undefined;
+  /** Change: the choices come back, with the standing answer picked. */
+  const change = () => {
+    if (!entry.answer) return;
+    if (entry.answer.text !== undefined) {
+      setChoice("other");
+      setOtherText(entry.answer.text);
+    } else setChoice(entry.answer.option);
+    setChanging(true);
+  };
+  // The PM's answer on Auto, while you're changing it: sending a different one makes the work follow it.
+  const byAuto = entry.answer?.by === AUTO_BY;
+  if (answered && entry.answer && byAuto) {
+    const picked = entry.answer.option;
+    const why = entry.recommended?.option === picked ? entry.recommended.why : undefined;
+    return (
+      // Decided by the PM on Auto (Shubham, 30 Nov): a card, not a quiet line, because nobody was asked. It says what
+      // was chosen and why, and Change is one click away. Neutral, since nothing here waits on anyone.
+      <div className={CARD}>
+        <CardHead tone="settled" tile={<Check size={20} strokeWidth={1.75} />} label="Decided on Auto" title={entry.question} aside={number} />
+        <p className="m-0 mt-3 flex items-start gap-3 sm:pl-13">
+          {lettered && (
+            <span aria-hidden="true" className="inline-flex size-5 flex-none items-center justify-center rounded-md bg-[var(--tx)] text-xs font-medium text-white">
+              {letter(picked)}
+            </span>
+          )}
+          <span className="min-w-0 flex-1 text-sm text-pretty text-[var(--tx)]">
+            {lettered && <span className="sr-only">{letter(picked)}: </span>}
+            {entry.options[picked]}
+          </span>
+        </p>
+        {why && (
+          <p className="m-0 mt-2 text-xs text-pretty text-[var(--tx2)] sm:pl-13">
+            <span className="font-medium text-[var(--tx)]">Recommended.</span> {why}
+          </p>
+        )}
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 sm:pl-13">
+          {autoChange && !autoChange.locked && (
+            <button type="button" onClick={change} className={BTN_SOFT}>
+              Change
+            </button>
+          )}
+          <span className="min-w-0 text-xs text-pretty text-[var(--tx2)] tabular-nums">
+            {entry.answer.by} · {entry.answer.at}
+            {autoChange?.locked ? ` · ${autoChange.locked}` : autoChange?.rebuilds ? " · Changing it starts a rebuild" : ""}
+          </span>
+        </div>
+      </div>
+    );
+  }
   if (answered && entry.answer) {
     const own = entry.answer.text !== undefined;
     return (
@@ -633,13 +742,7 @@ export function Question({
               {entry.answer.by} · {entry.answer.at} ·{" "}
               <button
               type="button"
-              onClick={() => {
-                if (own) {
-                  setChoice("other");
-                  setOtherText(entry.answer!.text ?? "");
-                } else setChoice(entry.answer!.option);
-                setChanging(true);
-              }}
+              onClick={change}
               className="rounded-[4px] text-xs text-[var(--tx2)] underline-offset-2 hover:text-[var(--tx)] hover:underline"
             >
               Change
@@ -660,10 +763,17 @@ export function Question({
     `inline-flex size-5 flex-none items-center justify-center rounded-md text-xs font-medium ${picked ? "bg-[var(--cta)] text-white" : "bg-field text-[var(--tx2)]"}`;
   return (
     <form
-      className={className}
+      // overflow-hidden: the Auto strip at the foot keeps the card's round corners.
+      className={`${className} ${auto && !changing ? "overflow-hidden" : ""}`}
       onSubmit={(e) => {
         e.preventDefault();
         if (!ready || choice === null) return;
+        // Changing, and the same answer sent again: nothing changes.
+        const same = changing && entry.answer && choice !== "other" && entry.answer.text === undefined && entry.answer.option === choice;
+        if (same) {
+          setChanging(false);
+          return;
+        }
         if (choice === "other") onAnswer(-1, otherText.trim());
         else onAnswer(choice);
         setChanging(false);
@@ -672,15 +782,9 @@ export function Question({
       <CardHead
         tone="attention"
         tile={<MessageCircleQuestion size={20} strokeWidth={1.75} />}
-        label="Needs your answer"
+        label={changing ? "Change the answer" : "Needs your answer"}
         title={entry.question}
-        aside={
-          entry.number !== undefined ? (
-            <span className="flex-none rounded-md bg-field px-1.5 font-mono text-xs text-[var(--tx2)] tabular-nums">
-              <span className="sr-only">Decision </span>#{entry.number}
-            </span>
-          ) : undefined
-        }
+        aside={number}
       />
       {/* What the agent found, before the choices (the live product's decision cards, Shubham 26 Nov). */}
       {entry.context && <p className="m-0 mt-2 text-sm text-pretty text-[var(--tx2)] sm:pl-13">{entry.context}</p>}
@@ -747,14 +851,15 @@ export function Question({
           </div>
         )}
       </fieldset>
-      {(fallback || (entry.readMore && onReadMore)) && (
+      {/* What happens with no answer is only said while it's still open: changing an answer, there already is one. */}
+      {((fallback && !changing) || (entry.readMore && onReadMore)) && (
         <p className="m-0 mt-3 text-xs text-pretty text-[var(--tx2)] sm:pl-13">
-          {fallback && (
+          {fallback && !changing && (
             <>
               If nobody answers by {fallback.by}, {lettered ? letter(fallback.option) : `“${entry.options[fallback.option]}”`} goes ahead.
             </>
           )}
-          {fallback && entry.readMore && onReadMore && " "}
+          {fallback && !changing && entry.readMore && onReadMore && " "}
           {entry.readMore && onReadMore && (
             <button
               type="button"
@@ -770,9 +875,15 @@ export function Question({
       <div className="mt-4 flex flex-wrap items-center gap-2 sm:pl-13">
         <button type="submit" disabled={!ready} className={BTN_PRIMARY}>
           <Check aria-hidden="true" size={16} strokeWidth={1.75} />
-          Send answer
+          {changing && byAuto && autoChange?.rebuilds ? "Send answer and rebuild" : "Send answer"}
         </button>
-        {onSkip && (
+        {/* Changing: the way back, with the answer as it stands. */}
+        {changing && entry.answer && (
+          <button type="button" onClick={() => setChanging(false)} className={GHOST}>
+            Keep it as it is
+          </button>
+        )}
+        {onSkip && !changing && (
           <button
             type="button"
             onClick={onSkip}
@@ -788,6 +899,7 @@ export function Question({
           </button>
         )}
       </div>
+      {auto && !changing && <AutoStrip line={auto} last />}
     </form>
   );
 }
@@ -845,8 +957,13 @@ export function StoryThread({
   docked = false,
   onSaveDecision,
   savedIds,
+  people = [],
+  auto,
+  autoChange,
 }: StoryThreadProps) {
   const { rows, lastKey } = layout(entries);
+  // Auto speaks about the step the story waits at: the first open question.
+  const firstOpen = entries.find((e) => e.kind === "question" && !e.answer)?.id;
   const reduce = useReducedMotion();
 
   // The story's own updates (who created it, stage changes) run together: one quiet line per day, "Nov 11 · Plan
@@ -867,51 +984,28 @@ export function StoryThread({
     <div className="flex flex-col gap-3 pt-2 pb-6">
       {items.map((item) => {
         if (item.kind === "updates") {
-          // A few short updates read as one line ("Nov 12 · Builder started building · Verified by Checker"). A longer
-          // run (main brought in, a push refused, GitHub reconnected) gets a line each, so it doesn't run together.
-          // They're "what happened" lines (Shubham, 27 Nov): muted, 12 px, a dot in front, at the start of the words'
-          // column like a run's summary, no longer centred across the chat.
-          const stack = item.entries.reduce((n, e) => n + (e.kind === "stage" ? e.text.length : 30), 0) > 120;
-          // data-entry: "See what changed" on a teammate's banner scrolls here; `highlight` tints it for a moment.
-          const update = (entry: System) => (
-            <span
-              key={entry.id === highlight ? `${entry.id}-lit` : entry.id}
-              data-entry={entry.id}
-              className={`rounded-md ${entry.fresh ? chat.enter : ""} ${entry.id === highlight ? chat.flash : ""}`}
-            >
-              {entry.kind === "created" ? `${entry.by.kind === "agent" ? "Agent" : entry.by.name} created this story` : entry.text}
-            </span>
-          );
-          const dot = (
-            <span aria-hidden="true" className={MARK}>
-              <span className="size-1 rounded-full bg-current" />
-            </span>
-          );
+          // Happened (Lines.tsx): a plain line each, its kind's icon first, muted words with the people and robots in ink,
+          // at the start of the words' column.
           return (
             <Fragment key={item.entries[0].id}>
               {item.divider && <DayDivider day={item.divider} />}
-              <div className="flex flex-col gap-1 pl-11">
-                {stack ? (
-                  item.entries.map((entry) => (
+              <div className="flex flex-col gap-1.5 pl-11">
+                {item.entries.map((entry) => {
+                  const text = entry.kind === "created" ? `${entry.by.kind === "agent" ? "Agent" : entry.by.name} created this story` : entry.text;
+                  return (
                     <p key={entry.id} className={HAPPENED}>
-                      {dot}
-                      <span className="min-w-0">{update(entry)}</span>
+                      <HappenedMark text={text} />
+                      {/* data-entry: "See what changed" on a teammate's banner scrolls here; `highlight` tints it for a moment. */}
+                      <span
+                        key={entry.id === highlight ? `${entry.id}-lit` : entry.id}
+                        data-entry={entry.id}
+                        className={`min-w-0 rounded-md ${entry.fresh ? chat.enter : ""} ${entry.id === highlight ? chat.flash : ""}`}
+                      >
+                        <HappenedWords text={text} people={people} />
+                      </span>
                     </p>
-                  ))
-                ) : (
-                  <p className={HAPPENED}>
-                    {dot}
-                    <span className="min-w-0">
-                      {item.entries.map((entry, i) => (
-                        <Fragment key={entry.id}>
-                          {/* A no-break space before the dot: a wrapped line never starts with "·". */}
-                          {i > 0 && <span aria-hidden="true">{"\u00A0· "}</span>}
-                          {update(entry)}
-                        </Fragment>
-                      ))}
-                    </span>
-                  </p>
-                )}
+                  );
+                })}
               </div>
             </Fragment>
           );
@@ -932,7 +1026,14 @@ export function StoryThread({
                 {entry.kind === "run" ? (
                   <Run entry={entry} />
                 ) : (
-                  <Question entry={entry} onAnswer={(o, text) => onAnswer(entry.id, o, text)} onSkip={onSkipQuestion} onReadMore={onReadMore} />
+                  <Question
+                    entry={entry}
+                    onAnswer={(o, text) => onAnswer(entry.id, o, text)}
+                    onSkip={onSkipQuestion}
+                    onReadMore={onReadMore}
+                    auto={entry.id === firstOpen ? auto : undefined}
+                    autoChange={autoChange}
+                  />
                 )}
               </div>
             </TheirRow>
@@ -976,7 +1077,7 @@ export function StoryThread({
                     {entry.report.details && shown > plan.starts.details && <Checklist items={entry.report.details} fresh={entry.fresh} />}
                     {entry.report.next && shown > plan.starts.next && (
                       // What you do next: smaller than the conversation, behind its tag (the tag is the plan's "Next" word).
-                      <p className={`m-0 flex max-w-full items-start gap-2 text-sm text-pretty text-[var(--tx)] ${land}`}>
+                      <p className={`m-0 flex max-w-full items-start gap-2 text-sm text-pretty wrap-anywhere text-[var(--tx)] ${land}`}>
                         <span className="inline-flex h-5 flex-none items-center rounded-md bg-field px-1.5 text-xs font-medium text-[var(--tx2)]">
                           Next<span className="sr-only">:</span>
                         </span>
@@ -1046,7 +1147,7 @@ export function StoryThread({
 
       {ask && !docked && (
         <TheirRow author={{ kind: "agent" }} head={lastKey !== "agent"} at="Now">
-          <DecisionCard ask={ask} refusal={refusal} className={`${CARD} ${chat.enter}`} />
+          <DecisionCard ask={ask} refusal={refusal} auto={auto} className={`${CARD} ${chat.enter}`} />
         </TheirRow>
       )}
 
@@ -1075,9 +1176,9 @@ export function StoryThread({
             </motion.div>
           )}
           {(live?.kind === "waiting" || live?.kind === "quiet") && (
-            <motion.p key={`rest:${live.text}`} {...(reduce ? LIVE_FADE : LIVE_MOTION)} className="m-0 flex items-center gap-2 pl-11 text-xs text-[var(--tx2)]">
-              {live.kind === "waiting" && <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--tx2)]" />}
-              {live.text}
+            // Now (Lines.tsx): the state at the chat's foot, a filled pill with the face of whoever it waits on.
+            <motion.p key={`rest:${live.text}`} {...(reduce ? LIVE_FADE : LIVE_MOTION)} className="m-0 pl-11">
+              <NowPill text={live.text} people={people} />
             </motion.p>
           )}
         </AnimatePresence>

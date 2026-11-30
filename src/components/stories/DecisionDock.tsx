@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import type { AskCard, AskRefusal, ThreadEntry } from "@/types/stories";
+import type { AutoLine } from "./auto";
 import chat from "./chat.module.css";
 import { DecisionCard, Question } from "./StoryThread";
 
 // The message box's own frame (StoryComposer), so the decision reads as sitting in its place.
 const FRAME =
-  "w-full rounded-[20px] border border-[var(--card-line)] bg-white p-4";
+  "w-full rounded-[24px] border border-[var(--card-line)] bg-white p-4";
 
 interface DecisionDockProps {
   /** The decision card ("Needs your OK", "Stuck"), when that's what waits. */
@@ -13,6 +14,8 @@ interface DecisionDockProps {
   /** Otherwise the agent's open question. */
   question?: Extract<ThreadEntry, { kind: "question" }>;
   refusal?: AskRefusal;
+  /** Auto is on and this decision stayed with you: what the PM would do (and a button to let it), or why Auto stops. */
+  auto?: AutoLine;
   onAnswer: (entryId: string, option: number, text?: string) => void;
   /** The question's "Read more in the plan". */
   onReadMore?: () => void;
@@ -33,7 +36,7 @@ const risen = new Set<string>();
  * on purpose: "Ask a question" at the end of the card's buttons ("Ask for changes" and the card's own "Ask a question"
  * do the same). Nothing sits under the card (Shubham, 26 Nov: no line under the box).
  */
-export function DecisionDock({ ask, question, refusal, onAnswer, onSkip, onWrite, onReadMore, seen }: DecisionDockProps) {
+export function DecisionDock({ ask, question, refusal, auto, onAnswer, onSkip, onWrite, onReadMore, seen }: DecisionDockProps) {
   const [again] = useState(() => (seen ? risen.has(seen) : false));
   useEffect(() => {
     if (seen) risen.add(seen);
@@ -49,10 +52,11 @@ export function DecisionDock({ ask, question, refusal, onAnswer, onSkip, onWrite
           onSkip={onSkip}
           onAsk={onWrite}
           onReadMore={onReadMore}
+          auto={auto}
           className={FRAME}
         />
       ) : ask ? (
-        <DecisionCard ask={ask} refusal={refusal} onAsk={writes ? undefined : onWrite} className={FRAME} />
+        <DecisionCard ask={ask} refusal={refusal} auto={auto} onAsk={writes ? undefined : onWrite} className={FRAME} />
       ) : null}
     </div>
   );

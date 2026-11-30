@@ -133,8 +133,9 @@
 @media (min-width: 768px) {
   .wash {
     background:
-      radial-gradient(60% 55% at var(--sidebar-w, 0px) var(--bar-h), #e9eefa 0%, transparent 70%) fixed,
-      radial-gradient(55% 60% at 100% 100%, #fbe3d6 0%, transparent 72%) fixed,
+      /* The two colours follow Manual | Auto (src/components/mode/mode.css); without it, they're these. */
+      radial-gradient(60% 55% at var(--sidebar-w, 0px) var(--bar-h), var(--wash-cool, #e9eefa) 0%, transparent 70%) fixed,
+      radial-gradient(55% 60% at 100% 100%, var(--wash-warm, #fbe3d6) 0%, transparent 72%) fixed,
       #f4f4f6;
   }
 }

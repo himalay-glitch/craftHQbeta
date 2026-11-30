@@ -1,0 +1,161 @@
+/* The page's background follows the mode (Shubham, 30 Nov: "only in Auto will show that light blue and orange
+   background, in Manual will remove that"). The wash is painted in three places (the dashboard and Stories, the story
+   page, Ask PM), each from these two colours. The blue is Asker's side and the orange is Builder's (DESIGN.md §2.7:
+   robot hues mean the robots), so the colours being on says the robots are driving. On Manual the same shapes stay in
+   soft greys, lighter at the top left and a touch deeper at the bottom right, so the page keeps its depth and only the
+   colour belongs to Auto. Registered as colours, so they can fade where the flow below isn't available.
+   The top left's grey is #f2f2f4, not near-white (Shubham, 30 Nov): the story page's cards have no outline, so the wash
+   has to stay grey enough there for a white card's corner to show against it (#fbfbfc was 1.04:1 against white). */
+@property --wash-cool {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f2f2f4;
+}
+@property --wash-warm {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ececef;
+}
+
+html {
+  --wash-cool: #f2f2f4;
+  --wash-warm: #ececef;
+}
+/* data-auto: set before the first paint (ModeSwitch's inline script) and kept by the mode store. */
+html[data-auto] {
+  --wash-cool: #e9eefa;
+  --wash-warm: #fbe3d6;
+}
+/* The colours fade from one mode to the other. Only once the page is awake, so a page that loads on Auto doesn't
+   fade in from grey. */
+html[data-wash-ready] {
+  transition:
+    --wash-cool 400ms cubic-bezier(0.2, 0, 0, 1),
+    --wash-warm 400ms cubic-bezier(0.2, 0, 0, 1);
+}
+/* To Auto, the background takes its colours while the light below wraps the screen, so the two arrive together. */
+html[data-wash-ready][data-auto] {
+  transition-duration: 900ms;
+  transition-delay: 200ms;
+}
+
+/* ---- Auto's light around the edge of the screen (Shubham, 30 Nov) ----
+   Picking Auto, a soft light starts at the control and wraps the edge of the screen both ways until it meets on the
+   far side; it glows for a moment, then rests as a thin faint line for as long as Auto is on. Blue at the top left
+   and orange at the bottom right, where the page's wash has them, passing through violet between (the gradient is
+   mixed in oklch, so it never goes grey). It's the sign people already know for "the assistant is driving" (Siri's
+   glow around the screen edge in iOS 18), and nothing sits over the content: it's 2 px at the very edge, and it
+   takes no clicks.
+   Tried before it and dropped, each over the content: a circle growing from the control, one quick flash, and a slow
+   drift of two grainy colours ("not looking good"). */
+
+/* How far the light has wrapped from the control, each way. Registered so it can be animated. */
+@property --edge-s {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+/* The line at rest, on <html> itself so it's there from the first paint on a page that loads on Auto. */
+html::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 54;
+  padding: 2px;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(from 315deg, #7aa0ff, #ff9a62, #7aa0ff);
+  background: conic-gradient(from 315deg in oklch, #7aa0ff, #ff9a62, #7aa0ff);
+  /* Only the 2 px of padding shows: the box minus its content box. */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+html[data-auto]::after {
+  opacity: 0.55;
+}
+/* Once the page is awake: leaving Auto it fades away; coming to Auto it waits for the light to finish wrapping and
+   takes over from it. */
+html[data-wash-ready]::after {
+  transition: opacity 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+html[data-wash-ready][data-auto]::after {
+  transition: opacity 600ms cubic-bezier(0.2, 0, 0, 1) 1400ms;
+}
+
+/* The light that wraps the screen when Auto is picked: one element per switch (ModeSwitch). The mask is two fans
+   opening from the control, one clockwise and one the other way, each with a soft leading edge. */
+.mode-edge {
+  --edge-from: 45deg;
+  position: fixed;
+  inset: 0;
+  z-index: 56;
+  pointer-events: none;
+  -webkit-mask-image:
+    conic-gradient(from var(--edge-from) at 50% 50%, #000 calc(var(--edge-s) - 18deg), transparent var(--edge-s)),
+    conic-gradient(from var(--edge-from) at 50% 50%, transparent calc(360deg - var(--edge-s)), #000 calc(378deg - var(--edge-s)));
+  mask-image:
+    conic-gradient(from var(--edge-from) at 50% 50%, #000 calc(var(--edge-s) - 18deg), transparent var(--edge-s)),
+    conic-gradient(from var(--edge-from) at 50% 50%, transparent calc(360deg - var(--edge-s)), #000 calc(378deg - var(--edge-s)));
+  animation: mode-edge-wrap 1100ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes mode-edge-wrap {
+  from { --edge-s: 0deg; }
+  to { --edge-s: 200deg; }
+}
+/* Its two parts: the crisp line, and a soft glow just inside it. Each is a ring cut from the same gradient. */
+.mode-edge i {
+  position: absolute;
+  inset: 0;
+}
+.mode-edge i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 315deg, #7aa0ff, #ff9a62, #7aa0ff);
+  background: conic-gradient(from 315deg in oklch, #7aa0ff, #ff9a62, #7aa0ff);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.mode-edge .mode-edge-line::before {
+  padding: 2px;
+}
+.mode-edge .mode-edge-glow::before {
+  padding: 14px;
+}
+/* The blur is on the part's own box, so it softens the ring after it's cut. */
+.mode-edge .mode-edge-glow {
+  filter: blur(16px);
+  animation: mode-edge-glow 2200ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.mode-edge .mode-edge-line {
+  animation: mode-edge-line 2200ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+/* Bright while it wraps, then it eases off: the glow goes, and the line hands over to the line at rest. */
+@keyframes mode-edge-glow {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  55% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes mode-edge-line {
+  0% { opacity: 1; }
+  64% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mode-edge {
+    display: none;
+  }
+  html[data-wash-ready][data-auto] {
+    transition-duration: 400ms;
+    transition-delay: 0ms;
+  }
+  html[data-wash-ready][data-auto]::after {
+    transition: opacity 300ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}

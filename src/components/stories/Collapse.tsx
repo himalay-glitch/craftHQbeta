@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 // What opens under a line (a run's steps, a box on the right, a decision's detail) grows open and folds shut instead
@@ -40,5 +40,60 @@ export function Collapse({ open, children, id, className }: { open: boolean; chi
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+const EASE_IN_OUT = [0.4, 0, 0.2, 1] as const;
+
+/**
+ * Keeps its height while what's inside changes, then glides to the new one, so what sits below slides instead of
+ * jumping (Shubham, 30 Nov: a status change should be smooth, "dont make the jerk"). DESIGN.md §3.7: framer-motion,
+ * 300 ms, ease-in-out, since it moves things across the screen; under reduced motion it just changes. Nothing glides on
+ * the first paint, or when it comes back from being folded away (hidden, it measures 0, so there's nothing to glide
+ * from). It clips only while it glides, so a focus ring isn't cut off the rest of the time.
+ */
+export function SmoothHeight({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const reduce = useReducedMotion();
+  const outer = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | "auto">("auto");
+  const [glide, setGlide] = useState(false);
+
+  useEffect(() => {
+    const el = inner.current;
+    if (!el) return;
+    let last = 0;
+    const observer = new ResizeObserver(() => {
+      const next = el.offsetHeight;
+      if (next === 0) {
+        last = 0;
+        return;
+      }
+      if (next === last) return;
+      setGlide(last !== 0);
+      last = next;
+      setHeight(next);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const clip = (on: boolean) => {
+    if (outer.current) outer.current.style.overflow = on ? "hidden" : "";
+  };
+
+  return (
+    <motion.div
+      ref={outer}
+      initial={false}
+      animate={{ height }}
+      transition={glide && !reduce ? { duration: 0.3, ease: EASE_IN_OUT } : { duration: 0 }}
+      onAnimationStart={() => clip(true)}
+      onAnimationComplete={() => clip(false)}
+    >
+      <div ref={inner} className={className}>
+        {children}
+      </div>
+    </motion.div>
   );
 }

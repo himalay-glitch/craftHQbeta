@@ -1,5 +1,5 @@
 import { useId, useState, type SubmitEvent } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Quote, Signpost, Stamp } from "lucide-react";
 import type { Decision } from "@/types/stories";
 import { Collapse } from "./Collapse";
 import { PanelSection } from "./PanelSection";
@@ -10,6 +10,20 @@ import { PanelSection } from "./PanelSection";
 // never edits the old decision: it adds a new one, and the old one stays, crossed out.
 
 const SHOWN = 4;
+
+/** Each decision wears a stamp for how it was made (Shubham, 30 Nov: every card its own look): an approval (a move on
+ *  the story) is stamped, an answer chose a way, a saved one is quoted from a message. Dark, like a seal; a decision
+ *  that was replaced fades with it. */
+const KIND: Record<Decision["kind"], { say: string }> = {
+  approval: { say: "Approval" },
+  answer: { say: "Answer" },
+  saved: { say: "Saved from a message" },
+};
+
+function KindIcon({ kind }: { kind: Decision["kind"] }) {
+  const props = { size: 13, strokeWidth: 2 } as const;
+  return kind === "approval" ? <Stamp {...props} /> : kind === "answer" ? <Signpost {...props} /> : <Quote {...props} />;
+}
 
 const LINK =
   "inline-flex min-h-6 items-center rounded-[4px] text-xs font-medium text-[var(--tx)] underline decoration-black/20 underline-offset-2 transition-colors duration-[120ms] hover:decoration-current pointer-coarse:min-h-9";
@@ -55,9 +69,14 @@ export function StoryDecisions({ decisions, open, onSee, inChat, onChange, boxed
       }
     >
       {decisions.length === 0 ? (
-        <p className="m-0 mt-1 text-xs text-pretty text-[var(--tx2)]">
-          Nothing decided yet. Answers to questions, approvals and messages you save as decisions are kept here for good.
-        </p>
+        <div className="mt-1.5 flex items-start gap-2.5">
+          <span aria-hidden="true" className="flex size-7 flex-none items-center justify-center rounded-full border border-dashed border-black/[0.2] text-[var(--tx2)]">
+            <Stamp size={13} strokeWidth={2} />
+          </span>
+          <p className="m-0 text-xs text-pretty text-[var(--tx2)]">
+            Nothing decided yet. Answers to questions, approvals and messages you save as decisions are kept here for good.
+          </p>
+        </div>
       ) : (
         <ul className="-mx-2 mt-1 flex list-none flex-col p-0">
           {shown.map((d) => (
@@ -106,10 +125,18 @@ function DecisionRow({ d, onSee, inChat, onChange }: { d: Decision; onSee: (id: 
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="group flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left transition-colors duration-[120ms] hover:bg-hover"
+        className="group flex w-full items-start gap-2.5 rounded-xl px-2 py-1.5 text-left transition-colors duration-[120ms] hover:bg-hover"
       >
+        <span
+          aria-hidden="true"
+          title={KIND[d.kind].say}
+          className={`mt-0.5 flex size-7 flex-none items-center justify-center rounded-full ${replaced ? "bg-field text-[var(--tx2)]" : "bg-[#111112] text-white"}`}
+        >
+          <KindIcon kind={d.kind} />
+        </span>
         <span className="min-w-0 flex-1">
-          <span className={`block text-sm text-pretty ${replaced ? "text-[var(--tx2)] line-through decoration-[var(--tx2)]/60" : "text-[var(--tx)]"}`}>
+          <span className="sr-only">{KIND[d.kind].say}: </span>
+          <span className={`block text-sm font-medium text-pretty ${replaced ? "text-[var(--tx2)] line-through decoration-[var(--tx2)]/60" : "text-[var(--tx)]"}`}>
             {d.text}
           </span>
           <span className="block text-xs text-[var(--tx2)]">
@@ -124,7 +151,7 @@ function DecisionRow({ d, onSee, inChat, onChange }: { d: Decision; onSee: (id: 
         />
       </button>
       <Collapse open={open}>
-        <div className="px-2 pt-0.5 pb-2">
+        <div className="pt-0.5 pr-2 pb-2 pl-[46px]">
           {where && <p className="m-0 text-xs text-pretty text-[var(--tx2)]">{where}</p>}
           {d.others && d.others.length > 0 && (
             <p className="m-0 mt-1 text-xs text-pretty text-[var(--tx2)]">

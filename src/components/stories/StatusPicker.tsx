@@ -1,23 +1,36 @@
-import { useState, type ReactNode } from "react";
-import { Check, CircleSlash } from "lucide-react";
+import { Fragment, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Activity, Clock, RotateCcw } from "lucide-react";
 import type { NeedKind, StoryStatus as Status } from "@/types/dashboard";
+import { BTN_PRIMARY } from "@/components/dashboard/classes";
 import { Tip } from "@/components/dashboard/Tip";
 import { useNow } from "./clock";
-import { BUILD_MINUTES, minutesLeft, roughly, type RobotRun } from "./estimate";
-import { StageIcon } from "./StageIcon";
+import { SmoothHeight } from "./Collapse";
+import { BUILD_MINUTES, isStalled, minutesLeft, quietFor, robotOf, roughly, type RobotRun } from "./estimate";
 import { PanelSection } from "./PanelSection";
+import { PHASE_LABEL } from "./phases";
+import { StatusScene, type SceneKey } from "./StatusScene";
 import { COLUMNS, STATUS_LABEL, type ColumnKey, type MoveOption, type StatusMove } from "./stage";
 
-// The Status box's heart: every status as a chip with its name, across (Shubham, 27 Nov: "the status need to work
-// horizontally with some different idea"). The story's status is the filled one, with its stage's icon; the ones behind
-// it are ticked. Changing the status by hand is one click on a chip (Shubham, 27 Nov, after a track of clickable icons
-// that didn't convince him: the icons had no names, it didn't look clickable, the words under it changed on hover, and
-// it asked again before moving). So: a status the story can be moved to is an outlined button with its name; the others
-// are plain words. A click moves the story at once, and the toast says what happened, with Undo (DESIGN.md §9.2: what
-// a choice does is said after you choose it). Nothing on the page changes on hover; a chip's tooltip says what the click
-// will do. A status is an instruction; a note is a conversation.
+// The Status box: a panel that draws where the story is (its scene, the stage in big type, who has it, the time left),
+// a strip of the five stages under it, and one quiet line of the stages it can be moved to (Shubham, 30 Nov: "minimise
+// the statuses"; he chose this over two rows of chips). His rules from 27 Nov still hold: the names are visible and look
+// clickable, nothing on the page changes on hover (a tooltip says what a move does), and one click moves the story,
+// with the toast saying what happened and offering Undo (DESIGN.md §9.2), never a second question and never a dropdown.
+// A status is an instruction; a note is a conversation.
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** "just now", "4 min ago", "1 h 5 min ago". */
+function ago(minutes: number) {
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${Math.floor(minutes)} min ago`;
+  const m = Math.floor(minutes % 60);
+  return `${Math.floor(minutes / 60)} h${m ? ` ${m} min` : ""} ago`;
+}
+
+/** A build's phases in order, for where on its stage a stalled run stopped. */
+const BUILD_ORDER = ["plan", "implement", "ui-check", "review", "verify"];
 
 /** Whose turn it is, said in the box. */
 export type Turn = { kind: "you" | "other" | "working" | "stuck" | "none"; name?: string };
@@ -30,6 +43,62 @@ const YOUR: Partial<Record<NeedKind, string>> = {
   triage: "Your call",
   next: "Your next step",
 };
+
+/** Who has the story now, for the colour of the panel at the top of the box (DESIGN.md §2.7: a robot's hue means that
+ *  robot; a tone means a state). */
+export type Owner = "asker" | "builder" | "checker" | "you" | "person" | "success" | "danger" | "neutral";
+// A status change fades instead of snapping (Shubham, 30 Nov: "dont make the jerk, make it smooth also the colour").
+// The panel's tint and everything drawn in its colour fade over 600 ms, as DESIGN.md §3.7 has a status change's
+// highlight fade; the words fade through (out quickly, in a beat later); the box glides to its new height.
+const INK_FADE = "transition-colors duration-[600ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none";
+const EASE_OUT = [0.2, 0, 0, 1] as const;
+const EASE_IN = [0.4, 0, 1, 1] as const;
+
+export const OWNER: Record<Owner, { tile: string; ink: string; dot: string }> = {
+  asker: { tile: "bg-bot-asker-bg", ink: "text-bot-asker", dot: "bg-bot-asker" },
+  builder: { tile: "bg-bot-builder-bg", ink: "text-bot-builder", dot: "bg-bot-builder" },
+  checker: { tile: "bg-bot-checker-bg", ink: "text-bot-checker", dot: "bg-bot-checker" },
+  you: { tile: "bg-warning-tint", ink: "text-warning", dot: "bg-warning" },
+  person: { tile: "bg-field", ink: "text-[var(--tx)]", dot: "bg-[var(--tx)]" },
+  success: { tile: "bg-success-tint", ink: "text-success", dot: "bg-success" },
+  danger: { tile: "bg-danger-tint", ink: "text-danger-ink", dot: "bg-danger-ink" },
+  neutral: { tile: "bg-field", ink: "text-[var(--tx2)]", dot: "bg-[var(--tx2)]" },
+};
+
+/** What the panel shows for where the story is: its scene, whose colour, and who has it in a few words. */
+export function nowOf(status: Status, need: NeedKind | undefined, turn: Turn, run: RobotRun | undefined, merged: boolean, tag: string | undefined): { scene: SceneKey; owner: Owner; who?: string } {
+  if (status === "cancelled") return { scene: "cancelled", owner: "neutral" };
+  if (turn.kind === "stuck") return { scene: "stuck", owner: "danger", who: "Stopped" };
+  // Finished: the line under the name already says how ("Merged into main").
+  if (status === "done") return merged ? { scene: "merged", owner: "success" } : { scene: "done", owner: "neutral" };
+  if (run?.queued || status === "approved") return { scene: "queued", owner: "builder", who: "Builder picks it up next" };
+  if (status === "in_progress") {
+    // The build's phases, each drawn as what it is (the phase names: LIVE_WORDS).
+    switch (run?.phase) {
+      case "plan":
+        return { scene: "writing", owner: "asker", who: "Asker is on it" };
+      case "ui-check":
+        return { scene: "screens", owner: "builder", who: "Builder is on it" };
+      case "review":
+        return { scene: "selfReview", owner: "builder", who: "Builder is on it" };
+      case "verify":
+        return { scene: "verifying", owner: "checker", who: "Checker is on it" };
+      default:
+        return { scene: "coding", owner: "builder", who: "Builder is on it" };
+    }
+  }
+  if (status === "new" || status === "planning") {
+    if (turn.kind === "working") return { scene: "writing", owner: "asker", who: "Asker is on it" };
+    const asked = need === "decision";
+    if (turn.kind === "you") return { scene: asked ? "question" : "planReady", owner: "you", who: tag };
+    if (turn.kind === "other") return { scene: asked ? "question" : "planReady", owner: "person", who: tag };
+    return { scene: "empty", owner: "neutral", who: tag };
+  }
+  // Built work: the robots updating it (bringing in main, creating the pull request), or waiting on a person.
+  if (turn.kind === "working") return { scene: "pr", owner: "builder", who: "The robots are on it" };
+  if (status === "in_review") return { scene: "review", owner: turn.kind === "you" ? "you" : turn.kind === "other" ? "person" : "neutral", who: tag ?? "Checked" };
+  return { scene: "pr", owner: "person", who: tag };
+}
 
 /** A chip: one of the five stages, or Cancelled, the other way a story ends. */
 type Spot = ColumnKey | "cancel";
@@ -88,32 +157,25 @@ interface StatusPickerProps {
   boxed?: boolean;
 }
 
-const CHIP = "inline-flex h-7 items-center gap-1 rounded-full text-xs font-medium whitespace-nowrap pointer-coarse:h-11";
-/** Side padding: a button's or the story's own chip; and the little a plain word needs. Kept tight, so three chips with
- *  their marks share a row in the 300 px box. */
-const PAD = "px-2 pointer-coarse:px-3";
-const PAD_PLAIN = "px-1 pointer-coarse:px-1.5";
-/** A status the story can be moved to: an outlined button (the secondary button's look, DESIGN.md §7.1), so it reads as
- *  something to press. */
-const CHIP_BUTTON =
-  "cursor-pointer border transition-colors duration-[120ms] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cta)]";
-const CHIP_GO = `${CHIP_BUTTON} border-[var(--ctl)] bg-white text-[var(--tx)] hover:border-[var(--ctl-h)] hover:bg-[var(--ctl-bg-h)]`;
-/** The agent's suggestion: the one blue outline. */
-const CHIP_SUGGESTED = `${CHIP_BUTTON} border-[var(--cta)] bg-white text-primary-strong hover:bg-selected`;
-/** Cancelling: quieter until it's pointed at. */
-const CHIP_STOP = `${CHIP_BUTTON} border-[var(--ctl)] bg-white text-[var(--tx2)] hover:border-danger hover:bg-danger-tint hover:text-danger-ink`;
-
 export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves, suggested, suggestedLabel, locked, merger, onMove, onGuide, boxed }: StatusPickerProps) {
   const [refused, setRefused] = useState<string | null>(null);
+  const reduce = Boolean(useReducedMotion());
+  // Words fade through: the old ones are gone before the new ones start, so the two never sit on top of each other.
+  const fadeIn = { opacity: 1, transition: { duration: reduce ? 0.12 : 0.24, delay: reduce ? 0 : 0.1, ease: EASE_OUT } };
+  const fadeOut = { opacity: 0, transition: { duration: reduce ? 0.08 : 0.1, ease: EASE_IN } };
   // Ticks while a robot works, so the estimate counts down.
   const clock = useNow(Boolean(robotRun?.phase));
+  // How long the robot has said nothing (20 Nov notes: a story read "Working" an hour after its last activity, and
+  // nobody knew it had failed). Known only when the run says when it last did something; after STALL_MINUTES of
+  // nothing it has stalled, and the box says so, in amber, with a way to start it again.
+  const heardAgo = quietFor(robotRun, clock);
+  const stalled = isStalled(status, turn.kind === "stuck", robotRun, clock);
+  const restart = stalled && !locked ? moves.find((m) => m.move === "approved") : undefined;
   // The status's own name, as the header's badge says it (26 Nov: the header said "New" and this box "Planning").
   const label = STATUS_LABEL[status];
   const at = COLUMNS.findIndex((c) => c.statuses.includes(status));
   const cancelled = status === "cancelled";
   const suggestion = suggested ? moves.find((m) => m.move === suggested) : undefined;
-  // The move a chip stands for, if the story can be moved there now.
-  const moveAt = (spot: Spot) => (locked ? undefined : moves.find((m) => SPOT[m.move] === spot));
   const stageName = cancelled ? "Cancelled" : COLUMNS[at]?.label;
 
   // Whose turn, in words.
@@ -131,105 +193,199 @@ export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves,
   // One click moves the story; the toast says what happened, with Undo.
   const run = (move: StatusMove) => setRefused(onMove(move) ?? null);
 
-  // The story's own chip: its tone's tint and ink (DESIGN.md §3.1).
-  const tint = dot.includes("d97706")
-    ? "bg-warning-tint text-warning-ink"
-    : dot.includes("b91c1c")
-      ? "bg-danger-tint text-danger-ink"
-      : dot.includes("16a34a")
-        ? "bg-success-tint text-success-ink"
-        : "bg-field text-[var(--tx)]";
-  // Whose turn, in its tone's ink: words, not another pill (Shubham, 26 Nov: a calmer Status).
-  const turnTone = turn.kind === "you" ? "text-warning-ink" : turn.kind === "stuck" ? "text-danger-ink" : "text-[var(--tx)]";
-  // Under the chips: the status's own word when it differs from the stage ("Queued"), then what's under way, never
+  // Under the stage's name: the status's own word when it differs from the stage ("Queued"), then what's under way, never
   // repeating a word. Not "Queued" on a story that stopped.
   const showLabel = label !== COLUMNS[at]?.label && !cancelled && turn.kind !== "stuck";
-  const words = [showLabel ? label : null, detail && detail !== label ? detail : null].filter(Boolean).join(" · ");
+  // Stalled, what it was doing when it went quiet, rather than words that say it's still doing it.
+  const words =
+    stalled && robotRun?.phase
+      ? `Last step: ${PHASE_LABEL[robotRun.phase].toLowerCase()}`
+      : [showLabel ? label : null, detail && detail !== label ? detail : null].filter(Boolean).join(" · ");
   // A rough idea of how long the robots still need (Shubham, 27 Nov: "an estimate time to complete the task … to just
   // give an idea to the user"). Only their work: nothing while it waits on a person. It goes where whose turn goes:
   // while the robots work, the time is the news.
-  const left = robotRun && !cancelled && turn.kind !== "stuck" ? minutesLeft(status, robotRun, clock) : undefined;
+  const left = robotRun && !cancelled && turn.kind !== "stuck" && !stalled ? minutesLeft(status, robotRun, clock) : undefined;
   // Before the plan is approved, the build says how long it takes, so an approval comes with an idea of the wait.
   const buildAhead = status === "new" || status === "planning";
-
-  const why = (spot: Spot) =>
-    locked ?? (spot === "review" ? "A story gets here by itself, once it’s built and checked." : `It can’t be moved here from ${stageName}.`);
+  // The panel at the top: what's happening, drawn, in the colour of whoever has the story.
+  const base = nowOf(status, need, turn, robotRun, dot.includes("16a34a"), tag?.text);
+  // Stalled: the robot's own scene, held still, in amber, since it now needs someone.
+  const now = stalled ? { ...base, owner: "you" as Owner, who: `${robotOf(robotRun?.phase)} stalled` } : base;
+  const look = OWNER[now.owner];
+  // The moves you can make by hand, all but Cancel (it's in ⋯); none while a robot holds the story. Next steps first, in
+  // order, then the ways back, nearest first.
+  const stageOf = (m: MoveOption) => COLUMNS.findIndex((c) => c.key === SPOT[m.move]);
+  // A move that keeps the story in its stage (New to Planning writes the plan; a new build while building).
+  const sameStage = (m: MoveOption) => m.move !== "close" && SPOT[m.move] === COLUMNS[at]?.key;
+  // A stalled run's restart has its own button, so it isn't in the line twice.
+  const movable = (locked ? [] : moves.filter((m) => m.move !== "cancelled" && m.move !== restart?.move)).sort((a, b) => {
+    const [x, y] = [stageOf(a), stageOf(b)];
+    return x > at === y > at ? (x > at ? x - y : y - x) : x > at ? -1 : 1;
+  });
+  // How far the robots' estimate has got on the stage they're on, for its part of the strip (always enough to see).
+  // The line's order: the stages first, then what it can do without leaving this one.
+  const ordered = [...movable.filter((m) => !sameStage(m)), ...movable.filter(sameStage)];
+  // Stalled, the strip stops where the run went quiet.
+  const fraction = stalled
+    ? Math.max(0.15, (BUILD_ORDER.indexOf(robotRun?.phase ?? "") + 0.5) / BUILD_ORDER.length)
+    : left === undefined
+      ? undefined
+      : status === "in_progress"
+        ? Math.min(1, Math.max(0.15, 1 - left / BUILD_MINUTES))
+        : status === "approved"
+          ? 0.1
+          : undefined;
 
   return (
-    <PanelSection
-      id="status"
-      title="Status"
-      boxed={boxed}
-      titleHidden
-      // Folded, the title row still says where the story is and whose turn it is.
-      summary={
-        <>
-          {stageName}
-          {left !== undefined ? ` · ${cap(roughly(left))} left` : tag && <span className={turn.kind === "you" ? "text-warning-ink" : turn.kind === "stuck" ? "text-danger-ink" : undefined}> · {tag.text}</span>}
-        </>
-      }
-    >
-      {/* The statuses, in the order a story goes through them, then Cancelled at the end of its row. They wrap onto a
-          second row: five names don't fit across the narrow box. */}
-      <ol aria-label="Stages" className={`m-0 flex list-none flex-wrap gap-x-1 gap-y-1.5 ${boxed ? "mt-2.5" : ""}`}>
-        {COLUMNS.map((c, i) => {
-          const current = i === at && !cancelled;
-          return (
-            // Keyed by the status too: arriving at a new stage plays its icon once.
-            <li key={`${c.key}:${status}`} aria-current={current ? "step" : undefined} className="flex">
-              <StatusChip
-                name={c.label}
-                current={current}
-                past={!cancelled && i < at}
-                tint={tint}
-                mark={current ? <NowIcon stage={c.key} working={turn.kind === "working"} /> : undefined}
-                move={moveAt(c.key)}
-                says={(m) => moveSays(m, status, merger)}
-                why={current ? undefined : why(c.key)}
-                suggested={Boolean(suggestion) && moveAt(c.key)?.move === suggestion?.move}
-                suggestedLabel={suggestedLabel}
-                onPick={run}
-              />
-            </li>
-          );
-        })}
-        {/* The other way a story ends, at the far end of its row. Not on a finished story. */}
-        {status !== "done" && (
-          <li aria-current={cancelled ? "step" : undefined} className="ml-auto flex">
-            <StatusChip
-              name="Cancelled"
-              current={cancelled}
-              past={false}
-              tint="bg-field text-[var(--tx2)]"
-              mark={cancelled ? <CircleSlash aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none" /> : undefined}
-              move={moveAt("cancel")}
-              says={(m) => moveSays(m, status, merger)}
-              why={cancelled ? undefined : (locked ?? `It can’t be cancelled from ${stageName}.`)}
-              stop
-              suggested={false}
-              onPick={run}
-            />
-          </li>
+    <PanelSection id="status" title="Status" boxed={boxed} titleHidden>
+      <SmoothHeight className="relative flex flex-col">
+      {/* What's happening now, drawn (Shubham, 30 Nov: each card should look like what it holds, and each status should
+          show what exactly is going on). The stage in big type, who has it, what's under way, and the time the robots
+          still need as plain words beside a clock (as a dark pill it "looks like a button"; Shubham, 30 Nov). Beside
+          them a scene of it, as large as the box allows and the same distance from the edge as the words, so it sits
+          with them and not against the side. All of it in the colour of whoever has the story: the robot's hue while a
+          robot works, amber when it's your turn, green once merged, red when it stopped. */}
+      <div className={`overflow-hidden rounded-[18px] px-3.5 pt-3 pb-3.5 ${look.tile} ${INK_FADE} ${boxed ? "mt-2.5" : ""}`}>
+        <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.div key={`${stageName}|${now.who ?? ""}|${words}`} initial={{ opacity: 0 }} animate={fadeIn} exit={fadeOut}>
+              {now.who && (
+                <p className="m-0 flex items-center gap-1.5 text-xs font-medium text-[var(--tx)]">
+                  <span aria-hidden="true" className={`size-1.5 flex-none rounded-full ${look.dot} ${INK_FADE}`} />
+                  <span className="min-w-0 truncate">{now.who}</span>
+                </p>
+              )}
+              <p className="m-0 mt-0.5 text-xl leading-7 font-semibold text-[var(--tx)]">{stageName}</p>
+              {words && <p className="m-0 text-xs text-pretty text-[var(--tx2)]">{words}</p>}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+        <StatusScene scene={now.scene} still={stalled} className={`w-[104px] flex-none xl:w-[124px] ${look.ink} ${INK_FADE}`} />
+        </div>
+        {/* Under both, across the panel, so a longer line never runs into the scene. */}
+        {(left !== undefined || buildAhead || heardAgo !== undefined) && (
+          <p className="m-0 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[var(--tx)] tabular-nums">
+            {left !== undefined && (
+              <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                <Clock aria-hidden="true" size={13} strokeWidth={1.75} className={`flex-none ${look.ink} ${INK_FADE}`} />
+                {cap(roughly(left))} left
+              </span>
+            )}
+            {/* When the robot last did anything, so a run that went quiet can't pass for one at work. */}
+            {heardAgo !== undefined && (
+              <span className={`inline-flex items-center gap-1 whitespace-nowrap ${stalled ? "text-warning-ink" : ""}`}>
+                <Activity aria-hidden="true" size={13} strokeWidth={1.75} className={`flex-none ${look.ink} ${INK_FADE}`} />
+                Last update {ago(heardAgo)}
+              </span>
+            )}
+            {buildAhead && (
+              <span title={`Once approved, building takes ${roughly(BUILD_MINUTES)}`} className="inline-flex items-center gap-1 whitespace-nowrap">
+                <Clock aria-hidden="true" size={13} strokeWidth={1.75} className={`flex-none ${look.ink} ${INK_FADE}`} />
+                Build takes {roughly(BUILD_MINUTES)}
+              </span>
+            )}
+          </p>
         )}
-      </ol>
-
-      {/* Under the chips, in words that never change on hover: whose turn (or, while the robots work, the time they still
-          need), then what's happening. */}
-      <div className="mt-3">
-        {left !== undefined ? (
-          <p className="m-0 text-sm font-medium text-[var(--tx)] tabular-nums">{cap(roughly(left))} left</p>
-        ) : (
-          tag && <p className={`m-0 text-sm font-medium ${turnTone}`}>{tag.text}</p>
-        )}
-        {words && <p className="m-0 text-xs text-pretty text-[var(--tx2)]">{words}</p>}
-        {buildAhead && <p className="m-0 mt-1 text-xs text-pretty text-[var(--tx2)]">Building takes {roughly(BUILD_MINUTES)}</p>}
+        <Progress at={at} cancelled={cancelled} fraction={fraction} className={`${look.ink} ${INK_FADE}`} />
       </div>
 
-      {(refused || locked) && (
-        <p role={refused ? "alert" : undefined} className="m-0 mt-3 rounded-[10px] bg-field px-3 py-2 text-xs text-pretty text-[var(--tx2)]">
-          {refused ?? locked}
-        </p>
+      {/* A stalled run, started again in one click (20 Nov notes: "one-click Resume"). A new build from the story as it
+          is now, as after a stopped one; the toast says so and offers Undo. */}
+      {restart && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          <Tip label={`${restart.label}: ${moveSays(restart, status, merger)}`}>
+            <button type="button" onClick={() => run(restart.move)} className={BTN_PRIMARY}>
+              <RotateCcw aria-hidden="true" size={14} strokeWidth={1.75} />
+              Restart the build
+            </button>
+          </Tip>
+          <span className="text-xs text-[var(--tx2)]">Starts over from the story as it is now</span>
+        </div>
       )}
+
+      {/* For screen readers, the stages in order and where the story is (the strip above is drawn). */}
+      <ol aria-label="Stages" className="sr-only">
+        {COLUMNS.map((c, i) => (
+          <li key={c.key} aria-current={i === at && !cancelled ? "step" : undefined}>
+            {c.label}
+            {i === at && !cancelled ? ", now" : !cancelled && (i < at || status === "done") ? ", done" : ""}
+          </li>
+        ))}
+        {cancelled && <li aria-current="step">Cancelled, now</li>}
+      </ol>
+
+      {/* Changing the status by hand (Shubham, 30 Nov: "minimise the statuses"; he chose a strip and one line over two
+          rows of chips): the stages the story can move to, by name, one quiet line. One click moves it, and the toast
+          says what happened, with Undo; a name's tooltip says what the move does. Cancel is in the story's ⋯ menu. The
+          agent's suggestion is the blue one, unless the chat's decision already offers it. */}
+      <AnimatePresence mode="popLayout" initial={false}>
+      {movable.length > 0 && (
+        <motion.p
+          key={`${movable.map((m) => m.move).join(",")}|${suggestion?.move ?? ""}`}
+          initial={{ opacity: 0 }}
+          animate={fadeIn}
+          exit={fadeOut}
+          className="m-0 mt-3 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 px-0.5 text-sm"
+        >
+          {/* The stages it can go to, then, after "or", what it can do without leaving this stage ("start a new
+              build"), so the line never says "Move to … Move to Planning". */}
+          {ordered.some((m) => !sameStage(m)) && <span className="text-xs text-[var(--tx2)]">Move to</span>}
+          {ordered.map((m, i) => {
+            const suggestedHere = m.move === suggestion?.move;
+            const action = sameStage(m);
+            const joiner = i === 0 ? null : action && !sameStage(ordered[i - 1]) ? "or" : "·";
+            return (
+              <Fragment key={m.move}>
+                {joiner && (
+                  <span aria-hidden={joiner === "·" ? true : undefined} className={joiner === "or" ? "text-xs text-[var(--tx2)]" : "text-[var(--tx2)]"}>
+                    {joiner}
+                  </span>
+                )}
+                <Tip
+                  label={
+                    <span className="block">
+                      <span className="block font-medium">{suggestedHere && suggestedLabel ? suggestedLabel : m.label}</span>
+                      <span className="block opacity-80">{moveSays(m, status, merger)}</span>
+                    </span>
+                  }
+                >
+                  <button
+                    type="button"
+                    data-spot={SPOT[m.move]}
+                    onClick={() => run(m.move)}
+                    className={`rounded-[4px] font-medium underline decoration-1 underline-offset-[3px] transition-colors duration-[120ms] hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cta)] pointer-coarse:min-h-11 ${
+                      suggestedHere ? "text-primary-strong decoration-primary-strong/40" : "text-[var(--tx)] decoration-black/25"
+                    }`}
+                  >
+                    {action ? actionName(m, i === 0) : targetName(m)}
+                    <span className="sr-only">
+                      : {m.label}
+                      {suggestedHere ? ", suggested" : ""}
+                    </span>
+                  </button>
+                </Tip>
+              </Fragment>
+            );
+          })}
+        </motion.p>
+      )}
+      </AnimatePresence>
+
+      <AnimatePresence mode="popLayout" initial={false}>
+        {(refused || locked) && (
+          <motion.p
+            key={refused ?? locked}
+            initial={{ opacity: 0 }}
+            animate={fadeIn}
+            exit={fadeOut}
+            role={refused ? "alert" : undefined}
+            className="m-0 mt-3 rounded-[10px] bg-field px-3 py-2 text-xs text-pretty text-[var(--tx2)]"
+          >
+            {refused ?? locked}
+          </motion.p>
+        )}
+      </AnimatePresence>
 
       <button
         type="button"
@@ -238,87 +394,54 @@ export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves,
       >
         How statuses work
       </button>
+      </SmoothHeight>
     </PanelSection>
   );
 }
 
-/** The story's own stage's icon, in its chip: drawn once when the story arrives there, and kept going while a robot
- *  works on it (the working indicator). */
-function NowIcon({ stage, working }: { stage: ColumnKey; working: boolean }) {
-  return <StageIcon stage={stage} play={1} working={working} size={14} />;
-}
-
 /**
- * One status. The story's own is filled in its tone, with `mark` (its stage's icon); the ones behind it have a tick.
- * With a `move`, it's a button: one click moves the story there, and its tooltip says what that does. Without one it's
- * plain words, and its tooltip says why it can't be picked.
+ * How far along the story is, as one strip of its five stages: the ones behind it filled, the one it's on in full (or
+ * as far as the robots' estimate has got while they work), the ones ahead faint. Hairlines, with one small dot where the
+ * story is (Shubham, 30 Nov: the 6 px bars "look very bulky"): the same weight as the lines in the scene beside it. In
+ * the panel's colour; each stage names itself on hover (its row is taller than its line, so it's easy to point at).
+ * Drawn only: the list of stages for screen readers is beside it.
  */
-function StatusChip({
-  name,
-  current,
-  past,
-  tint,
-  mark,
-  move,
-  says,
-  why,
-  stop,
-  suggested,
-  suggestedLabel,
-  onPick,
-}: {
-  name: string;
-  current: boolean;
-  past: boolean;
-  tint: string;
-  mark?: ReactNode;
-  /** The move this chip stands for, when the story can be moved here now. */
-  move?: MoveOption;
-  says: (move: MoveOption) => string;
-  why?: string;
-  /** Cancelled: quieter, and red when pointed at. */
-  stop?: boolean;
-  suggested: boolean;
-  suggestedLabel?: string;
-  onPick: (move: StatusMove) => void;
-}) {
-  const inside = (
-    <>
-      {mark}
-      {past && <Check aria-hidden="true" size={10} strokeWidth={3} className="flex-none text-success" />}
-      {name}
-    </>
-  );
-  if (!move) {
-    const chip = (
-      <span className={`${CHIP} ${current ? `${PAD} ${tint} font-semibold` : `${PAD_PLAIN} ${past ? "text-[var(--tx2)]" : "text-[var(--tx2)]/70"}`}`}>
-        {inside}
-        <span className="sr-only">{current ? ", now" : past ? ", done" : ""}</span>
-      </span>
-    );
-    return why ? <Tip label={why}>{chip}</Tip> : chip;
-  }
-  // The words on the move's own button elsewhere ("Create pull request"), then what it does.
-  const tip = (
-    <span className="block">
-      <span className="block font-medium">{suggested && suggestedLabel ? suggestedLabel : move.label}</span>
-      <span className="block opacity-80">{says(move)}</span>
+function Progress({ at, cancelled, fraction, className }: { at: number; cancelled: boolean; fraction?: number; className: string }) {
+  return (
+    <span aria-hidden="true" className={`mt-2.5 flex gap-1 ${className}`}>
+      {COLUMNS.map((c, i) => {
+        const fill = cancelled ? 0 : i < at ? 1 : i === at ? (fraction ?? 1) : 0;
+        return (
+          <span key={c.key} title={c.label} className="relative flex h-3 flex-1 items-center">
+            <span className="relative h-0.5 w-full rounded-full bg-current/20">
+              {/* Moved and stretched with transforms, so the line and its dot glide (DESIGN.md §3.7). */}
+              <span
+                className={`absolute inset-0 origin-left rounded-full bg-current transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${i < at ? "opacity-55" : ""}`}
+                style={{ transform: `scaleX(${fill})` }}
+              />
+              {!cancelled && i === at && (
+                <span className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none" style={{ transform: `translateX(${fill * 100}%)` }}>
+                  <span className="absolute top-1/2 left-0 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current" />
+                </span>
+              )}
+            </span>
+          </span>
+        );
+      })}
     </span>
   );
-  return (
-    <Tip label={tip}>
-      <button
-        type="button"
-        data-spot={SPOT[move.move]}
-        onClick={() => onPick(move.move)}
-        className={`${CHIP} ${PAD} ${current ? `${tint} font-semibold cursor-pointer transition-[filter] duration-[120ms] hover:brightness-95 active:translate-y-px` : stop ? CHIP_STOP : suggested ? CHIP_SUGGESTED : CHIP_GO}`}
-      >
-        {inside}
-        <span className="sr-only">
-          {current ? ", now" : past ? ", done" : ""}: {move.label}
-          {suggested ? ", suggested" : ""}
-        </span>
-      </button>
-    </Tip>
-  );
 }
+
+/** A move by where it takes the story ("Pull request"); closing a pull request without merging says so. */
+function targetName(m: MoveOption): string {
+  if (m.move === "close") return "Done, not merged";
+  return COLUMNS.find((c) => c.key === SPOT[m.move])?.label ?? m.label;
+}
+
+/** A move that stays in the stage, said as what it does, after "or": "start planning" (from New, the plan gets written),
+ *  "start a new build". Capitalised when it's the first thing on the line. */
+function actionName(m: MoveOption, first: boolean): string {
+  const words = m.move === "planning" ? "Start planning" : m.label;
+  return first ? words : words.charAt(0).toLowerCase() + words.slice(1);
+}
+

@@ -65,6 +65,9 @@ export interface LiveRun {
   phase: PhaseKey;
   minutesAgo?: number;
   startedAt?: number;
+  /** How long the robot has said nothing, in minutes: the sample's stalled run (20 Nov notes: a story showed "Working"
+   *  an hour after its last activity). The CraftHQ API will give every run its last sign of life. */
+  quietMinutes?: number;
 }
 
 export interface StoriesData {
@@ -313,6 +316,8 @@ export interface ActivityItem {
   scope?: "story" | "app";
   /** The whole app only: this story's build is in it. Before the build it's the app as it is now. */
   withStory?: boolean;
+  /** The whole app only: stories merged into main since this story was built. The whole app has them too. */
+  alsoIn?: number[];
   /** Epoch ms, set in handlers only: when it started working, or when a preview started starting or running. */
   startedAt?: number;
   /** Stage changes only: where the story moved, as the board's column names ("Planning" → "Building"). */

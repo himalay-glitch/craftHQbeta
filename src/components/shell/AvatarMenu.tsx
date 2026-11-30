@@ -3,6 +3,7 @@ import { LogOut, Settings } from "lucide-react";
 import type { Viewer } from "@/types/dashboard";
 import { MENU_CONTENT, MENU_ITEM, MENU_SEPARATOR } from "@/components/dashboard/classes";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
+import { ModeMenuRows } from "@/components/mode";
 
 /** Account menu, as in the prototype: who you are, the workspace's state, Settings and Sign out. */
 export function AvatarMenu({ viewer }: { viewer: Viewer }) {
@@ -25,6 +26,8 @@ export function AvatarMenu({ viewer }: { viewer: Viewer }) {
             {viewer.workspace}
           </p>
           <DropdownMenu.Separator className={MENU_SEPARATOR} />
+          {/* Manual | Auto, below 768 px, where the top bar has no room for it (Shubham, 30 Nov). */}
+          <ModeMenuRows />
           <DropdownMenu.Item asChild className={MENU_ITEM}>
             <a href="/settings">
               <Settings aria-hidden="true" size={16} strokeWidth={1.5} className="text-[var(--tx2)]" />

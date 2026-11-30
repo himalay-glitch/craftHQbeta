@@ -4,6 +4,7 @@ import {
   Circle,
   CircleCheck,
   CircleDashed,
+  Clock,
   CircleExclamationPoint,
   CircleSlash,
   CircleX,
@@ -20,30 +21,25 @@ import {
   RotateCw,
   type LucideIcon,
 } from "lucide-react";
-import type { StoryStatus } from "@/types/dashboard";
+import type { NeedKind, StoryStatus } from "@/types/dashboard";
 import { ICON_BTN } from "@/components/dashboard/classes";
 import { Tip } from "@/components/dashboard/Tip";
 import chat from "./chat.module.css";
-import { STATUS_LABEL, type MoveOption, type StatusMove } from "./stage";
+import { useNow } from "./clock";
+import { isStalled, type RobotRun } from "./estimate";
+import { columnLabel, STATUS_LABEL, type MoveOption, type StatusMove } from "./stage";
+import { nowOf, OWNER, type Owner, type Turn } from "./StatusPicker";
 
-/** DESIGN.md §3.1's tones, read from the status dot the page already works out. */
-type Tone = "positive" | "attention" | "negative" | "neutral" | "active";
-const toneOf = (dot: string): Tone =>
-  dot.includes("16a34a") ? "positive" : dot.includes("d97706") ? "attention" : dot.includes("b91c1c") ? "negative" : dot.includes("--tx)") ? "active" : "neutral";
-const TONE_PILL: Record<Tone, string> = {
-  positive: "bg-success-tint text-success-ink",
-  attention: "bg-warning-tint text-warning-ink",
-  negative: "bg-danger-tint text-danger-ink",
-  neutral: "bg-field text-[var(--tx)]",
-  active: "bg-field text-[var(--tx)]",
-};
-/** One icon per state (DESIGN.md §3.6): each status has its own shape, so it reads without the colour. */
-function StatusIcon({ tone, status }: { tone: Tone; status: StoryStatus }) {
-  const props = { "aria-hidden": true, size: 12, strokeWidth: 2, className: `flex-none ${tone === "neutral" || tone === "active" ? "text-[var(--tx2)]" : ""}` } as const;
-  if (tone === "negative") return <CircleX {...props} />;
-  if (tone === "attention") return <CircleExclamationPoint {...props} />;
-  if (tone === "positive") return <GitMerge {...props} />;
-  if (tone === "active") return <LoaderCircle {...props} />;
+/** The tone's own ink for the words, where DESIGN.md §7.12 has one; otherwise ink on the tint, as the Status box's words. */
+const WORDS: Partial<Record<Owner, string>> = { you: "text-warning-ink", success: "text-success-ink", danger: "text-danger-ink" };
+
+/** One icon per state (DESIGN.md §3.6): each has its own shape, so it reads without the colour. */
+function StatusIcon({ owner, status, queued, className }: { owner: Owner; status: StoryStatus; queued: boolean; className: string }) {
+  const props = { "aria-hidden": true, size: 12, strokeWidth: 2, className: `flex-none ${className}` } as const;
+  if (owner === "danger") return <CircleX {...props} />;
+  if (owner === "you") return <CircleExclamationPoint {...props} />;
+  if (owner === "success") return <GitMerge {...props} />;
+  if (owner === "asker" || owner === "builder" || owner === "checker") return queued ? <Clock {...props} /> : <LoaderCircle {...props} />;
   if (status === "pull_request") return <GitPullRequest {...props} />;
   if (status === "cancelled") return <CircleSlash {...props} />;
   if (status === "done") return <CircleCheck {...props} />;
@@ -52,25 +48,38 @@ function StatusIcon({ tone, status }: { tone: Tone; status: StoryStatus }) {
 }
 
 /**
- * The status, once, beside the story's title (Shubham, 25 Nov: simpler). DESIGN.md §7.12's pill: the tone's icon
- * (12 px) and the label in caption medium, on the tone's tint, 20 px tall. What's under way, or whose turn it is, is
- * its tooltip and part of its spoken name. Read-only: it changes from the ⋯ menu.
+ * The status, once, beside the story's title (Shubham, 25 Nov: simpler). DESIGN.md §7.12's pill: an icon (12 px) and
+ * the label in caption medium, on a tint, 20 px tall. It says what the Status box on the right says, in its colours
+ * (Shubham, 30 Nov: "same as the status on the right side, colours and all"): the stage's name, as the box's big word,
+ * on the tint of whoever has the story, worked out by the box's own rule (`nowOf`), so the two can't drift apart. The
+ * status's own word, when it differs ("Queued", "In progress"), and what's under way are its tooltip and part of its
+ * spoken name. Read-only: it changes from the ⋯ menu or the Status box.
  */
-export function StatusBadge({ status, detail, dot }: { status: StoryStatus; detail?: string; dot: string }) {
-  const name = STATUS_LABEL[status];
-  // Queued and waiting to be picked up say the same thing: no tooltip repeating the name.
-  if (detail === name) detail = undefined;
-  const tone = toneOf(dot);
+export function StatusBadge({ status, detail, dot, turn, need, robotRun }: { status: StoryStatus; detail?: string; dot: string; turn: Turn; need?: NeedKind; robotRun?: RobotRun }) {
+  const name = columnLabel(status);
+  // A run that went quiet turns amber, as the box does: the same rule (estimate.ts), the same clock.
+  const clock = useNow(Boolean(robotRun?.phase));
+  const stalled = isStalled(status, turn.kind === "stuck", robotRun, clock);
+  const owner: Owner = stalled ? "you" : nowOf(status, need, turn, robotRun, dot.includes("16a34a"), undefined).owner;
+  const look = OWNER[owner];
+  const own = STATUS_LABEL[status];
+  const said = [own !== name ? own : null, detail && detail !== own && detail !== name ? detail : null].filter(Boolean).join(" · ");
   const pill = (
-    <span key={name} className={`inline-flex h-5 flex-none items-center gap-1 rounded-full px-2 text-xs font-medium ${TONE_PILL[tone]} ${chat.labelIn}`}>
-      <StatusIcon tone={tone} status={status} />
+    <span
+      key={name}
+      className={`inline-flex h-5 flex-none items-center gap-1 rounded-full px-2 text-xs font-medium ${look.tile} ${WORDS[owner] ?? "text-[var(--tx)]"} ${FADE} ${chat.labelIn}`}
+    >
+      <StatusIcon owner={owner} status={status} queued={Boolean(robotRun?.queued)} className={`${look.ink} ${FADE}`} />
       <span className="sr-only">Status: </span>
       {name}
-      {detail && <span className="sr-only">, {detail}</span>}
+      {said && <span className="sr-only">, {said}</span>}
     </span>
   );
-  return detail ? <Tip label={detail}>{pill}</Tip> : pill;
+  return said ? <Tip label={said}>{pill}</Tip> : pill;
 }
+
+/** A change of who has it fades, over the box's 600 ms (DESIGN.md §3.7), so the pill and the box turn together. */
+const FADE = "transition-colors duration-[600ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none";
 
 const ICON: Record<MoveOption["icon"], LucideIcon> = {
   plan: PencilLine,

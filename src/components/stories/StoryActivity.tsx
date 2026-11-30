@@ -1,4 +1,3 @@
-import { useId, useState } from "react";
 import {
   AppWindow,
   ArrowRight,
@@ -8,7 +7,6 @@ import {
   Camera,
   Check,
   ChevronRight,
-  CircleCheck,
   FileText,
   GitMerge,
   GitBranch,
@@ -20,18 +18,19 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import type { ReactNode } from "react";
 import type { NeedKind, StoryStatus } from "@/types/dashboard";
 import type { ActivityItem, ActivityKind, PreviewActions } from "@/types/stories";
 import { activeOf, isProof, madeOf, OPENS, orderOutputs, reasonOf, type Reason } from "./activity";
 import chat from "./chat.module.css";
 import { elapsed, useNow } from "./clock";
-import { Collapse } from "./Collapse";
 import { PanelSection } from "./PanelSection";
+import { FinalCard, FinalSlot, PageCard, PageSlot, ScreenCard, ScreenSlot } from "./OutputCards";
 import { PreviewButtons, PreviewInline } from "./PreviewControl";
 import { COLUMNS } from "./stage";
 
 // What the story made, a part each: Pages, Preview, Code (Shubham, 27 Nov: every part a white box of its own that
-// folds). A part lists what was made, one line each, the build and its checks folded into one; and what's under way
+// folds). The pull request has a box of its own after them (PullRequestBox). A part lists what was made; and what's under way
 // shows in its own part, in place: the Builder's ring while it works, the time so far, a build's bar, then it turns into
 // a finished line where it stands. Before 27 Nov what was running sat in one list on top and went down when it finished.
 // Colour only for state (DESIGN.md §2.7); the robot is the one 3D thing.
@@ -77,6 +76,8 @@ const WORD: Record<Reason, string> = {
 /** The word for why this item is on top. "Finished", never "Done", so it isn't read as the Done stage. */
 export function reasonWord(it: ActivityItem, reason: Reason, yours?: NeedKind) {
   if (reason === "failed" && it.kind === "preview") return "Couldn’t start";
+  // A build only waits when its run has stalled: no word from it for a while (20 Nov notes), not a question.
+  if (reason === "waiting" && it.kind === "build") return "Stalled";
   if (reason === "waiting" && yours) return "Waiting on you";
   return WORD[reason];
 }
@@ -320,38 +321,6 @@ function OutputRow({ item, proof, preview, onSoon, line }: OutputRowProps) {
   );
 }
 
-/** The build and its checks, folded into one line that opens: they're proof, not things to open one by one. */
-function ChecksRow({ items, proof }: { items: ActivityItem[]; proof: boolean }) {
-  const [open, setOpen] = useState(false);
-  const panelId = useId();
-  return (
-    <div>
-      <button type="button" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)} className={LINE_BUTTON}>
-        <span aria-hidden="true" className={`relative flex size-6 flex-none items-center justify-center rounded-[7px] ${RAISED}`}>
-          <ListChecks size={14} strokeWidth={1.75} />
-        </span>
-        <LineText title="Build and checks" detail="All passed" proof={proof} />
-        <Trailing icon={ChevronRight} open={open} />
-      </button>
-      <Collapse open={open} id={panelId}>
-        <ul className="m-0 mb-1 ml-[19px] flex list-none flex-col gap-1 border-l border-[var(--line)] py-1 pl-[19px]">
-          {items.map((it) => (
-            <li key={it.id} className="flex items-baseline gap-2 text-xs">
-              <CircleCheck aria-hidden="true" size={12} strokeWidth={2} className="flex-none translate-y-0.5 text-[var(--green)]" />
-              {/* The name stays whole and its result goes under it when they don't fit side by side, like the lines
-                  above; the tooltip has both (DESIGN.md §3.2). */}
-              <span title={it.detail ? `${it.title} · ${it.detail}` : it.title} className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
-                <span className="max-w-full min-w-0 truncate font-medium text-[var(--tx)]">{it.title}</span>
-                <span className="max-w-full min-w-0 truncate text-[var(--tx2)]">{it.detail}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Collapse>
-    </div>
-  );
-}
-
 /** Where the story is, for what a part says while it's empty: before the build, queued, building, or after it. */
 type Phase = "plan" | "queued" | "build" | "after";
 
@@ -368,8 +337,6 @@ interface Section {
   /** What the empty slot stands for, when the part also has a line that's always there (Preview: the slot is this
    *  story's preview, and the whole app's line is under it at every stage). Otherwise anything of `kinds`. */
   slot?: (it: ActivityItem) => boolean;
-  /** The empty slot's icon. */
-  icon: LucideIcon;
   /** While the part has nothing: what isn't there and, while it can still come, when it comes. */
   empty: (phase: Phase) => Said;
 }
@@ -386,7 +353,6 @@ const SECTIONS: Section[] = [
     key: "pages",
     label: "Pages",
     kinds: ["spec", "engineering"],
-    icon: FileText,
     empty: (phase) => (phase === "plan" ? { title: "No pages yet", detail: "Written while planning" } : { title: "No pages for this story" }),
   },
   {
@@ -396,40 +362,9 @@ const SECTIONS: Section[] = [
     label: "Preview",
     kinds: ["preview", "screenshots", "markup"],
     slot: (it) => it.kind === "preview" && it.scope !== "app",
-    icon: MonitorPlay,
     empty: (phase) => ({ title: "This story", detail: phase === "after" ? "Nothing was built" : "Comes with the build" }),
   },
-  {
-    key: "code",
-    label: "Code",
-    kinds: ["pr", "main", "build", "checks"],
-    icon: GitPullRequest,
-    empty: (phase) =>
-      phase === "plan"
-        ? { title: "No code yet", detail: "Built once the plan is approved" }
-        : phase === "queued"
-          ? { title: "No code yet", detail: "Builder picks it up next" }
-          : phase === "build"
-            ? { title: "No code yet", detail: "Builder is on it" }
-            : { title: "No code for this story" },
-  },
 ];
-
-/** An empty part: a dashed slot where its line will go, and what it says instead. */
-function EmptySlot({ icon: Icon, title, detail }: { icon: LucideIcon; title: string; detail?: string }) {
-  return (
-    <div className={LINE}>
-      <span aria-hidden="true" className="relative flex size-6 flex-none items-center justify-center rounded-[7px] border border-dashed border-black/[0.16] text-[var(--tx2)]">
-        <Icon size={14} strokeWidth={1.75} />
-      </span>
-      {/* Like a made line: the words, then the detail beside them or under them when they don't fit. */}
-      <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5">
-        <span className="text-sm text-[var(--tx2)]">{title}</span>
-        {detail && <span className="text-xs text-[var(--tx2)]">{detail}</span>}
-      </span>
-    </div>
-  );
-}
 
 /** A folded part's state in a few words and a dot, in its title row, so folding it hides nothing that matters. */
 function signalOf(rows: ActivityItem[], proof: boolean, yours?: NeedKind) {
@@ -440,30 +375,49 @@ function signalOf(rows: ActivityItem[], proof: boolean, yours?: NeedKind) {
   return undefined;
 }
 
+/** One of the Preview's two parts: its name, a few words on what it is, and a dot when it's what you're waiting to look
+ *  at. */
+function PreviewPart({ title, note, proof = false, children }: { title: string; note: string; proof?: boolean; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="m-0 flex flex-wrap items-baseline gap-x-1.5">
+        <span className="flex items-center gap-1.5 text-sm font-semibold text-[var(--tx)]">
+          {title}
+          {proof && (
+            <>
+              <span aria-hidden="true" className="size-1.5 flex-none rounded-full bg-warning" />
+              <span className="sr-only">, waiting on you</span>
+            </>
+          )}
+        </span>
+        <span className="text-xs text-[var(--tx2)]">{note}</span>
+      </p>
+      {children}
+    </div>
+  );
+}
+
 /** The parts, one after the other: boxes of their own from 1024 px (`boxed`), plain parts inside the Output tab below. */
 export function Outputs({ items, yours, restartInChat, preview, onSoon, status, boxed }: ActivityProps & { status: StoryStatus; boxed?: boolean }) {
   const made = madeOf(items);
-  const checks = made.filter((it) => it.kind === "build" || it.kind === "checks");
-  const folded = checks.length > 1;
   // What's under way and what was made, together, in the parts' fixed order, so a line stays where it is when it finishes.
-  const all = orderOutputs([...activeOf(items), ...(folded ? made.filter((it) => !checks.includes(it)) : made)]);
+  const all = orderOutputs([...activeOf(items), ...made]);
   const phase = phaseOf(status);
-  // The whole app, while it's off: with this story in it once it's built, the app as it is before that. Short, so it
-  // stays whole beside Web, Mobile and Play in the tablet's corner card.
-  const appLine = (it: ActivityItem) => (it.withStory ? "With this story" : phase === "after" ? "Without this story" : "Before this story");
 
   return (
     <>
-      {SECTIONS.map(({ key, label, kinds, slot, icon, empty }) => {
+      {SECTIONS.map(({ key, label, kinds, slot, empty }) => {
         const rows = all.filter((it) => kinds.includes(it.kind));
-        const fold = folded && kinds.includes("checks");
-        const count = rows.length + (fold ? 1 : 0);
+        const count = rows.length;
         const vacant = slot ? !rows.some(slot) : count === 0;
-        const proof = rows.some((it) => it.state === "done" && isProof(it, yours)) || (fold && checks.some((it) => isProof(it, yours)));
+        const proof = rows.some((it) => it.state === "done" && isProof(it, yours));
         const signal = signalOf(rows, proof, yours);
         // While something is being made in this part, what's already there fades back, so the eye goes to it (it comes
         // back on hover or focus). A part with nothing under way stays sharp.
         const dim = rows.some((it) => it.state === "working");
+        // The two previews: this story's own, and the whole app once this story's build is in it.
+        const current = rows.find((it) => it.kind === "preview" && it.scope !== "app");
+        const final = rows.find((it) => it.kind === "preview" && it.scope === "app" && it.withStory && it.state === "done");
         return (
           <PanelSection
             key={key}
@@ -471,6 +425,8 @@ export function Outputs({ items, yours, restartInChat, preview, onSoon, status, 
             title={label}
             count={count > 1 ? count : undefined}
             boxed={boxed}
+            // Something going on in it opens it, the moment it starts or turns to you (Shubham, 30 Nov).
+            going={signal?.words}
             // Folded, the title row says what matters: something stopped, waiting on you, under way or running; or that
             // there's nothing in it yet.
             summary={
@@ -484,23 +440,60 @@ export function Outputs({ items, yours, restartInChat, preview, onSoon, status, 
               ) : undefined
             }
           >
-            <div className="-mx-2 mt-0.5 flex flex-col">
-              {vacant && <EmptySlot icon={icon} {...empty(phase)} />}
-              {rows.map((it) =>
-                it.state === "done" ? (
-                  <div key={it.id} className={dim && !(it.kind === "preview" && (it.run === "on" || it.run === "starting")) ? chat.dim : undefined}>
-                    <OutputRow item={it} proof={isProof(it, yours)} preview={preview} onSoon={onSoon} line={it.scope === "app" ? appLine(it) : undefined} />
-                  </div>
-                ) : (
-                  <LiveRow key={it.id} item={it} yours={yours} restartInChat={restartInChat} preview={preview} onSoon={onSoon} />
-                ),
-              )}
-              {fold && (
-                <div className={dim ? chat.dim : undefined}>
-                  <ChecksRow items={checks} proof={checks.some((it) => isProof(it, yours))} />
+            {/* Each part drawn as what it holds (Shubham, 30 Nov; OutputCards.tsx): the pages as sheets, side by side;
+                the preview as a screen, with the whole app as a little grid of screens under it; the code as a dark
+                editor. While something in a part is being made, what's already there fades back. */}
+            {key === "pages" ? (
+              vacant ? (
+                <div className="mt-1">
+                  <PageSlot {...empty(phase)} />
                 </div>
-              )}
-            </div>
+              ) : (
+                <div className="-mx-1.5 mt-1 grid grid-cols-2 gap-1">
+                  {rows.map((it) => (
+                    <div key={it.id} className={dim && it.state === "done" ? chat.dim : undefined}>
+                      <PageCard item={it} proof={it.state === "done" && isProof(it, yours)} onSoon={onSoon} />
+                    </div>
+                  ))}
+                </div>
+              )
+            ) : (
+              <div className="mt-1.5 flex flex-col gap-3">
+                {/* Two parts (Shubham, 30 Nov): the current preview first, what this story is changing (an element, a
+                    screen on web or mobile); then the final one, the whole app with this story in it, which only comes
+                    once the build is done. Both have the same control row, so they line up. */}
+                <PreviewPart title="Current" note="what this story is changing" proof={Boolean(current && current.state === "done" && isProof(current, yours))}>
+                  {!current ? (
+                    <ScreenSlot text={phase === "build" ? "Being built now" : (empty(phase).detail ?? "")} />
+                  ) : current.state === "done" ? (
+                    <ScreenCard item={current} preview={preview} onSoon={onSoon} />
+                  ) : (
+                    <div className="-mx-2">
+                      <LiveRow item={current} yours={yours} restartInChat={restartInChat} preview={preview} onSoon={onSoon} />
+                    </div>
+                  )}
+                </PreviewPart>
+                <div className="border-t border-[var(--line)] pt-3">
+                  <PreviewPart title="Final" note="the whole app, with this story in it">
+                    {final ? <FinalCard item={final} preview={preview} onSoon={onSoon} /> : <FinalSlot text={phase === "after" ? "Nothing was built" : "Comes when the build is done"} />}
+                  </PreviewPart>
+                </div>
+                {/* What else was made for it: screenshots, markup. */}
+                {rows
+                  .filter((it) => it.kind !== "preview")
+                  .map((it) =>
+                    it.state === "done" ? (
+                      <div key={it.id} className={`-mx-2 ${dim ? chat.dim : ""}`}>
+                        <OutputRow item={it} proof={isProof(it, yours)} preview={preview} onSoon={onSoon} />
+                      </div>
+                    ) : (
+                      <div key={it.id} className="-mx-2">
+                        <LiveRow item={it} yours={yours} restartInChat={restartInChat} preview={preview} onSoon={onSoon} />
+                      </div>
+                    ),
+                  )}
+              </div>
+            )}
           </PanelSection>
         );
       })}

@@ -26,8 +26,21 @@ const DEVICES: { value: Device; label: string }[] = [
   { value: "mobile", label: "Mobile" },
 ];
 
-/** Web or Mobile, picked before the preview starts. Arrow keys move between the two. `compact`: 24 px, for a row. */
-export function DeviceSwitch({ device, onChange, compact, label = "Preview on" }: { device: Device; onChange: (d: Device) => void; compact?: boolean; label?: string }) {
+/** Web or Mobile, picked before the preview starts. Arrow keys move between the two. `compact`: 24 px, for a row.
+ *  `even`: both choices the same width, and no push to the right, for a control row of its own (PreviewBar). */
+export function DeviceSwitch({
+  device,
+  onChange,
+  compact,
+  even,
+  label = "Preview on",
+}: {
+  device: Device;
+  onChange: (d: Device) => void;
+  compact?: boolean;
+  even?: boolean;
+  label?: string;
+}) {
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
     e.preventDefault();
@@ -38,7 +51,7 @@ export function DeviceSwitch({ device, onChange, compact, label = "Preview on" }
   return (
     // On touch screens each choice is at least 44 px square (DESIGN.md §3.3): the group drops its inset there, so it's
     // 44 px tall like the buttons beside it and a row keeps its height whichever buttons it shows.
-    <div role="radiogroup" aria-label={label} onKeyDown={onKeyDown} className={`ml-auto flex rounded-full bg-field p-0.5 pointer-coarse:h-11 pointer-coarse:p-0 ${compact ? "h-6" : "h-7"}`}>
+    <div role="radiogroup" aria-label={label} onKeyDown={onKeyDown} className={`${even ? "grid grid-cols-2" : "ml-auto flex"} rounded-full bg-field p-0.5 pointer-coarse:h-11 pointer-coarse:p-0 ${compact ? "h-6" : "h-7"}`}>
       {DEVICES.map(({ value, label }) => (
         <button
           key={value}
@@ -52,6 +65,65 @@ export function DeviceSwitch({ device, onChange, compact, label = "Preview on" }
           {label}
         </button>
       ))}
+    </div>
+  );
+}
+
+const BAR = "flex min-h-7 items-center gap-2 pointer-coarse:min-h-11";
+/** The row's button: 28 px, exactly as tall as the Web or Mobile switch beside it (the shared small button is 32 px). */
+const BAR_BTN =
+  "inline-flex h-7 flex-none items-center gap-1.5 rounded-full border border-[var(--ctl)] bg-white px-3 text-sm font-medium whitespace-nowrap text-[var(--tx)] " +
+  "transition-colors duration-[120ms] hover:border-[var(--ctl-h)] hover:bg-[var(--ctl-bg-h)] active:translate-y-px pointer-coarse:h-11";
+
+/**
+ * A preview's controls as one row, the same for the current preview and the final one (Shubham, 30 Nov: "the toggle and
+ * the alignment are not looking perfect"): what it runs on at the left, what you can do at the right, both 28 px tall,
+ * always on one line. Off: Web or Mobile, and Start. Starting: the words, and Cancel. Running: the words beside a green
+ * dot, then Open and Stop (Stop always shows: the machine costs server time).
+ */
+export function PreviewBar({ item, preview, onSoon }: { item: ActivityItem; preview: PreviewActions; onSoon: (message: string) => void }) {
+  const where = item.device ?? "web";
+  const name = nameOf(item);
+  if (item.run === "on") {
+    return (
+      <div className={BAR}>
+        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-xs font-medium text-[var(--tx)]">
+          <span aria-hidden="true" className="size-1.5 flex-none rounded-full bg-[var(--green)]" />
+          <span className="truncate">Running on {where}</span>
+        </span>
+        <Tip label={`Open ${name}`}>
+          <button type="button" aria-label={`Open ${name} on ${where}, opens in a new tab`} onClick={() => onSoon(OPEN_SOON)} className={ICON_SMALL_BTN}>
+            <ArrowUpRight aria-hidden="true" size={14} strokeWidth={2} />
+          </button>
+        </Tip>
+        <Tip label={`Stop ${name} · it stops by itself after 30 minutes unused`}>
+          <button type="button" aria-label={`Stop ${name} on ${where}`} onClick={() => preview.stop(item.id)} className={ICON_SMALL_BTN}>
+            <Square aria-hidden="true" size={12} strokeWidth={2} />
+          </button>
+        </Tip>
+      </div>
+    );
+  }
+  if (item.run === "starting") {
+    return (
+      <div className={BAR}>
+        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-[var(--tx2)]">
+          <LoaderCircle aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none animate-spin [animation-duration:0.8s] motion-reduce:animate-none" />
+          <span className="truncate">Starting on {where}…</span>
+        </span>
+        <button type="button" aria-label={`Cancel ${name} on ${where}`} onClick={() => preview.stop(item.id)} className={BAR_BTN}>
+          Cancel
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className={BAR}>
+      <DeviceSwitch even device={where} onChange={(d) => preview.device(item.id, d)} label={item.scope === "app" ? "Whole app on" : "Preview on"} />
+      <button type="button" aria-label={`Start ${name} on ${where}`} onClick={() => preview.start(item.id)} className={`${BAR_BTN} ml-auto`}>
+        <Play aria-hidden="true" size={12} strokeWidth={2} />
+        Start
+      </button>
     </div>
   );
 }

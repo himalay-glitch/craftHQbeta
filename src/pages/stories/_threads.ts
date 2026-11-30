@@ -56,6 +56,64 @@ export const threads: Record<number, StoryThreadData> = {
       },
     ],
   },
+  // hq-43: the live product's hq-63, "View someone else's profile" (Shubham, 30 Nov: "use this story as it is there").
+  // The story as Skye wrote it (Story details shows it all; the chat shows its first line and a card), then the
+  // conversation as it happened, oldest first, in the live story's words. The live replies' "✅" is left out, and its
+  // six answered decisions too: the screenshot shows only "A", not what A said.
+  43: {
+    facts: { ...buildFacts(story(43), "Skye Rao"), created: "Nov 23" },
+    entries: [
+      { kind: "created", id: "43-c", at: "Nov 23", by: skye },
+      { kind: "message", id: "43-story", at: "Nov 23", author: skye, text: [[story(43).why, story(43).detail].filter(Boolean).join("\n\n")] },
+      {
+        kind: "message",
+        id: "43-brief",
+        at: "Nov 23",
+        author: skye,
+        text: ["WePop Brief 11 - Profiles, orgs, settings, safety (standalone).html review this file and plan this feature. let me know if there are any questions"],
+      },
+      {
+        kind: "message",
+        id: "43-plan",
+        at: "Nov 23",
+        author: AGENT,
+        report: {
+          outcome:
+            "I reviewed Brief 11. Its \"someone else's profile\" screens match your story, and the plan is ready. The catch: following, private profiles and blocking don't exist in the app yet. Four choices are open: decision #107, decision #108, decision #109 and decision #110. Without answers by 26 Nov, each goes ahead with its recommended option (A).",
+          next: "You: answer the four decisions on the story, or let the defaults apply. Then press Approve.",
+        },
+      },
+      {
+        kind: "message",
+        id: "43-review1",
+        at: "Nov 23",
+        author: AGENT,
+        report: {
+          outcome: "Ready for your review. All 5 checks in the profile's \"how you'll know it's done\" list hold, and every automated check passes.",
+          means: "You can open someone's profile, follow or unfollow them, see the lock on a private profile, and a block looks like a missing profile.",
+          next: "You: try it on the preview at https://peh6urtvt5tx7ffdjlll3g6eo2a.crafthq.dev/ (sign in as the sample Jisoo), then press Approve.",
+        },
+      },
+      {
+        kind: "message",
+        id: "43-main",
+        at: "Nov 24",
+        author: skye,
+        text: ["Please merge the latest main into this story's branch, re-run the checks, and restart the preview. Don't change anything else. If main conflicts with this branch, ask before resolving."],
+      },
+      {
+        kind: "message",
+        id: "43-review2",
+        at: "Nov 25",
+        author: AGENT,
+        report: {
+          outcome: "Ready for your review. Tapping a host's name now opens their profile, and every automated check passed.",
+          means: "Private profiles stay locked until you're approved, and hidden details never leave the server.",
+          next: "You: open the preview at https://pf5z6eyfxxqvysgpm3k3dfrfl7u.crafthq.dev/, tap a host's name on Home, then press Approve.",
+        },
+      },
+    ],
+  },
   53: {
     facts: { ...buildFacts(story(53), "Skye Rao"), checks: { state: "passed", line: "All 1,253 checks passed" }, created: "Nov 14" },
     entries: [

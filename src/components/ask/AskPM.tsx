@@ -327,7 +327,8 @@ export function AskPM({
       className="h-[calc(100dvh-var(--bar-h))] p-2 lg:p-4"
       style={{
         background:
-          "radial-gradient(60% 55% at 0% 0%, #E9EEFA 0%, transparent 70%), radial-gradient(55% 60% at 100% 100%, #FBE3D6 0%, transparent 72%), #F4F4F6",
+          // The two colours follow Manual | Auto (src/components/mode/mode.css); without it, they're these.
+          "radial-gradient(60% 55% at 0% 0%, var(--wash-cool, #E9EEFA) 0%, transparent 70%), radial-gradient(55% 60% at 100% 100%, var(--wash-warm, #FBE3D6) 0%, transparent 72%), #F4F4F6",
       }}
     >
       {/* Fills the screen at any desktop width; the conversation itself stays a readable column. */}
