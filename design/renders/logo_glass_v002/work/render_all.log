@@ -1,0 +1,372 @@
+italic angle (deg from +x, y down): 106.676  -> slant 16.676 deg
+  shared horizontal y=269.27  (3 edges)
+  shared horizontal y=313.17  (3 edges)
+  shared horizontal y=338.10  (4 edges)
+  shared horizontal y=419.45  (3 edges)
+  shared horizontal y=444.92  (8 edges)
+  WARNING contour 5 corner moved 4.3 px from the traced outline
+contours 9 bezier segments 117
+mismatch: 0.6088% of ink area, worst 4.09 px, p99 1.05 px
+wrote /Users/uxui/Documents/GitHub/craftHQbeta/design/renders/logo_glass_v002/work/wordmark_trace.json
+SM_LogoV2_Mark_: C scale 1.0405, H-Q gap 0.00204 m
+SM_LogoV2_MarkBold_: C scale 0.9791, H-Q gap 0.00204 m
+wordmark bbox x -0.0996..0.0997  y -0.0055..0.0034  z -0.0044..0.0297
+Info: Saved "crafthq_logo_glass_v002.blend"
+saved /Users/uxui/Documents/GitHub/craftHQbeta/design/blender/crafthq_logo_glass_v002.blend
+  SM_LogoV2_Word_C           verts   7128 faces   7520
+  SM_LogoV2_Word_r           verts   2718 faces   2865
+  SM_LogoV2_Word_a           verts   8100 faces   8550
+  SM_LogoV2_Word_f           verts   2034 faces   2143
+  SM_LogoV2_Word_t           verts   2772 faces   2922
+  SM_LogoV2_Word_H           verts    216 faces    224
+  SM_LogoV2_Word_Q           verts   9846 faces  10389
+  SM_LogoV2_Word_Slash       verts     72 faces     72
+Blender 4.4.3 (hash 802179c51ccc built 2025-04-29 14:25:11)
+
+Blender quit
+Blender 4.4.3 (hash 802179c51ccc built 2025-04-29 14:25:11)
+Read blend: "/Users/uxui/Documents/GitHub/craftHQbeta/design/blender/crafthq_logo_glass_v002.blend"
+Fra:1 Mem:14.96M (Peak 14.96M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_FrontCard
+Fra:1 Mem:14.96M (Peak 14.96M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_Word_Slash
+Fra:1 Mem:14.97M (Peak 14.97M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_BackCard
+Fra:1 Mem:14.97M (Peak 14.97M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_Word_C
+Fra:1 Mem:16.98M (Peak 16.98M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_Word_r
+Fra:1 Mem:16.99M (Peak 16.99M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_Word_a
+Fra:1 Mem:17.01M (Peak 17.01M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_Word_f
+Fra:1 Mem:17.02M (Peak 17.02M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_Word_t
+Fra:1 Mem:17.03M (Peak 17.03M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_Word_H
+Fra:1 Mem:17.03M (Peak 17.03M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_Word_Q
+Fra:1 Mem:21.14M (Peak 21.70M) | Time:00:00.01 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Initializing
+Fra:1 Mem:20.36M (Peak 21.70M) | Time:00:00.01 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Waiting for render to start
+Fra:1 Mem:20.36M (Peak 21.70M) | Time:00:00.01 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:20.36M (Peak 21.70M) | Time:00:00.10 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Updating Scene
+Fra:1 Mem:20.36M (Peak 21.70M) | Time:00:00.10 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Updating Shaders
+Fra:1 Mem:20.44M (Peak 21.70M) | Time:00:00.11 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Procedurals
+Fra:1 Mem:20.44M (Peak 21.70M) | Time:00:00.11 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Background
+Fra:1 Mem:20.44M (Peak 21.70M) | Time:00:00.11 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Camera
+Fra:1 Mem:20.44M (Peak 21.70M) | Time:00:00.11 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:20.44M (Peak 21.70M) | Time:00:00.11 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Objects
+Fra:1 Mem:20.44M (Peak 21.70M) | Time:00:00.11 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:20.44M (Peak 21.70M) | Time:00:00.11 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:20.44M (Peak 21.70M) | Time:00:00.11 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Particle Systems
+Fra:1 Mem:20.44M (Peak 21.70M) | Time:00:00.11 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:20.44M (Peak 21.70M) | Time:00:00.11 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Meshes
+Fra:1 Mem:21.44M (Peak 21.70M) | Time:00:00.11 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:21.87M (Peak 21.87M) | Time:00:00.11 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:21.44M (Peak 21.87M) | Time:00:00.26 | Mem:0.48M, Peak:0.48M | SC_LogoV2, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:21.44M (Peak 21.87M) | Time:00:00.26 | Mem:0.48M, Peak:0.48M | SC_LogoV2, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:25.21M (Peak 25.21M) | Time:00:00.28 | Mem:0.48M, Peak:0.48M | SC_LogoV2, ViewLayer | Updating Scene BVH | Packing BVH triangles and strands
+Fra:1 Mem:25.46M (Peak 25.46M) | Time:00:00.28 | Mem:0.48M, Peak:0.48M | SC_LogoV2, ViewLayer | Updating Scene BVH | Packing BVH nodes
+Fra:1 Mem:25.51M (Peak 26.49M) | Time:00:00.29 | Mem:0.48M, Peak:0.48M | SC_LogoV2, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:23.48M (Peak 26.49M) | Time:00:00.29 | Mem:2.59M, Peak:2.59M | SC_LogoV2, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:25.87M (Peak 26.49M) | Time:00:00.29 | Mem:2.59M, Peak:2.59M | SC_LogoV2, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:23.48M (Peak 26.49M) | Time:00:00.29 | Mem:5.05M, Peak:5.05M | SC_LogoV2, ViewLayer | Updating Objects Flags
+Fra:1 Mem:23.48M (Peak 26.49M) | Time:00:00.29 | Mem:5.05M, Peak:5.05M | SC_LogoV2, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:23.48M (Peak 26.49M) | Time:00:00.29 | Mem:5.05M, Peak:5.05M | SC_LogoV2, ViewLayer | Updating Images
+Fra:1 Mem:23.48M (Peak 26.49M) | Time:00:00.29 | Mem:5.05M, Peak:5.05M | SC_LogoV2, ViewLayer | Updating Camera Volume
+Fra:1 Mem:23.48M (Peak 26.49M) | Time:00:00.29 | Mem:5.05M, Peak:5.05M | SC_LogoV2, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:23.40M (Peak 26.49M) | Time:00:00.29 | Mem:5.15M, Peak:5.15M | SC_LogoV2, ViewLayer | Updating Lights
+Fra:1 Mem:23.40M (Peak 26.49M) | Time:00:00.29 | Mem:5.15M, Peak:5.15M | SC_LogoV2, ViewLayer | Updating Lights | Importance map
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:00.85 | Mem:69.20M, Peak:229.15M | SC_LogoV2, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:00.85 | Mem:69.24M, Peak:229.15M | SC_LogoV2, ViewLayer | Updating Integrator
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:00.85 | Mem:69.24M, Peak:229.15M | SC_LogoV2, ViewLayer | Updating Film
+Fra:1 Mem:23.48M (Peak 279.40M) | Time:00:00.85 | Mem:69.14M, Peak:229.15M | SC_LogoV2, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:00.85 | Mem:69.24M, Peak:229.15M | SC_LogoV2, ViewLayer | Updating Baking
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:00.85 | Mem:69.24M, Peak:229.15M | SC_LogoV2, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:00.86 | Mem:69.24M, Peak:229.15M | SC_LogoV2, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:00.87 | Mem:1461.24M, Peak:1461.24M | SC_LogoV2, ViewLayer | Sample 0/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:01.40 | Remaining:04:31.91 | Mem:1545.98M, Peak:1545.98M | SC_LogoV2, ViewLayer | Sample 1/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:15.51 | Remaining:01:40.66 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 65/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:22.42 | Remaining:01:33.39 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 96/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:24.66 | Remaining:01:24.97 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 112/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:26.75 | Remaining:01:17.65 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 128/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:28.53 | Remaining:01:10.68 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 144/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:30.36 | Remaining:01:04.88 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 160/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:31.95 | Remaining:00:59.33 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 176/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:33.57 | Remaining:00:54.49 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 192/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:35.52 | Remaining:00:50.64 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 208/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:36.90 | Remaining:00:46.33 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 224/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:37.56 | Remaining:00:41.58 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 240/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:38.07 | Remaining:00:37.20 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 256/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:38.57 | Remaining:00:33.26 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 272/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:39.04 | Remaining:00:29.68 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 288/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:39.50 | Remaining:00:26.43 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 304/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:39.95 | Remaining:00:23.45 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 320/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:40.40 | Remaining:00:20.70 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 336/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:40.83 | Remaining:00:18.16 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 352/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:41.26 | Remaining:00:15.80 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 368/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:41.68 | Remaining:00:13.60 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 384/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:42.11 | Remaining:00:11.54 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 400/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:42.51 | Remaining:00:09.60 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 416/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:42.91 | Remaining:00:07.78 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 432/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:43.31 | Remaining:00:06.06 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 448/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:43.70 | Remaining:00:04.43 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 464/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:44.09 | Remaining:00:02.88 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 480/512 (Using optimized kernels)
+Fra:1 Mem:23.40M (Peak 279.40M) | Time:00:44.47 | Remaining:00:01.40 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 496/512 (Using optimized kernels)
+Fra:1 Mem:59.07M (Peak 279.40M) | Time:00:48.13 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Sample 512/512 (Using optimized kernels)
+Fra:1 Mem:59.07M (Peak 279.40M) | Time:00:48.13 | Mem:1545.99M, Peak:1545.99M | SC_LogoV2, ViewLayer | Finished
+Saved: '/Users/uxui/Documents/GitHub/craftHQbeta/design/renders/logo_glass_v002/work/raw/front.png'
+Time: 00:48.65 (Saving: 00:00.49)
+
+render device: METAL ['Apple M1 (GPU - 8 cores)']
+rendering front 2400 487 100 % samples 512
+wrote /Users/uxui/Documents/GitHub/craftHQbeta/design/renders/logo_glass_v002/work/raw/front.png
+
+Blender quit
+Blender 4.4.3 (hash 802179c51ccc built 2025-04-29 14:25:11)
+Read blend: "/Users/uxui/Documents/GitHub/craftHQbeta/design/blender/crafthq_logo_glass_v002.blend"
+Fra:1 Mem:14.73M (Peak 14.73M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_FrontCard
+Fra:1 Mem:14.74M (Peak 14.74M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_BackCard
+Fra:1 Mem:14.74M (Peak 14.74M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_Mark_Slash
+Fra:1 Mem:18.93M (Peak 20.12M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Initializing
+Fra:1 Mem:18.26M (Peak 20.12M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Waiting for render to start
+Fra:1 Mem:18.26M (Peak 20.12M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:18.26M (Peak 20.12M) | Time:00:00.06 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Updating Scene
+Fra:1 Mem:18.26M (Peak 20.12M) | Time:00:00.06 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Updating Shaders
+Fra:1 Mem:18.34M (Peak 20.12M) | Time:00:00.06 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Procedurals
+Fra:1 Mem:18.34M (Peak 20.12M) | Time:00:00.06 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Background
+Fra:1 Mem:18.34M (Peak 20.12M) | Time:00:00.06 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Camera
+Fra:1 Mem:18.34M (Peak 20.12M) | Time:00:00.06 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:18.34M (Peak 20.12M) | Time:00:00.06 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Objects
+Fra:1 Mem:18.34M (Peak 20.12M) | Time:00:00.06 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:18.34M (Peak 20.12M) | Time:00:00.06 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:18.34M (Peak 20.12M) | Time:00:00.06 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Particle Systems
+Fra:1 Mem:18.34M (Peak 20.12M) | Time:00:00.06 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:18.34M (Peak 20.12M) | Time:00:00.06 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Meshes
+Fra:1 Mem:18.87M (Peak 20.12M) | Time:00:00.06 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:19.09M (Peak 20.12M) | Time:00:00.06 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:18.87M (Peak 20.12M) | Time:00:00.15 | Mem:0.27M, Peak:0.27M | SC_LogoV2, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:18.87M (Peak 20.12M) | Time:00:00.15 | Mem:0.27M, Peak:0.27M | SC_LogoV2, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:20.84M (Peak 20.84M) | Time:00:00.15 | Mem:0.27M, Peak:0.27M | SC_LogoV2, ViewLayer | Updating Scene BVH | Packing BVH triangles and strands
+Fra:1 Mem:20.98M (Peak 20.98M) | Time:00:00.15 | Mem:0.27M, Peak:0.27M | SC_LogoV2, ViewLayer | Updating Scene BVH | Packing BVH nodes
+Fra:1 Mem:21.00M (Peak 21.00M) | Time:00:00.16 | Mem:0.27M, Peak:0.27M | SC_LogoV2, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:19.94M (Peak 21.00M) | Time:00:00.16 | Mem:1.38M, Peak:1.38M | SC_LogoV2, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:21.19M (Peak 21.19M) | Time:00:00.16 | Mem:1.38M, Peak:1.38M | SC_LogoV2, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:19.94M (Peak 21.19M) | Time:00:00.16 | Mem:2.69M, Peak:2.69M | SC_LogoV2, ViewLayer | Updating Objects Flags
+Fra:1 Mem:19.94M (Peak 21.19M) | Time:00:00.16 | Mem:2.69M, Peak:2.69M | SC_LogoV2, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:19.94M (Peak 21.19M) | Time:00:00.16 | Mem:2.69M, Peak:2.69M | SC_LogoV2, ViewLayer | Updating Images
+Fra:1 Mem:19.94M (Peak 21.19M) | Time:00:00.16 | Mem:2.69M, Peak:2.69M | SC_LogoV2, ViewLayer | Updating Camera Volume
+Fra:1 Mem:19.94M (Peak 21.19M) | Time:00:00.16 | Mem:2.69M, Peak:2.69M | SC_LogoV2, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:19.86M (Peak 21.19M) | Time:00:00.16 | Mem:2.79M, Peak:2.79M | SC_LogoV2, ViewLayer | Updating Lights
+Fra:1 Mem:19.86M (Peak 21.19M) | Time:00:00.16 | Mem:2.79M, Peak:2.79M | SC_LogoV2, ViewLayer | Updating Lights | Importance map
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:00.42 | Mem:66.84M, Peak:226.79M | SC_LogoV2, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:00.42 | Mem:66.88M, Peak:226.79M | SC_LogoV2, ViewLayer | Updating Integrator
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:00.42 | Mem:66.88M, Peak:226.79M | SC_LogoV2, ViewLayer | Updating Film
+Fra:1 Mem:19.94M (Peak 275.86M) | Time:00:00.42 | Mem:66.78M, Peak:226.79M | SC_LogoV2, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:00.42 | Mem:66.88M, Peak:226.79M | SC_LogoV2, ViewLayer | Updating Baking
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:00.42 | Mem:66.88M, Peak:226.79M | SC_LogoV2, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:00.43 | Mem:66.88M, Peak:226.79M | SC_LogoV2, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:00.44 | Mem:1458.88M, Peak:1458.88M | SC_LogoV2, ViewLayer | Sample 0/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:00.67 | Remaining:02:01.28 | Mem:1521.07M, Peak:1521.07M | SC_LogoV2, ViewLayer | Sample 1/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:09.03 | Remaining:00:37.26 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 96/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:10.05 | Remaining:00:34.34 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 112/512 (8 kernels to optimize)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:10.86 | Remaining:00:31.27 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 128/512 (2 kernels to optimize)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:11.56 | Remaining:00:28.42 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 144/512 (1 kernels to optimize)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:12.33 | Remaining:00:26.17 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 160/512 (1 kernels to optimize)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:13.06 | Remaining:00:24.10 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 176/512 (1 kernels to optimize)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:13.63 | Remaining:00:21.99 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 192/512 (1 kernels to optimize)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:14.17 | Remaining:00:20.07 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 208/512 (1 kernels to optimize)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:14.69 | Remaining:00:18.32 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 224/512 (1 kernels to optimize)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:15.18 | Remaining:00:16.71 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 240/512 (1 kernels to optimize)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:15.65 | Remaining:00:15.21 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 256/512 (1 kernels to optimize)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:16.11 | Remaining:00:13.82 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 272/512 (1 kernels to optimize)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:16.55 | Remaining:00:12.53 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 288/512 (1 kernels to optimize)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:16.98 | Remaining:00:11.32 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 304/512 (1 kernels to optimize)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:17.39 | Remaining:00:10.17 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 320/512 (1 kernels to optimize)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:17.80 | Remaining:00:09.09 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 336/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:18.20 | Remaining:00:08.07 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 352/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:18.59 | Remaining:00:07.10 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 368/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:18.98 | Remaining:00:06.17 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 384/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:19.34 | Remaining:00:05.29 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 400/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:19.70 | Remaining:00:04.44 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 416/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:20.06 | Remaining:00:03.63 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 432/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:20.42 | Remaining:00:02.85 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 448/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:20.76 | Remaining:00:02.10 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 464/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:21.10 | Remaining:00:01.37 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 480/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.86M) | Time:00:21.44 | Remaining:00:00.67 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 496/512 (Using optimized kernels)
+Fra:1 Mem:46.03M (Peak 275.86M) | Time:00:23.95 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Sample 512/512 (Using optimized kernels)
+Fra:1 Mem:46.03M (Peak 275.86M) | Time:00:23.95 | Mem:1521.08M, Peak:1521.08M | SC_LogoV2, ViewLayer | Finished
+Saved: '/Users/uxui/Documents/GitHub/craftHQbeta/design/renders/logo_glass_v002/work/raw/mark.png'
+Time: 00:24.44 (Saving: 00:00.45)
+
+render device: METAL ['Apple M1 (GPU - 8 cores)']
+rendering mark 1600 536 100 % samples 512
+wrote /Users/uxui/Documents/GitHub/craftHQbeta/design/renders/logo_glass_v002/work/raw/mark.png
+
+Blender quit
+Blender 4.4.3 (hash 802179c51ccc built 2025-04-29 14:25:11)
+Read blend: "/Users/uxui/Documents/GitHub/craftHQbeta/design/blender/crafthq_logo_glass_v002.blend"
+Fra:1 Mem:14.74M (Peak 14.74M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_FrontCard
+Fra:1 Mem:14.74M (Peak 14.74M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_MarkBold_C
+Fra:1 Mem:14.74M (Peak 14.74M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_MarkBold_H
+Fra:1 Mem:16.76M (Peak 16.76M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_MarkBold_Q
+Fra:1 Mem:16.78M (Peak 16.78M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_MarkBold_Slash
+Fra:1 Mem:18.93M (Peak 20.36M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Initializing
+Fra:1 Mem:18.26M (Peak 20.36M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Waiting for render to start
+Fra:1 Mem:18.26M (Peak 20.36M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:18.26M (Peak 20.36M) | Time:00:00.04 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Updating Scene
+Fra:1 Mem:18.26M (Peak 20.36M) | Time:00:00.04 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Updating Shaders
+Fra:1 Mem:18.34M (Peak 20.36M) | Time:00:00.04 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Procedurals
+Fra:1 Mem:18.34M (Peak 20.36M) | Time:00:00.04 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Background
+Fra:1 Mem:18.34M (Peak 20.36M) | Time:00:00.04 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Camera
+Fra:1 Mem:18.34M (Peak 20.36M) | Time:00:00.04 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:18.34M (Peak 20.36M) | Time:00:00.04 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Objects
+Fra:1 Mem:18.34M (Peak 20.36M) | Time:00:00.04 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:18.34M (Peak 20.36M) | Time:00:00.04 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:18.34M (Peak 20.36M) | Time:00:00.04 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Particle Systems
+Fra:1 Mem:18.34M (Peak 20.36M) | Time:00:00.04 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:18.34M (Peak 20.36M) | Time:00:00.04 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Meshes
+Fra:1 Mem:18.87M (Peak 20.36M) | Time:00:00.04 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:19.09M (Peak 20.36M) | Time:00:00.04 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:18.87M (Peak 20.36M) | Time:00:00.13 | Mem:0.27M, Peak:0.27M | SC_LogoV2, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:18.87M (Peak 20.36M) | Time:00:00.13 | Mem:0.27M, Peak:0.27M | SC_LogoV2, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:20.84M (Peak 20.84M) | Time:00:00.13 | Mem:0.27M, Peak:0.27M | SC_LogoV2, ViewLayer | Updating Scene BVH | Packing BVH triangles and strands
+Fra:1 Mem:20.98M (Peak 20.98M) | Time:00:00.13 | Mem:0.27M, Peak:0.27M | SC_LogoV2, ViewLayer | Updating Scene BVH | Packing BVH nodes
+Fra:1 Mem:21.00M (Peak 21.00M) | Time:00:00.14 | Mem:0.27M, Peak:0.27M | SC_LogoV2, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:19.93M (Peak 21.00M) | Time:00:00.14 | Mem:1.38M, Peak:1.38M | SC_LogoV2, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:21.19M (Peak 21.19M) | Time:00:00.14 | Mem:1.38M, Peak:1.38M | SC_LogoV2, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:19.93M (Peak 21.19M) | Time:00:00.14 | Mem:2.69M, Peak:2.69M | SC_LogoV2, ViewLayer | Updating Objects Flags
+Fra:1 Mem:19.93M (Peak 21.19M) | Time:00:00.14 | Mem:2.69M, Peak:2.69M | SC_LogoV2, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:19.93M (Peak 21.19M) | Time:00:00.14 | Mem:2.69M, Peak:2.69M | SC_LogoV2, ViewLayer | Updating Images
+Fra:1 Mem:19.93M (Peak 21.19M) | Time:00:00.14 | Mem:2.69M, Peak:2.69M | SC_LogoV2, ViewLayer | Updating Camera Volume
+Fra:1 Mem:19.93M (Peak 21.19M) | Time:00:00.14 | Mem:2.69M, Peak:2.69M | SC_LogoV2, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:19.85M (Peak 21.19M) | Time:00:00.14 | Mem:2.79M, Peak:2.79M | SC_LogoV2, ViewLayer | Updating Lights
+Fra:1 Mem:19.85M (Peak 21.19M) | Time:00:00.14 | Mem:2.79M, Peak:2.79M | SC_LogoV2, ViewLayer | Updating Lights | Importance map
+Fra:1 Mem:19.85M (Peak 275.85M) | Time:00:00.40 | Mem:66.84M, Peak:226.79M | SC_LogoV2, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:19.85M (Peak 275.85M) | Time:00:00.40 | Mem:66.88M, Peak:226.79M | SC_LogoV2, ViewLayer | Updating Integrator
+Fra:1 Mem:19.85M (Peak 275.85M) | Time:00:00.40 | Mem:66.88M, Peak:226.79M | SC_LogoV2, ViewLayer | Updating Film
+Fra:1 Mem:19.94M (Peak 275.85M) | Time:00:00.40 | Mem:66.78M, Peak:226.79M | SC_LogoV2, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:19.85M (Peak 275.85M) | Time:00:00.40 | Mem:66.88M, Peak:226.79M | SC_LogoV2, ViewLayer | Updating Baking
+Fra:1 Mem:19.85M (Peak 275.85M) | Time:00:00.40 | Mem:66.88M, Peak:226.79M | SC_LogoV2, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:19.85M (Peak 275.85M) | Time:00:00.42 | Mem:66.88M, Peak:226.79M | SC_LogoV2, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:19.85M (Peak 275.85M) | Time:00:00.42 | Mem:1458.88M, Peak:1458.88M | SC_LogoV2, ViewLayer | Sample 0/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:00.65 | Remaining:01:56.71 | Mem:1521.29M, Peak:1521.29M | SC_LogoV2, ViewLayer | Sample 1/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:08.42 | Remaining:00:34.68 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 96/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:09.28 | Remaining:00:31.65 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 112/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:10.06 | Remaining:00:28.91 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 128/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:10.77 | Remaining:00:26.45 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 144/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:11.42 | Remaining:00:24.20 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 160/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:12.03 | Remaining:00:22.16 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 176/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:12.59 | Remaining:00:20.28 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 192/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:13.13 | Remaining:00:18.57 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 208/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:13.66 | Remaining:00:17.02 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 224/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:14.16 | Remaining:00:15.56 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 240/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:14.63 | Remaining:00:14.20 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 256/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:15.09 | Remaining:00:12.94 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 272/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:15.54 | Remaining:00:11.76 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 288/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:15.99 | Remaining:00:10.65 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 304/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:16.40 | Remaining:00:09.58 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 320/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:16.81 | Remaining:00:08.58 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 336/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:17.21 | Remaining:00:07.63 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 352/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:17.61 | Remaining:00:06.72 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 368/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:17.99 | Remaining:00:05.85 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 384/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:18.36 | Remaining:00:05.02 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 400/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:18.72 | Remaining:00:04.22 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 416/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:19.09 | Remaining:00:03.45 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 432/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:19.45 | Remaining:00:02.71 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 448/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:19.79 | Remaining:00:02.00 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 464/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:20.12 | Remaining:00:01.31 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 480/512 (Using optimized kernels)
+Fra:1 Mem:19.86M (Peak 275.85M) | Time:00:20.45 | Remaining:00:00.64 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 496/512 (Using optimized kernels)
+Fra:1 Mem:46.13M (Peak 275.85M) | Time:00:22.98 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Sample 512/512 (Using optimized kernels)
+Fra:1 Mem:46.13M (Peak 275.85M) | Time:00:22.98 | Mem:1521.30M, Peak:1521.30M | SC_LogoV2, ViewLayer | Finished
+Saved: '/Users/uxui/Documents/GitHub/craftHQbeta/design/renders/logo_glass_v002/work/raw/mark_boldC.png'
+Time: 00:23.51 (Saving: 00:00.49)
+
+render device: METAL ['Apple M1 (GPU - 8 cores)']
+rendering mark_boldC 1600 538 100 % samples 512
+wrote /Users/uxui/Documents/GitHub/craftHQbeta/design/renders/logo_glass_v002/work/raw/mark_boldC.png
+
+Blender quit
+Blender 4.4.3 (hash 802179c51ccc built 2025-04-29 14:25:11)
+Read blend: "/Users/uxui/Documents/GitHub/craftHQbeta/design/blender/crafthq_logo_glass_v002.blend"
+Fra:1 Mem:15.17M (Peak 15.17M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_HeroSweep
+Fra:1 Mem:15.17M (Peak 15.17M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_HeroSheen
+Fra:1 Mem:15.17M (Peak 15.17M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_Word_C
+Fra:1 Mem:15.17M (Peak 15.17M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_Word_a
+Fra:1 Mem:17.22M (Peak 17.22M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_Word_f
+Fra:1 Mem:17.22M (Peak 17.22M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_Floor
+Fra:1 Mem:17.22M (Peak 17.22M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_Word_Slash
+Fra:1 Mem:17.46M (Peak 17.46M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Synchronizing object | SM_LogoV2_Word_Q
+Fra:1 Mem:21.35M (Peak 22.27M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Initializing
+Fra:1 Mem:20.46M (Peak 22.27M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Waiting for render to start
+Fra:1 Mem:20.46M (Peak 22.27M) | Time:00:00.00 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:20.46M (Peak 22.27M) | Time:00:00.06 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Updating Scene
+Fra:1 Mem:20.46M (Peak 22.27M) | Time:00:00.06 | Mem:0.02M, Peak:0.02M | SC_LogoV2, ViewLayer | Updating Shaders
+Fra:1 Mem:20.54M (Peak 22.27M) | Time:00:00.06 | Mem:0.03M, Peak:0.03M | SC_LogoV2, ViewLayer | Updating Procedurals
+Fra:1 Mem:20.54M (Peak 22.27M) | Time:00:00.06 | Mem:0.03M, Peak:0.03M | SC_LogoV2, ViewLayer | Updating Background
+Fra:1 Mem:20.54M (Peak 22.27M) | Time:00:00.06 | Mem:0.03M, Peak:0.03M | SC_LogoV2, ViewLayer | Updating Camera
+Fra:1 Mem:20.54M (Peak 22.27M) | Time:00:00.06 | Mem:0.03M, Peak:0.03M | SC_LogoV2, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:20.54M (Peak 22.27M) | Time:00:00.06 | Mem:0.03M, Peak:0.03M | SC_LogoV2, ViewLayer | Updating Objects
+Fra:1 Mem:20.54M (Peak 22.27M) | Time:00:00.06 | Mem:0.03M, Peak:0.03M | SC_LogoV2, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:20.54M (Peak 22.27M) | Time:00:00.06 | Mem:0.03M, Peak:0.03M | SC_LogoV2, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:20.54M (Peak 22.27M) | Time:00:00.06 | Mem:0.03M, Peak:0.03M | SC_LogoV2, ViewLayer | Updating Particle Systems
+Fra:1 Mem:20.54M (Peak 22.27M) | Time:00:00.06 | Mem:0.03M, Peak:0.03M | SC_LogoV2, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:20.54M (Peak 22.27M) | Time:00:00.06 | Mem:0.03M, Peak:0.03M | SC_LogoV2, ViewLayer | Updating Meshes
+Fra:1 Mem:21.54M (Peak 22.27M) | Time:00:00.06 | Mem:0.03M, Peak:0.03M | SC_LogoV2, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:21.97M (Peak 22.27M) | Time:00:00.06 | Mem:0.04M, Peak:0.04M | SC_LogoV2, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:21.54M (Peak 22.27M) | Time:00:00.15 | Mem:0.47M, Peak:0.47M | SC_LogoV2, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:21.54M (Peak 22.27M) | Time:00:00.15 | Mem:0.47M, Peak:0.47M | SC_LogoV2, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:25.31M (Peak 25.31M) | Time:00:00.17 | Mem:0.47M, Peak:0.47M | SC_LogoV2, ViewLayer | Updating Scene BVH | Packing BVH triangles and strands
+Fra:1 Mem:25.56M (Peak 25.56M) | Time:00:00.17 | Mem:0.47M, Peak:0.47M | SC_LogoV2, ViewLayer | Updating Scene BVH | Packing BVH nodes
+Fra:1 Mem:25.61M (Peak 26.59M) | Time:00:00.17 | Mem:0.47M, Peak:0.47M | SC_LogoV2, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:23.58M (Peak 26.59M) | Time:00:00.17 | Mem:2.58M, Peak:2.58M | SC_LogoV2, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:25.97M (Peak 26.59M) | Time:00:00.17 | Mem:2.58M, Peak:2.58M | SC_LogoV2, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:23.58M (Peak 26.59M) | Time:00:00.17 | Mem:5.05M, Peak:5.05M | SC_LogoV2, ViewLayer | Updating Objects Flags
+Fra:1 Mem:23.58M (Peak 26.59M) | Time:00:00.17 | Mem:5.05M, Peak:5.05M | SC_LogoV2, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:23.58M (Peak 26.59M) | Time:00:00.17 | Mem:5.05M, Peak:5.05M | SC_LogoV2, ViewLayer | Updating Images
+Fra:1 Mem:23.58M (Peak 26.59M) | Time:00:00.17 | Mem:5.05M, Peak:5.05M | SC_LogoV2, ViewLayer | Updating Camera Volume
+Fra:1 Mem:23.58M (Peak 26.59M) | Time:00:00.17 | Mem:5.05M, Peak:5.05M | SC_LogoV2, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:23.50M (Peak 26.59M) | Time:00:00.17 | Mem:5.14M, Peak:5.14M | SC_LogoV2, ViewLayer | Updating Lights
+Fra:1 Mem:23.50M (Peak 26.59M) | Time:00:00.17 | Mem:5.15M, Peak:5.15M | SC_LogoV2, ViewLayer | Updating Lights | Importance map
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:00:00.43 | Mem:69.20M, Peak:229.15M | SC_LogoV2, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:00:00.43 | Mem:69.23M, Peak:229.15M | SC_LogoV2, ViewLayer | Updating Integrator
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:00:00.43 | Mem:69.23M, Peak:229.15M | SC_LogoV2, ViewLayer | Updating Film
+Fra:1 Mem:23.58M (Peak 279.50M) | Time:00:00.43 | Mem:69.14M, Peak:229.15M | SC_LogoV2, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:00:00.43 | Mem:69.23M, Peak:229.15M | SC_LogoV2, ViewLayer | Updating Baking
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:00:00.43 | Mem:69.23M, Peak:229.15M | SC_LogoV2, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:00:00.44 | Mem:69.23M, Peak:229.15M | SC_LogoV2, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:00:00.45 | Mem:1461.24M, Peak:1461.24M | SC_LogoV2, ViewLayer | Sample 0/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:00:01.18 | Remaining:06:14.81 | Mem:1635.21M, Peak:1635.21M | SC_LogoV2, ViewLayer | Sample 1/512 (2 kernels to optimize)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:00:16.55 | Remaining:03:53.67 | Mem:1635.21M, Peak:1635.21M | SC_LogoV2, ViewLayer | Sample 33/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:00:46.52 | Remaining:03:19.65 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 96/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:00:54.11 | Remaining:03:11.64 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 112/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:01:01.63 | Remaining:03:03.55 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 128/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:01:09.15 | Remaining:02:55.58 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 144/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:01:16.69 | Remaining:02:47.72 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 160/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:01:24.20 | Remaining:02:39.88 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 176/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:01:31.68 | Remaining:02:32.05 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 192/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:01:39.12 | Remaining:02:24.21 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 208/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:01:46.61 | Remaining:02:16.49 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 224/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:01:54.15 | Remaining:02:08.85 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 240/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:02:01.58 | Remaining:02:01.13 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 256/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:02:09.06 | Remaining:01:53.47 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 272/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:02:16.53 | Remaining:01:45.84 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 288/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:02:23.97 | Remaining:01:38.19 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 304/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:02:31.42 | Remaining:01:30.58 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 320/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:02:38.84 | Remaining:01:22.96 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 336/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:02:46.32 | Remaining:01:15.39 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 352/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:02:53.74 | Remaining:01:07.80 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 368/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:03:01.21 | Remaining:01:00.25 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 384/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:03:08.71 | Remaining:00:52.71 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 400/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:03:16.15 | Remaining:00:45.16 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 416/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:03:23.52 | Remaining:00:37.60 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 432/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:03:30.89 | Remaining:00:30.06 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 448/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:03:38.30 | Remaining:00:22.53 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 464/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:03:45.72 | Remaining:00:15.01 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 480/512 (Using optimized kernels)
+Fra:1 Mem:23.50M (Peak 279.50M) | Time:03:53.11 | Remaining:00:07.50 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 496/512 (Using optimized kernels)
+Fra:1 Mem:96.75M (Peak 279.50M) | Time:04:07.37 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Sample 512/512 (Using optimized kernels)
+Fra:1 Mem:96.75M (Peak 279.50M) | Time:04:07.37 | Mem:1635.22M, Peak:1635.22M | SC_LogoV2, ViewLayer | Finished
+Saved: '/Users/uxui/Documents/GitHub/craftHQbeta/design/renders/logo_glass_v002/work/raw/hero.png'
+Time: 04:08.15 (Saving: 00:00.73)
+
+render device: METAL ['Apple M1 (GPU - 8 cores)']
+rendering hero 2400 1000 100 % samples 512
+wrote /Users/uxui/Documents/GitHub/craftHQbeta/design/renders/logo_glass_v002/work/raw/hero.png
+
+Blender quit
+wrote /Users/uxui/Documents/GitHub/craftHQbeta/design/renders/logo_glass_v002/out/logo_front.png 2380 x 468
+wrote /Users/uxui/Documents/GitHub/craftHQbeta/design/renders/logo_glass_v002/out/logo_front_white.png 2380 x 468
+wrote /Users/uxui/Documents/GitHub/craftHQbeta/design/renders/logo_glass_v002/out/logo_mark.png 1602 x 538
+wrote /Users/uxui/Documents/GitHub/craftHQbeta/design/renders/logo_glass_v002/out/logo_mark_boldC.png 1602 x 540
+hero paper level 0.9284 -> gain 1.0771
+wrote /Users/uxui/Documents/GitHub/craftHQbeta/design/renders/logo_glass_v002/out/logo_hero.png 2400 x 1000
