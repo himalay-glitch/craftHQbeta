@@ -1,0 +1,12 @@
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+const require = createRequire(import.meta.url);
+const { chromium } = require("/Users/uxui/.npm/_npx/e41f203b7505f1fb/node_modules/playwright-core");
+const here = path.dirname(fileURLToPath(import.meta.url));
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1640, height: 460 }, deviceScaleFactor: 2 });
+await p.goto("file://" + path.join(here, "sheet.html")); await p.waitForLoadState("networkidle");
+const bad = await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).map((i) => i.getAttribute("src")));
+if (bad.length) console.log("MISSING", bad);
+await p.screenshot({ path: path.join(here, "out", "team_reference.png"), fullPage: true });
+console.log("SHEET written"); await b.close();
