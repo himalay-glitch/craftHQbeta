@@ -65,7 +65,7 @@ export function NeedsPanel({ stories, isWide, onClose }: NeedsPanelProps) {
                       <span className="min-w-0 flex-1 truncate text-[14px] leading-5 font-medium text-[var(--tx)]">{s.title}</span>
                       {s.updated && <span className="flex-none text-[12px] leading-4 text-[var(--tx2)]">{s.updated}</span>}
                     </span>
-                    <span className="block truncate text-[13px] leading-[18px] text-[var(--tx2)]">
+                    <span className="line-clamp-2 text-[13px] leading-[18px] text-pretty text-[var(--tx2)]">
                       <span className="tabular-nums">{storyRef(s.id)}</span>
                       {!g.shared && ` · ${question}`}
                     </span>

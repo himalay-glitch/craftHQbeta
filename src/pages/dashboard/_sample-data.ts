@@ -1,8 +1,16 @@
+import { isoDate } from "@/components/dashboard/format";
 import type { DashboardData } from "@/types/dashboard";
 
 // The manager's prototype content (crafthq-re.html, Dashboard view: "From the current dashboard
 // (Team view, 18 Nov)"), until the dashboard talks to the CraftHQ API.
 // (The leading underscore keeps Astro from treating this file as a route.)
+
+/** An ISO date `n` days from today ("2026-12-04"), so the sample deadlines stay near the day you look. */
+const inDays = (n: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return isoDate(d);
+};
 
 const SAME_REVIEW = "Move the story back to Approved to have this built.";
 
@@ -129,43 +137,129 @@ export const dashboardData: DashboardData = {
       checks: { passed: 20, total: 20 },
     },
 
-    // Decision
+    // Decision: the agent's questions. The first three are real ones from WePop's live board (2 Dec), in the agent's
+    // own words: each answer is its sentence split into the choice and the rest, the context leads with the deciding
+    // fact, and the recommendation, its reason and the default are the agent's. They're the deck's first three cards,
+    // in that order. The last two test the rest: a recommendation that isn't the first answer, five answers, and a
+    // question with no recommendation at all.
+    {
+      id: 7,
+      title: "Chat: Poll in “Add to chat”",
+      status: "planning",
+      need: "decision",
+      waitingOn: "You",
+      owner: "DT",
+      updated: "5h ago",
+      updatedMinutes: 300,
+      question: {
+        text: "Poll in “Add to chat”: what must the first version do?",
+        context:
+          "A working poll needs a poll table with votes, three new API routes, live counts, and a poll card inside a chat message, which the design system hasn’t drawn yet, so it’s more than cheap. You asked to confirm Poll’s bar before real time goes into it. The Poll tile is in the sheet now and says “Coming soon”.",
+        facts: ["This week", "Global", "For business"],
+        options: [
+          {
+            label: "Keep Poll as “Coming soon” for now",
+            detail:
+              "Build it as its own story with this bar: a question and 2 to 7 options, one vote each that can change until it closes, live counts, anyone who may post can start one, and its maker or the host closes it.",
+          },
+          { label: "Build the poll in this story now", detail: "After the designer draws the poll card." },
+          { label: "Take the Poll tile off the sheet", detail: "Until a poll exists." },
+        ],
+        recommended: { option: 0, why: "The rest of this story is ready, and the poll needs a drawing and a contract of its own." },
+        fallback: { option: 0, by: inDays(2), note: "nothing more is built here" },
+      },
+    },
+    {
+      id: 20,
+      title: "Explore: “No match nearby”",
+      status: "planning",
+      need: "decision",
+      waitingOn: "You",
+      owner: "R",
+      updated: "3d ago",
+      updatedMinutes: 3 * 1440,
+      question: {
+        text: "Should Explore’s normal results stop at 10 km?",
+        context:
+          "Today Explore searches everywhere, at any distance, so “No match in your area” never happens. For “No match nearby” to mean something, the normal list has to stop at 10 km from your area, as Home does, still keeping posts with no map point. Matches more than 10 km away then leave the normal list, and show under “Found further out” only when nothing is nearby, up to 50 km. The story asks for a 10 km trigger and also for no change to the normal list, so it isn’t settled.",
+        facts: ["This week", "Global", "For business", "Easy to undo"],
+        options: [
+          {
+            label: "Stop at 10 km, as Home does",
+            detail: "Explore’s Top, Events and Ideas lists stop at 10 km. When that is empty, “Found further out” shows matches 10 to 50 km away.",
+          },
+          {
+            label: "Keep searching everywhere",
+            detail: "“No match nearby” and the 10 to 50 km list replace the normal list only when none of the matches is within 10 km.",
+          },
+          { label: "Hold this story", detail: "Until the map story lets people search an area they pick." },
+        ],
+        recommended: { option: 0, why: "One rule for Home and Explore is simplest, and every list stays honest." },
+        fallback: { option: 0, by: inDays(-2) },
+      },
+    },
     {
       id: 28,
+      title: "Chat: the “Add to chat” sheet",
+      status: "planning",
+      need: "decision",
+      waitingOn: "You",
+      owner: "MS",
+      updated: "2h ago",
+      updatedMinutes: 120,
+      question: {
+        text: "Which tiles should the chat’s “Add to chat” sheet show?",
+        context:
+          "The story asks for all eight designed tiles; the chat spec says to build only Announcement, Poll and Place. In the story only Announcement works, and the other seven (Album, Camera, Gifs, Poll, Place, Calendar, File) are greyed out with “Coming soon”. The spec never shows the media tiles in phase 1 (text-only chat) and asks for the tile list to be confirmed, and the design system removed the greyed-out tile state. Choosing A changes both, and iOS and Android will follow it. Nothing can be uploaded under any option.",
+        facts: ["This week", "Global", "For business"],
+        options: [
+          { label: "All eight tiles", detail: "Seven say “Coming soon”, the same as the event page’s Discuss and Media tabs." },
+          { label: "The spec as written", detail: "Announcement only for now. Guests get no + button." },
+          { label: "Announcement, Poll and Place", detail: "Poll and Place say “Coming soon”. No media tiles." },
+        ],
+        recommended: { option: 0, why: "It is what the story asks for, matches the drawing, and sends no media." },
+        fallback: { option: 0, by: inDays(0), note: "the spec’s tile rule is updated in the same change" },
+      },
+    },
+    {
+      id: 41,
       title: "Crew size and check-in",
       status: "planning",
       need: "decision",
       waitingOn: "You",
       owner: "MS",
-      action: "Answer decision #19 or let the default stand, then press Approve. The build starts once hq-6 merges.",
-      meta: "1 open question",
       updated: "8d ago",
       updatedMinutes: 8 * 1440,
-      question: { text: "How many people can join one crew?", fallback: "Up to 8, the host included" },
+      question: {
+        text: "How many people can join one crew?",
+        context: "Check-in at the door counts a crew as one group, so its size sets how long the queue gets.",
+        options: [
+          { label: "Up to 8, the host included", detail: "Fits a table at most venues." },
+          { label: "Up to 6", detail: "Shorter queues; bigger groups split into two crews." },
+          { label: "The host sets the limit", detail: "Between 2 and 20, chosen when the crew is made." },
+          { label: "Up to 12", detail: "Room for a whole team." },
+          { label: "No limit", detail: "Check-in still counts each person." },
+        ],
+        recommended: { option: 2, why: "Venues differ, and the host knows the room." },
+        fallback: { option: 2, by: inDays(5) },
+      },
     },
     {
-      id: 7,
-      title: "Title and description",
-      status: "planning",
-      need: "decision",
-      waitingOn: "You",
-      owner: "DT",
-      meta: "3 open questions",
-      updated: "8d ago",
-      updatedMinutes: 8 * 1440,
-      question: { text: "How long can an event title be?", fallback: "60 characters" },
-    },
-    {
-      id: 20,
+      id: 42,
       title: "Android: show Welcome to WePop on the first screen",
       status: "planning",
       need: "decision",
       waitingOn: "You",
       owner: "R",
-      meta: "1 open question",
       updated: "10d ago",
       updatedMinutes: 10 * 1440,
-      question: { text: "Should the welcome greet people by name?", fallback: "Yes, by first name" },
+      question: {
+        text: "Should the welcome greet people by name?",
+        options: [
+          { label: "Yes, by first name", detail: "“Welcome to WePop, Josh”." },
+          { label: "No, the same for everyone", detail: "“Welcome to WePop”." },
+        ],
+      },
     },
 
     // Planning
