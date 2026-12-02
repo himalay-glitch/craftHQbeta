@@ -3,8 +3,9 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform, type PanInfo } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Story } from "@/types/dashboard";
-import { DecisionCard, type Choice } from "./DecisionCard";
-import { decisionFor, type DecisionOption, type DecisionReply } from "./decisions";
+import { DecisionCard } from "./DecisionCard";
+import { decisionFor, type QuickMove } from "./decisions";
+import type { StoryAction } from "./StoryPanel";
 
 type KeyLike = Pick<globalThis.KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey" | "preventDefault"> & {
   target: EventTarget | null;
@@ -92,13 +93,15 @@ function TopCard({
       animate="center"
       exit="exit"
       drag={draggable ? "x" : false}
+      // A long card scrolls up and down inside; only a sideways move starts a swipe.
+      dragDirectionLock
       dragSnapToOrigin
       dragElastic={0.7}
       dragConstraints={{ left: 0, right: 0 }}
       whileDrag={{ scale: 1.02, cursor: "grabbing" }}
       onDragEnd={onDragEnd}
       style={{ x, zIndex: 3 }}
-      className={`relative flex flex-1 flex-col rounded-[24px] border border-black/[0.06] bg-white p-5 sm:p-6 [@media(min-width:640px)_and_(max-height:820px)]:p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_24px_48px_-16px_rgb(0_0_0/0.14)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--cta)]/40 ${draggable ? "cursor-grab" : ""}`}
+      className={`relative flex min-h-0 flex-1 flex-col rounded-[24px] border border-black/[0.06] bg-white p-5 sm:p-6 [@media(min-width:640px)_and_(max-height:820px)]:p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_24px_48px_-16px_rgb(0_0_0/0.14)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--cta)]/40 ${draggable ? "cursor-grab" : ""}`}
     >
       {/* Swipe hints, fading in with the drag. */}
       <motion.span
@@ -121,9 +124,10 @@ function TopCard({
 }
 
 interface NeedsDeckProps {
-  /** The stories that need you, in the queue's order (Need a fix first). */
+  /** The stories that need you, in the deck's order: the agent's questions, then the queue's (Need a fix first). */
   stories: Story[];
-  onDecide: (story: Story, answer: { option: DecisionOption } | { reply: DecisionReply; text: string }) => void;
+  /** Takes a card's one move (its recommendation, or the step's next action). */
+  onDecide: (story: Story, action: StoryAction) => void;
   onOpen: (id: number) => void;
   /** A story picked beside the deck; each new key brings it to the top. */
   jump?: { id: number; key: number } | null;
@@ -137,10 +141,10 @@ const ICON_BTN =
   "inline-flex size-8 items-center justify-center rounded-full text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/[0.05] hover:text-[var(--tx)] disabled:opacity-40 disabled:hover:bg-transparent";
 
 /**
- * Needs you: one decision at a time, with the next card tilted out on its right and the one before on its left.
- * Answer and the card says what happened, then lifts away. Swiping only browses, so a stray swipe never approves anything: left sends the card
- * to the back (Later), right brings the last one back; ← → and the arrow buttons do the same. 1–4 choose an
- * answer and Enter sends it.
+ * Needs you: one story at a time, as a state card (DecisionCard), with the next card tilted out on its right and the
+ * one before on its left. Take the card's move and it says what happened, then lifts away. Swiping only browses, so a
+ * stray swipe never approves anything: left sends the card to the back (Later), right brings the last one back; ← →
+ * and the arrow buttons do the same. Enter takes the move. Answering in your own words happens in the story's chat.
  * In the tray's header, See all opens every decision in the side panel, each a way into its story's chat.
  */
 export function NeedsDeck({ stories, onDecide, onOpen, jump, onSeeAll, controls }: NeedsDeckProps) {
@@ -149,8 +153,6 @@ export function NeedsDeck({ stories, onDecide, onOpen, jump, onSeeAll, controls 
   const [seq, setSeq] = useState<number[]>([]);
   const [move, setMove] = useState<Move>("answered");
   const [sent, setSent] = useState<{ id: number; text: string } | null>(null);
-  // The chosen answer on the top card; a card that hasn't been touched starts on the recommended one.
-  const [picked, setPicked] = useState<{ id: number; choice: Choice } | null>(null);
   const root = useRef<HTMLElement>(null);
   const hadFocus = useRef(false);
 
@@ -164,8 +166,6 @@ export function NeedsDeck({ stories, onDecide, onOpen, jump, onSeeAll, controls 
   // The piles: the next card on the right once there are two, the one before on the left once there are three.
   const piles = order.length >= 3 ? (["prev", "next"] as const) : order.length === 2 ? (["next"] as const) : [];
   const topId = top?.id ?? null;
-  const choice: Choice = picked && picked.id === topId ? picked.choice : 0;
-  const select = (c: Choice) => topId !== null && setPicked({ id: topId, choice: c });
 
   // A story picked beside the deck (Awaiting review, Need a fix) comes to the top, entering from the left.
   const [lastJump, setLastJump] = useState(jump?.key ?? 0);
@@ -209,25 +209,17 @@ export function NeedsDeck({ stories, onDecide, onOpen, jump, onSeeAll, controls 
     );
   };
 
-  const choose = (option: DecisionOption) => {
+  const take = (m: QuickMove) => {
     if (!top || sent) return;
-    if (option.choice.kind === "open") return onOpen(top.id);
-    answer(top, option.says, () => onDecide(top, { option }));
-  };
-  const reply = (text: string) => {
-    if (!top || !decision || sent) return;
-    const r = decision.reply;
-    answer(top, r.says, () => onDecide(top, { reply: r, text }));
+    answer(top, m.says, () => onDecide(top, m.action));
   };
 
-  // ← → browse, 1–4 choose an answer, Enter sends it: inside the deck, or anywhere while nothing else has the
-  // keyboard and no panel is open. On a radio, the arrows are the radio group's own.
+  // ← → browse, Enter takes the move: inside the deck, or anywhere while nothing else has the keyboard and no panel
+  // is open.
   const onKeyDown = (e: KeyLike) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const target = e.target as HTMLElement | null;
-    if (target?.closest?.("textarea, select, [contenteditable='true'], input:not([type='radio'])")) return;
-    const onRadio = target instanceof HTMLInputElement && target.type === "radio";
-    if (onRadio && e.key.startsWith("Arrow")) return;
+    if (target?.closest?.("input, textarea, select, [contenteditable='true']")) return;
     if (e.key === "Enter" && target === document.body) {
       e.preventDefault();
       root.current?.querySelector<HTMLFormElement>(`[data-deck-id="${topId}"] [data-deck-form]`)?.requestSubmit();
@@ -237,17 +229,6 @@ export function NeedsDeck({ stories, onDecide, onOpen, jump, onSeeAll, controls 
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
       back();
-    } else if (decision && /^[1-9]$/.test(e.key)) {
-      const n = Number(e.key);
-      if (decision.options[n - 1]) {
-        e.preventDefault();
-        select(n - 1);
-      } else if (n === decision.options.length + 1) {
-        // The last number is Other: it chooses it and puts you in its box.
-        e.preventDefault();
-        select("other");
-        root.current?.querySelector<HTMLInputElement>(`[data-deck-id="${topId}"] [data-deck-other]`)?.focus();
-      }
     }
   };
   const keys = useRef(onKeyDown);
@@ -275,12 +256,12 @@ export function NeedsDeck({ stories, onDecide, onOpen, jump, onSeeAll, controls 
       onBlur={(e) => {
         if (e.relatedTarget && !root.current?.contains(e.relatedTarget as Node)) hadFocus.current = false;
       }}
-      className="flex min-w-0 flex-1 flex-col"
+      className="flex min-h-0 min-w-0 flex-1 flex-col"
     >
       {/* The deck: the top card, with the next one tilted out on its right and the one before on its left. */}
       {/* Room below, and either side where the tray's padding isn't enough, for the tilted cards' corners. On a
           desktop the card fills the height the tray gives it, whatever it says. */}
-      <div className="relative flex flex-1 flex-col px-3 pb-4 lg:px-0 xl:px-6">
+      <div className="relative flex min-h-0 flex-1 flex-col px-3 pb-4 lg:px-0 xl:px-6">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-0 bottom-4 lg:inset-x-0 xl:inset-x-6">
           <AnimatePresence initial={false}>
             {piles.map((side) => (
@@ -309,10 +290,7 @@ export function NeedsDeck({ stories, onDecide, onOpen, jump, onSeeAll, controls 
               story={top}
               decision={decision}
               sent={sent?.id === top.id ? sent.text : null}
-              choice={choice}
-              onSelect={select}
-              onChoose={choose}
-              onReply={reply}
+              onMove={take}
               onOpen={() => onOpen(top.id)}
             />
           </TopCard>
