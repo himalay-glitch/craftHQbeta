@@ -7,6 +7,7 @@ import { Tip } from "@/components/dashboard/Tip";
 import { livePreview, nowOf, reasonOf } from "./activity";
 import chat from "./chat.module.css";
 import { reasonWord } from "./StoryActivity";
+import { TAP_AREA } from "./controls";
 
 const PANEL_ID = "story-activity";
 /** The card's width once open; its content is laid out at this width from the start, so it never reflows. */
@@ -132,7 +133,7 @@ export function ActivityCorner({ items, yours, open, onOpenChange, title, childr
               aria-expanded={open}
               aria-controls={PANEL_ID}
               onClick={() => setOpen(!open)}
-              className="relative flex size-[30px] flex-none items-center justify-center rounded-full text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/5 hover:text-[var(--tx)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cta)]"
+              className={`relative flex size-[30px] flex-none items-center justify-center rounded-full text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/5 hover:text-[var(--tx)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cta)] ${TAP_AREA}`}
             >
               <ActivityIcon aria-hidden="true" size={16} strokeWidth={1.75} className={signal.kind === "quiet" ? undefined : "text-[var(--tx)]"} />
               {/* The outline becomes the working ring: its gap travels round while a robot works. */}

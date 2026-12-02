@@ -138,7 +138,7 @@ export function MessageComposer({ conversationKey, label, people, recipients, ca
             onKeyDown={onKeyDown}
             placeholder={label}
             aria-describedby={nobody ? `${id}-hint` : undefined}
-            className="field-sizing-content block max-h-32 min-h-8 w-full flex-1 resize-none bg-transparent py-1.5 text-[14px] leading-5 tracking-[-0.15px] text-[var(--tx)] placeholder:text-[var(--tx2)] focus:outline-none"
+            className="field-sizing-content block max-h-32 min-h-8 w-full flex-1 resize-none bg-transparent py-1.5 text-[14px] leading-5 tracking-[-0.15px] text-[var(--tx)] pointer-coarse:text-base placeholder:text-[var(--tx2)] focus:outline-none"
           />
           <button
             type="button"

@@ -3,7 +3,7 @@ import { Popover } from "radix-ui";
 import { Bell } from "lucide-react";
 import { BotAvatar } from "@/components/ask/BotAvatar";
 import { TEAM } from "@/components/ask/team";
-import { ICON_BTN } from "@/components/dashboard/classes";
+import { ICON_BTN, TAP_AREA } from "@/components/stories/controls";
 import { storyRef } from "@/components/dashboard/format";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { Tip } from "@/components/dashboard/Tip";
@@ -21,7 +21,7 @@ function Row({ n, unread, onOpen }: { n: Notice; unread: boolean; onOpen: () => 
   const href = `/stories/${storyRef(n.storyId)}`;
   const [before, title, after] = n.text;
   return (
-    <li className="relative flex items-start gap-3 rounded-[14px] px-3 py-2.5 transition-colors duration-[120ms] hover:bg-[#F4F4F5]">
+    <li className="relative flex items-start gap-3 rounded-[14px] px-3 py-2.5 max-sm:flex-wrap max-sm:gap-y-1.5 transition-colors duration-[120ms] hover:bg-[#F4F4F5]">
       <span aria-hidden="true" className={`mt-[11px] size-1.5 flex-none rounded-full ${unread ? "bg-[var(--tx)]" : ""}`} />
       <span className="mt-0.5 flex flex-none">
         {n.from.kind === "bot" ? <BotAvatar id={n.from.id} size={28} /> : <PersonAvatar initials={n.from.initials} size={28} />}
@@ -41,15 +41,19 @@ function Row({ n, unread, onOpen }: { n: Notice; unread: boolean; onOpen: () => 
           <span className="tabular-nums">{storyRef(n.storyId)}</span> · {fromName(n)} · {n.when}
         </span>
       </span>
+      {/* Phones: the action goes under the words, lined up with them, so the words keep the card's width instead of
+          wrapping into a narrow column beside it. */}
       {n.action && (
-        <a
-          href={href}
-          onClick={onOpen}
-          aria-label={`${n.action}: ${title}`}
-          className="relative z-10 mt-0.5 inline-flex h-7 flex-none items-center rounded-full bg-white px-3 text-[12px] leading-4 font-medium text-[var(--tx)] ring-1 ring-black/[0.08] transition-colors duration-[120ms] hover:bg-[#F4F4F5]"
-        >
-          {n.action}
-        </a>
+        <span className="flex flex-none max-sm:basis-full max-sm:pl-[58px]">
+          <a
+            href={href}
+            onClick={onOpen}
+            aria-label={`${n.action}: ${title}`}
+            className={`relative z-10 mt-0.5 inline-flex h-7 flex-none items-center rounded-full bg-white px-3 text-[12px] leading-4 font-medium text-[var(--tx)] ring-1 ring-black/[0.08] transition-colors duration-[120ms] hover:bg-[#F4F4F5] ${TAP_AREA}`}
+          >
+            {n.action}
+          </a>
+        </span>
       )}
     </li>
   );

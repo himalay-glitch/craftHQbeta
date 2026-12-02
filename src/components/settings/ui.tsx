@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { Switch } from "radix-ui";
 import { Check, ChevronDown, Info, Lock, User, X, type LucideIcon } from "lucide-react";
-import { BTN_SECONDARY, ICON_BTN, SKELETON } from "@/components/dashboard/classes";
+import { BTN_SECONDARY, ICON_BTN, SKELETON, TAP, TAP_AREA } from "@/components/stories/controls";
 
 // The settings page's building blocks, from DESIGN.md: forms (§6.14), fields (§7.3), selects (§7.4), switches (§7.5)
 // and confirms (§6.11). Type follows the §3.2 roles only: 20 for the page title, 14 for body, 12 for help and meta.
@@ -10,7 +10,7 @@ import { BTN_SECONDARY, ICON_BTN, SKELETON } from "@/components/dashboard/classe
 
 /** A filled field (DESIGN.md §7.3): no border, white with the focus ring while typing. 32 px; 16 px text on touch. */
 export const FIELD =
-  "block h-8 w-full rounded-lg bg-field px-3 text-sm text-[var(--tx)] pointer-coarse:h-10 pointer-coarse:text-base " +
+  "block h-8 w-full rounded-lg bg-field px-3 text-sm text-[var(--tx)] pointer-coarse:h-11 pointer-coarse:text-base " +
   "transition-[background-color,box-shadow] duration-[120ms] hover:bg-field-hover focus:bg-white focus:shadow-focus " +
   "focus:outline-none disabled:cursor-default disabled:text-faint disabled:hover:bg-field";
 
@@ -19,6 +19,7 @@ export const FIELD =
 export const FIELD_READ = "block h-8 w-full bg-transparent text-sm text-[var(--tx)] focus:outline-none pointer-coarse:text-base";
 
 export const BTN_DANGER =
+  `${TAP} ` +
   "inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-danger px-3.5 text-sm font-medium whitespace-nowrap " +
   "text-white transition-colors duration-[120ms] hover:bg-danger-hover active:translate-y-px disabled:cursor-default " +
   "disabled:opacity-50 disabled:hover:bg-danger disabled:active:translate-y-0";
@@ -243,7 +244,7 @@ export function SwitchRow({
           disabled={disabled}
           onCheckedChange={onChange}
           aria-describedby={description ? `${id}-desc` : undefined}
-          className="relative inline-flex h-[18px] w-8 flex-none cursor-pointer items-center rounded-full bg-faint p-0.5 transition-colors duration-[120ms] data-[state=checked]:bg-primary disabled:cursor-default disabled:opacity-50"
+          className={`relative inline-flex h-[18px] w-8 flex-none cursor-pointer items-center rounded-full bg-faint p-0.5 transition-colors duration-[120ms] data-[state=checked]:bg-primary disabled:cursor-default disabled:opacity-50 ${TAP_AREA}`}
         >
           <Switch.Thumb className="block size-3.5 rounded-full bg-white transition-transform duration-[120ms] data-[state=checked]:translate-x-3.5 motion-reduce:transition-none" />
         </Switch.Root>

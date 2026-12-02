@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from "react";
 import { ArrowUpRight, LoaderCircle, Play, Square } from "lucide-react";
 import type { ActivityItem, Device, PreviewActions } from "@/types/stories";
-import { BTN_SECONDARY } from "@/components/dashboard/classes";
+import { BTN_SECONDARY } from "./controls";
 import { Tip } from "@/components/dashboard/Tip";
 
 // The preview's controls. They hold no state: the preview machine (off, starting, running) and its device live

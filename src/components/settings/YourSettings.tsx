@@ -1,6 +1,6 @@
 import { useState, type ReactNode, type SubmitEvent } from "react";
 import { Check, CircleSlash, Clock, Copy, KeyRound } from "lucide-react";
-import { BTN_PRIMARY, BTN_SECONDARY } from "@/components/dashboard/classes";
+import { BTN_PRIMARY, BTN_SECONDARY } from "@/components/stories/controls";
 import { ToolLogo } from "@/components/stories/ImportFrom";
 import { connectTool, TOOLS, useConnectedTools } from "@/components/stories/imports";
 import type { AccessToken } from "@/types/settings";

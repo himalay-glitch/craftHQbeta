@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { Check, ChevronRight, CircleAlert, CircleX, LoaderCircle, Minus, X } from "lucide-react";
-import { BTN_SECONDARY } from "@/components/dashboard/classes";
+import { BTN_SECONDARY } from "@/components/stories/controls";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import type { ProjectMember, ProjectRepository, ProjectSettings, RepoAccess, RepositorySetup, SetupStepState } from "@/types/settings";
 import { GHOST, MemberNote, isAdmin, scopeOf, useMemberName, type SectionProps } from "./ProjectSections";

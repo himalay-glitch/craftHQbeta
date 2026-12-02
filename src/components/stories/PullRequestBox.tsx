@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { BTN_SECONDARY } from "@/components/dashboard/classes";
+import { BTN_SECONDARY } from "./controls";
 import { SelectField } from "@/components/settings/ui";
 import { PanelSection } from "./PanelSection";
 

@@ -4,7 +4,7 @@ import { AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, MessageCircle, SquarePen } from "lucide-react";
 import type { Viewer } from "@/types/dashboard";
 import type { Conversation } from "@/types/messages";
-import { ICON_BTN } from "@/components/dashboard/classes";
+import { ICON_BTN } from "@/components/stories/controls";
 import { storyRef } from "@/components/dashboard/format";
 import { SidePanel } from "@/components/dashboard/SidePanel";
 import { Tip } from "@/components/dashboard/Tip";

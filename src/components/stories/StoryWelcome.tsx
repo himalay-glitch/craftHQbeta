@@ -304,7 +304,7 @@ function sayFor(p: StoryVisitWelcomeProps): Said {
   if (p.status === "done") return { phrase: p.merged ? "is merged into main" : WHERE.done, line: "It’s finished. Everything that happened is in the chat.", main: "Open the chat", quiet };
   if (p.status === "cancelled") return { phrase: WHERE.cancelled, line: "Nobody is working on it. The chat keeps what happened.", main: "Open the chat", quiet };
   if (isStalled(p.status, p.turn.kind === "stuck", p.robotRun, 0))
-    return { phrase: "has gone quiet", line: `${robot} hasn’t reported anything for a while. You can restart the build under Status.`, main: "Open the chat", quiet };
+    return { phrase: "has stalled", line: `${robot} hasn’t reported anything for a while. You can restart the build under Status.`, main: "Open the chat", quiet };
   if (p.robotRun?.queued) return { phrase: WHERE.approved, line: "It’s approved. Builder picks it up next, and I’ll ask here if anything needs you.", main: "Open the chat", quiet };
   if (p.turn.kind === "working") return { phrase: `is with ${robot}`, line: `${robot} is working on it. I’ll ask here when something needs you.`, main: "Open the chat", quiet };
   if (p.turn.kind === "other" && p.turn.name)

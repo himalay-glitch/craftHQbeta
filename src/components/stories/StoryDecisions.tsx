@@ -3,6 +3,7 @@ import { ChevronRight, Quote, Signpost, Stamp } from "lucide-react";
 import type { Decision } from "@/types/stories";
 import { Collapse } from "./Collapse";
 import { PanelSection } from "./PanelSection";
+import { TAP } from "./controls";
 
 // Decisions, under the status on the right (Shubham, 26 Nov): what was settled on this story, by whom and when, kept
 // for good, so a misunderstanding or a debate can always be settled by looking it up. Newest first, one line each;
@@ -25,8 +26,7 @@ function KindIcon({ kind }: { kind: Decision["kind"] }) {
   return kind === "approval" ? <Stamp {...props} /> : kind === "answer" ? <Signpost {...props} /> : <Quote {...props} />;
 }
 
-const LINK =
-  "inline-flex min-h-6 items-center rounded-[4px] text-xs font-medium text-[var(--tx)] underline decoration-black/20 underline-offset-2 transition-colors duration-[120ms] hover:decoration-current pointer-coarse:min-h-9";
+const LINK = `${TAP} inline-flex min-h-6 items-center rounded-[4px] text-xs font-medium text-[var(--tx)] underline decoration-black/20 underline-offset-2 transition-colors duration-[120ms] hover:decoration-current`;
 
 interface StoryDecisionsProps {
   /** Newest first. */
@@ -60,7 +60,7 @@ export function StoryDecisions({ decisions, open, onSee, inChat, onChange, boxed
           <button
             type="button"
             onClick={() => onSee(open[0].id)}
-            className="inline-flex h-6 items-center gap-1.5 rounded-full bg-warning-tint px-2 text-xs font-medium text-warning-ink transition-[filter] duration-[120ms] hover:brightness-95"
+            className={`${TAP} inline-flex h-6 items-center gap-1.5 rounded-full bg-warning-tint px-2 text-xs font-medium text-warning-ink transition-[filter] duration-[120ms] hover:brightness-95`}
           >
             <span aria-hidden="true" className="size-1.5 rounded-full bg-[#d97706]" />
             {open.length} open
@@ -169,7 +169,7 @@ function DecisionRow({ d, onSee, inChat, onChange }: { d: Decision; onSee: (id: 
                 onChange={(e) => setDraft(e.target.value)}
                 rows={2}
                 autoFocus
-                className="field-sizing-content max-h-32 min-h-14 w-full resize-none rounded-[10px] border border-[var(--ctl)] bg-white px-2.5 py-1.5 text-sm text-[var(--tx)] outline-none focus:border-[var(--cta)]"
+                className="field-sizing-content max-h-32 min-h-14 w-full resize-none rounded-[10px] border border-[var(--ctl)] bg-white px-2.5 py-1.5 text-sm text-[var(--tx)] pointer-coarse:text-base outline-none focus:border-[var(--cta)]"
               />
               <p className="m-0 text-xs text-[var(--tx2)]">The old one stays, crossed out, so you can see what changed.</p>
               <div className="flex gap-2">

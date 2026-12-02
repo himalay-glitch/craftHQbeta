@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type DragEvent, type KeyboardEvent,
 import { Check, ChevronDown, Link2, Paperclip, X } from "lucide-react";
 import type { Person } from "@/types/dashboard";
 import type { NewStoryInput } from "@/types/stories";
-import { BTN_PRIMARY, BTN_SECONDARY, ICON_BTN } from "@/components/dashboard/classes";
+import { BTN_PRIMARY, BTN_SECONDARY, ICON_BTN } from "./controls";
 import { AttachedFiles, type Attachment } from "./AttachedFiles";
 import { clearDraft, setDraft, useDraft, type StoryDraft } from "./draft";
 import { ImportFrom, LogoMark } from "./ImportFrom";

@@ -1,6 +1,6 @@
 import { CircleDot, SquarePen } from "lucide-react";
 import type { Conversation } from "@/types/messages";
-import { BTN_SECONDARY } from "@/components/dashboard/classes";
+import { BTN_SECONDARY } from "@/components/stories/controls";
 import { storyRef } from "@/components/dashboard/format";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { names } from "@/components/stories/RichText";

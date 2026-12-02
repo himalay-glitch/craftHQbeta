@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type MouseEvent } from "react";
 import { X } from "lucide-react";
-import { BTN_SECONDARY, ICON_BTN } from "@/components/dashboard/classes";
+import { BTN_SECONDARY, ICON_BTN, TAP } from "./controls";
 
 // A confirm (DESIGN.md §7.9): a native <dialog>, 384 px, fading and scaling in; a bottom sheet on phones.
 const DIALOG =
@@ -13,6 +13,7 @@ const DIALOG =
   "max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none";
 
 const BTN_DANGER =
+  `${TAP} ` +
   "inline-flex h-8 items-center justify-center rounded-full bg-danger px-3.5 text-sm font-medium whitespace-nowrap " +
   "text-white transition-colors duration-[120ms] hover:bg-danger-hover active:translate-y-px";
 

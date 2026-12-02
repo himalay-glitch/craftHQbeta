@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Check, CircleAlert, RotateCw } from "lucide-react";
-import { BTN_SECONDARY, SKELETON } from "@/components/dashboard/classes";
+import { BTN_SECONDARY, SKELETON, TAP } from "@/components/stories/controls";
 import { ConnectAccountsModal } from "@/components/connect-accounts";
 import type { Connection } from "@/types/connections";
 import type { ProjectSettings } from "@/types/settings";
@@ -26,6 +26,7 @@ const IN_EFFECT = { plan: "max", host: "claude.ai" };
 
 /** Claude's own button (DESIGN.md §3.1): its orange, white text and no logo, only while connecting is the next step. */
 const BTN_CLAUDE =
+  `${TAP} ` +
   "inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-brand-claude px-3.5 text-sm font-medium whitespace-nowrap " +
   "text-white transition-colors duration-[120ms] hover:bg-brand-claude-hover active:translate-y-px";
 

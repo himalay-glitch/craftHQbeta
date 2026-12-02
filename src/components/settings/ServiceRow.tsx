@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, CircleAlert, CircleDashed, RotateCw } from "lucide-react";
-import { BTN_PRIMARY, BTN_SECONDARY, SKELETON } from "@/components/dashboard/classes";
+import { BTN_PRIMARY, BTN_SECONDARY, SKELETON } from "@/components/stories/controls";
 import { SERVICE_COPY } from "@/components/connect-accounts/services";
 import type { Connection, ConnectionService } from "@/types/connections";
 import { Pill } from "./ui";

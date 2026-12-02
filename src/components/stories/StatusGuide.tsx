@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type MouseEvent } from "react";
 import { X } from "lucide-react";
-import { BTN_SECONDARY, ICON_BTN } from "@/components/dashboard/classes";
+import { BTN_SECONDARY, ICON_BTN } from "./controls";
 import { DIALOG } from "./StoryDetails";
 
 // "How statuses work" (Shubham, 26 Nov: the old story page's link under its status box). The five stages in a sentence

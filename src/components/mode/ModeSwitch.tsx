@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { DropdownMenu } from "radix-ui";
 import { Check, X } from "lucide-react";
-import { MENU_ITEM, MENU_SEPARATOR } from "@/components/dashboard/classes";
+import { MENU_ITEM, MENU_SEPARATOR, TAP_AREA } from "@/components/stories/controls";
 import { Tip } from "@/components/dashboard/Tip";
 import { AUTO_ATTR, clearSwitched, MODE_KEY, pickMode, undoSwitched, useFlows, useMode, useSwitched, type Mode, type Switched } from "./mode";
 import "./mode.css";
@@ -18,7 +18,8 @@ const PAINT = `try{if(JSON.parse(localStorage.getItem(${JSON.stringify(MODE_KEY)
 // paint and never slides on a page load.
 const SEG =
   "relative z-10 inline-flex h-7 items-center justify-center rounded-[6px] px-3 text-[13px] leading-5 font-medium outline-none " +
-  "transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cta)] pointer-coarse:h-9";
+  "transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cta)] pointer-coarse:h-9 " +
+  TAP_AREA;
 const TILE =
   "pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-[6px] bg-white ring-1 ring-black/[0.1] " +
   "transition-transform duration-200 ease-[cubic-bezier(0.2,0,0,1)] group-data-[mode=auto]:translate-x-full motion-reduce:transition-none";

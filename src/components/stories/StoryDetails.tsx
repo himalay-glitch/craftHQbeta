@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { CalendarDays, FolderGit2, PencilLine, X } from "lucide-react";
 import type { FileRef, Segment } from "@/types/stories";
-import { BTN_SECONDARY, ICON_BTN } from "@/components/dashboard/classes";
+import { BTN_SECONDARY, ICON_BTN } from "./controls";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { RichText } from "./RichText";
 import { Files } from "./StoryThread";

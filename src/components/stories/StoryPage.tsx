@@ -4,7 +4,7 @@ import { Tooltip } from "radix-ui";
 import { ArrowDown, ArrowLeft, ChevronLeft, ChevronRight, FileText, Link as LinkIcon } from "lucide-react";
 import type { NeedKind, Person, StoryStatus } from "@/types/dashboard";
 import type { ActivityItem, AskCard, AskRefusal, Author, Decision, Device, FileRef, LiveState, MainState, PhaseKey, PrMerge, PreviewActions, PullRequest, RunPhase, Segment, StoryItem, StoryNavItem, StoryPageData, ThreadEntry } from "@/types/stories";
-import { BTN_SECONDARY, ICON_BTN } from "@/components/dashboard/classes";
+import { BTN_SECONDARY, ICON_BTN, TAP, TAP_AREA } from "./controls";
 import { sortQueue, storyRef } from "@/components/dashboard/format";
 import { Tip } from "@/components/dashboard/Tip";
 import { Toast } from "@/components/dashboard/Toast";
@@ -1889,6 +1889,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
       suggested={docked ? undefined : suggestedMove}
       suggestedLabel={ask?.primary?.label}
       locked={locked}
+      questions={openQuestions.length}
       merger={mergerFirst === "you" ? "You" : mergerFirst}
       onMove={changeStatus}
       onGuide={() => setGuideOpen(true)}
@@ -1988,10 +1989,13 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
           absolutely positioned inside it (screen-reader text too), so nothing can stretch the page past the window.
           Phones scroll as one white page, the activity folded under "Activity". */}
       {/* The wash's two colours follow Manual | Auto (Shubham, 30 Nov; src/components/mode/mode.css): blue and orange
-          on Auto, soft greys on Manual. */}
+          on Auto, soft greys on Manual. Here all of it is 1.5% darker than elsewhere (Shubham, 1 Dec, picked from 1%, 1.5%
+          and 2% side by side: "so the white cards will be visible and pop out more"): #F0F0F3 under the colours, and the
+          colours mixed with 1.5% black, so it still fades between the modes. The dashboard and Ask PM paint their own,
+          as they were. */}
       <main
         id="main"
-        className="md:relative md:flex md:h-[calc(100dvh-var(--bar-h))] md:overflow-hidden md:p-2 md:[background:radial-gradient(60%_55%_at_0%_0%,var(--wash-cool,#E9EEFA)_0%,transparent_70%),radial-gradient(55%_60%_at_100%_100%,var(--wash-warm,#FBE3D6)_0%,transparent_72%),#F4F4F6] lg:p-4"
+        className="md:relative md:flex md:h-[calc(100dvh-var(--bar-h))] md:overflow-hidden md:p-2 md:[background:radial-gradient(60%_55%_at_0%_0%,color-mix(in_srgb,var(--wash-cool,#E9EEFA)_98.5%,#000)_0%,transparent_70%),radial-gradient(55%_60%_at_100%_100%,color-mix(in_srgb,var(--wash-warm,#FBE3D6)_98.5%,#000)_0%,transparent_72%),#F0F0F3] lg:p-4"
       >
         {/* The activity column's one announcement line: finishes only (the chat already says when work starts). */}
         <p role="status" className="sr-only">
@@ -2025,7 +2029,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
                   aria-haspopup="dialog"
                   onClick={() => setDetailsOpen(true)}
                   // A soft highlight behind the title on hover, no underline (Shubham, 27 Nov).
-                  className="-mx-1.5 min-w-0 rounded-[8px] px-1.5 text-left transition-colors duration-[120ms] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary lg:truncate"
+                  className={`${TAP} -mx-1.5 min-w-0 rounded-[8px] px-1.5 text-left transition-colors duration-[120ms] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary lg:truncate`}
                 >
                   {story.title}
                 </button>
@@ -2174,8 +2178,10 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
               data-tour="box"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1, transition: { duration: reduce ? 0.15 : 0.25, delay: reduce ? 0 : 0.1, ease: [0.2, 0, 0, 1] } }}
-              className={`sticky bottom-0 flex-none bg-white pt-2 pb-4 ${BOX_COLUMN}`}
+              className={`sticky bottom-0 z-20 flex-none bg-white pt-2 pb-4 ${BOX_COLUMN}`}
             >
+              {/* `z-20`: above anything raised inside the messages (a message's "Save as decision", a tap area), which
+                  would otherwise show through the box as the chat scrolls under it on a phone. */}
               {/* Messages fade out as they pass under the box. */}
               <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 -top-10 h-10 ${chat.fade}`} />
               {!atBottom && (
@@ -2185,7 +2191,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
                     setAtBottom(true);
                     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
                   }}
-                  className={`absolute -top-12 left-1/2 z-10 inline-flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full border border-[var(--card-line)] bg-white px-3 text-sm font-medium ${chat.enter}`}
+                  className={`absolute -top-12 left-1/2 z-10 inline-flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full border border-[var(--card-line)] bg-white px-3 text-sm font-medium ${TAP_AREA} ${chat.enter}`}
                 >
                   <ArrowDown aria-hidden="true" size={14} strokeWidth={2} />
                   Jump to latest

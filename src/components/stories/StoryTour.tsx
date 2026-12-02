@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { NeedKind } from "@/types/dashboard";
-import { BTN_PRIMARY, BTN_SECONDARY } from "@/components/dashboard/classes";
+import { BTN_PRIMARY, BTN_SECONDARY } from "./controls";
 import { BotAvatar } from "@/components/ask/BotAvatar";
 
 // A first visit to a story page, as a new person sees it (Shubham, 26 Nov: "show the first story in Planning, hq-28, as

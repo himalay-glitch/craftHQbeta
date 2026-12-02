@@ -27,7 +27,8 @@ const { articles, current, caption = true } = Astro.props;
               href={`/docs/${a.slug}`}
               aria-current={open ? "page" : undefined}
               class:list={[
-                "block rounded-lg px-2 py-1.5 text-sm transition-colors duration-100",
+                // 44 px rows on touch screens (DESIGN.md §3.3), the same list with a mouse.
+                "block rounded-lg px-2 py-1.5 text-sm transition-colors duration-100 pointer-coarse:py-3",
                 open ? "bg-pressed font-medium" : "hover:bg-hover",
               ]}
             >
@@ -40,7 +41,7 @@ const { articles, current, caption = true } = Astro.props;
                     <a
                       href={`#${s.id}`}
                       data-docs-toc={s.id}
-                      class="-ml-px block border-l border-transparent py-1 pr-2 pl-3 text-sm text-muted-foreground transition-colors duration-100 hover:text-foreground aria-[current=true]:border-foreground aria-[current=true]:text-foreground"
+                      class="-ml-px block border-l border-transparent py-1 pr-2 pl-3 text-sm pointer-coarse:py-3 text-muted-foreground transition-colors duration-100 hover:text-foreground aria-[current=true]:border-foreground aria-[current=true]:text-foreground"
                     >
                       {s.title}
                     </a>

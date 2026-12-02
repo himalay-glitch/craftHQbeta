@@ -1,16 +1,17 @@
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Activity, Clock, RotateCcw } from "lucide-react";
 import type { NeedKind, StoryStatus as Status } from "@/types/dashboard";
-import { BTN_PRIMARY } from "@/components/dashboard/classes";
+import { BTN_PRIMARY, TAP } from "./controls";
 import { Tip } from "@/components/dashboard/Tip";
 import { useNow } from "./clock";
 import { SmoothHeight } from "./Collapse";
 import { BUILD_MINUTES, isStalled, minutesLeft, quietFor, robotOf, roughly, type RobotRun } from "./estimate";
+import { LIVE_WORDS } from "./LiveLine";
 import { PanelSection } from "./PanelSection";
 import { PHASE_LABEL } from "./phases";
 import { StatusScene, type SceneKey } from "./StatusScene";
-import { COLUMNS, STATUS_LABEL, type ColumnKey, type MoveOption, type StatusMove } from "./stage";
+import { COLUMNS, type ColumnKey, type MoveOption, type StatusMove } from "./stage";
 
 // The Status box: a panel that draws where the story is (its scene, the stage in big type, who has it, the time left),
 // a strip of the five stages under it, and one quiet line of the stages it can be moved to (Shubham, 30 Nov: "minimise
@@ -100,6 +101,50 @@ export function nowOf(status: Status, need: NeedKind | undefined, turn: Turn, ru
   return { scene: "pr", owner: "person", who: tag };
 }
 
+/** What it takes to move on when it's your turn: the end of "Your turn: …". */
+const TO_DO: Partial<Record<NeedKind, string>> = {
+  planning: "approve the plan",
+  review: "try the preview",
+  triage: "plan it or cancel it",
+  next: "pick the next step",
+};
+/** The same when it's a teammate's turn: the end of "Waiting for Skye …". */
+const THEY_DO: Partial<Record<NeedKind, string>> = {
+  decision: "to answer",
+  planning: "to approve the plan",
+  review: "to review it",
+  triage: "to decide",
+};
+
+/**
+ * The small line at the top of the panel: who has the story and what they're doing, in one line (Shubham, 1 Dec: the
+ * grey line under the stage said it again, "In progress · Builder is making the change", and the box should be minimal
+ * and very intuitive). A robot's phase in the chat's own words (LIVE_WORDS); your turn says what to do; a teammate's
+ * says who. It wraps rather than being cut short.
+ */
+function lineOf(status: Status, need: NeedKind | undefined, turn: Turn, run: RobotRun | undefined, detail: string | undefined, merger: string, questions: number): string | undefined {
+  if (status === "cancelled") return "Nothing more will happen";
+  if (turn.kind === "stuck") return "Stopped";
+  // How it ended: "Merged into main", "Closed, not merged", "Nothing to merge".
+  if (status === "done") return detail;
+  if (run?.queued || status === "approved") return "Builder picks it up next";
+  if (status === "in_progress") return run?.phase ? LIVE_WORDS[run.phase] : "Builder is building it";
+  if (turn.kind === "working") return status === "new" || status === "planning" ? "Asker is writing the plan" : (detail ?? "The robots are on it");
+  if (turn.kind === "you") {
+    if (need === "decision") return `Your turn: answer ${questions > 1 ? `${questions} questions` : "the question"}`;
+    if (!need && status === "pull_request") return "Your turn: merge it on GitHub";
+    return `Your turn: ${(need && TO_DO[need]) ?? "take a look"}`;
+  }
+  if (turn.kind === "other" && turn.name) {
+    const then = need ? THEY_DO[need] : status === "pull_request" ? "to merge" : undefined;
+    return `Waiting for ${turn.name}${then ? ` ${then}` : ""}`;
+  }
+  if (status === "in_review") return "Built and checked";
+  if (status === "pull_request") return merger === "You" ? "Your turn: merge it on GitHub" : `Waiting for ${merger} to merge`;
+  if (status === "new") return "Not planned yet";
+  return detail;
+}
+
 /** A chip: one of the five stages, or Cancelled, the other way a story ends. */
 type Spot = ColumnKey | "cancel";
 
@@ -147,6 +192,8 @@ interface StatusPickerProps {
   suggestedLabel?: string;
   /** Why nothing can be changed right now. */
   locked?: string;
+  /** Questions still waiting for an answer, for "answer 2 questions". */
+  questions?: number;
   /** The person who merges, by first name ("Deepak", or "you"). */
   merger: string;
   /** Runs a move; the reason comes back when it was refused (a teammate changed the story first). */
@@ -157,7 +204,7 @@ interface StatusPickerProps {
   boxed?: boolean;
 }
 
-export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves, suggested, suggestedLabel, locked, merger, onMove, onGuide, boxed }: StatusPickerProps) {
+export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves, suggested, suggestedLabel, locked, questions = 0, merger, onMove, onGuide, boxed }: StatusPickerProps) {
   const [refused, setRefused] = useState<string | null>(null);
   const reduce = Boolean(useReducedMotion());
   // Words fade through: the old ones are gone before the new ones start, so the two never sit on top of each other.
@@ -171,8 +218,6 @@ export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves,
   const heardAgo = quietFor(robotRun, clock);
   const stalled = isStalled(status, turn.kind === "stuck", robotRun, clock);
   const restart = stalled && !locked ? moves.find((m) => m.move === "approved") : undefined;
-  // The status's own name, as the header's badge says it (26 Nov: the header said "New" and this box "Planning").
-  const label = STATUS_LABEL[status];
   const at = COLUMNS.findIndex((c) => c.statuses.includes(status));
   const cancelled = status === "cancelled";
   const suggestion = suggested ? moves.find((m) => m.move === suggested) : undefined;
@@ -193,14 +238,10 @@ export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves,
   // One click moves the story; the toast says what happened, with Undo.
   const run = (move: StatusMove) => setRefused(onMove(move) ?? null);
 
-  // Under the stage's name: the status's own word when it differs from the stage ("Queued"), then what's under way, never
-  // repeating a word. Not "Queued" on a story that stopped.
-  const showLabel = label !== COLUMNS[at]?.label && !cancelled && turn.kind !== "stuck";
   // Stalled, what it was doing when it went quiet, rather than words that say it's still doing it.
-  const words =
-    stalled && robotRun?.phase
-      ? `Last step: ${PHASE_LABEL[robotRun.phase].toLowerCase()}`
-      : [showLabel ? label : null, detail && detail !== label ? detail : null].filter(Boolean).join(" · ");
+  // A second line only when something's wrong (Shubham, 1 Dec): why it stopped, or what a stalled run was doing when it
+  // went quiet. Otherwise the top line says it all.
+  const words = stalled && robotRun?.phase ? `Last step: ${PHASE_LABEL[robotRun.phase].toLowerCase()}` : turn.kind === "stuck" ? detail : undefined;
   // A rough idea of how long the robots still need (Shubham, 27 Nov: "an estimate time to complete the task … to just
   // give an idea to the user"). Only their work: nothing while it waits on a person. It goes where whose turn goes:
   // while the robots work, the time is the news.
@@ -212,6 +253,8 @@ export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves,
   // Stalled: the robot's own scene, held still, in amber, since it now needs someone.
   const now = stalled ? { ...base, owner: "you" as Owner, who: `${robotOf(robotRun?.phase)} stalled` } : base;
   const look = OWNER[now.owner];
+  // The top line: who has it and what they're doing; a stalled run keeps its own ("Builder stalled").
+  const line = stalled ? now.who : lineOf(status, need, turn, robotRun, detail, merger, questions);
   // The moves you can make by hand, all but Cancel (it's in ⋯); none while a robot holds the story. Next steps first, in
   // order, then the ways back, nearest first.
   const stageOf = (m: MoveOption) => COLUMNS.findIndex((c) => c.key === SPOT[m.move]);
@@ -245,27 +288,26 @@ export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves,
           them a scene of it, as large as the box allows and the same distance from the edge as the words, so it sits
           with them and not against the side. All of it in the colour of whoever has the story: the robot's hue while a
           robot works, amber when it's your turn, green once merged, red when it stopped. */}
-      <div className={`overflow-hidden rounded-[18px] px-3.5 pt-3 pb-3.5 ${look.tile} ${INK_FADE} ${boxed ? "mt-2.5" : ""}`}>
-        <div className="flex items-center gap-2">
-        <div className="relative min-w-0 flex-1">
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.div key={`${stageName}|${now.who ?? ""}|${words}`} initial={{ opacity: 0 }} animate={fadeIn} exit={fadeOut}>
-              {now.who && (
-                <p className="m-0 flex items-center gap-1.5 text-xs font-medium text-[var(--tx)]">
-                  <span aria-hidden="true" className={`size-1.5 flex-none rounded-full ${look.dot} ${INK_FADE}`} />
-                  <span className="min-w-0 truncate">{now.who}</span>
-                </p>
-              )}
-              <p className="m-0 mt-0.5 text-xl leading-7 font-semibold text-[var(--tx)]">{stageName}</p>
-              {words && <p className="m-0 text-xs text-pretty text-[var(--tx2)]">{words}</p>}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-        <StatusScene scene={now.scene} still={stalled} className={`w-[104px] flex-none xl:w-[124px] ${look.ink} ${INK_FADE}`} />
+      {/* Laid out as one block (Shubham, 1 Dec: the small line came first and wrapped, so the stage sat in the middle and
+          the drawing looked hung up high): the stage first, top left, with what's happening right under it and no dot
+          (the panel's colour already says whose turn it is); the drawing beside them, its top on the stage's line; the
+          time and the strip across the panel under both. 16 px all round, 12 px between the parts. */}
+      <div className={`overflow-hidden rounded-[18px] p-4 ${look.tile} ${INK_FADE} ${boxed ? "mt-3" : ""}`}>
+        <div className="flex items-start gap-3">
+          <div className="relative min-w-0 flex-1">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div key={`${stageName}|${line ?? ""}|${words ?? ""}`} initial={{ opacity: 0 }} animate={fadeIn} exit={fadeOut}>
+                <p className="m-0 text-xl leading-7 font-semibold text-[var(--tx)]">{stageName}</p>
+                {line && <p className="m-0 mt-1 text-xs font-medium text-pretty text-[var(--tx)]">{line}</p>}
+                {words && <p className="m-0 mt-1 text-xs text-pretty text-[var(--tx2)]">{words}</p>}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          <StatusScene scene={now.scene} still={stalled} className={`w-[104px] flex-none xl:w-[124px] ${look.ink} ${INK_FADE}`} />
         </div>
         {/* Under both, across the panel, so a longer line never runs into the scene. */}
         {(left !== undefined || buildAhead || heardAgo !== undefined) && (
-          <p className="m-0 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[var(--tx)] tabular-nums">
+          <p className="m-0 mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[var(--tx)] tabular-nums">
             {left !== undefined && (
               <span className="inline-flex items-center gap-1 whitespace-nowrap">
                 <Clock aria-hidden="true" size={13} strokeWidth={1.75} className={`flex-none ${look.ink} ${INK_FADE}`} />
@@ -336,7 +378,9 @@ export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves,
             const action = sameStage(m);
             const joiner = i === 0 ? null : action && !sameStage(ordered[i - 1]) ? "or" : "·";
             return (
-              <Fragment key={m.move}>
+              // The joiner rides with the name after it, so a line that wraps never ends on a lone "·" (narrow cards,
+              // and tablets, where each name is a 44 px tap target).
+              <span key={m.move} className="inline-flex items-baseline gap-x-1.5 whitespace-nowrap">
                 {joiner && (
                   <span aria-hidden={joiner === "·" ? true : undefined} className={joiner === "or" ? "text-xs text-[var(--tx2)]" : "text-[var(--tx2)]"}>
                     {joiner}
@@ -354,7 +398,7 @@ export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves,
                     type="button"
                     data-spot={SPOT[m.move]}
                     onClick={() => run(m.move)}
-                    className={`rounded-[4px] font-medium underline decoration-1 underline-offset-[3px] transition-colors duration-[120ms] hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cta)] pointer-coarse:min-h-11 ${
+                    className={`rounded-[4px] font-medium underline decoration-1 underline-offset-[3px] transition-colors duration-[120ms] hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cta)] pointer-coarse:min-h-11 ${TAP} ${
                       suggestedHere ? "text-primary-strong decoration-primary-strong/40" : "text-[var(--tx)] decoration-black/25"
                     }`}
                   >
@@ -365,7 +409,7 @@ export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves,
                     </span>
                   </button>
                 </Tip>
-              </Fragment>
+              </span>
             );
           })}
         </motion.p>
@@ -390,7 +434,7 @@ export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves,
       <button
         type="button"
         onClick={onGuide}
-        className="mt-3 inline-flex min-h-6 items-center self-start rounded-[4px] text-xs font-medium whitespace-nowrap text-[var(--tx2)] underline decoration-black/20 underline-offset-2 hover:text-[var(--tx)] pointer-coarse:min-h-9"
+        className={`${TAP} mt-3 inline-flex min-h-6 items-center self-start rounded-[4px] text-xs font-medium whitespace-nowrap text-[var(--tx2)] underline decoration-black/20 underline-offset-2 hover:text-[var(--tx)]`}
       >
         How statuses work
       </button>
@@ -408,7 +452,7 @@ export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves,
  */
 function Progress({ at, cancelled, fraction, className }: { at: number; cancelled: boolean; fraction?: number; className: string }) {
   return (
-    <span aria-hidden="true" className={`mt-2.5 flex gap-1 ${className}`}>
+    <span aria-hidden="true" className={`mt-3 -mb-[5px] flex gap-1 ${className}`}>
       {COLUMNS.map((c, i) => {
         const fill = cancelled ? 0 : i < at ? 1 : i === at ? (fraction ?? 1) : 0;
         return (

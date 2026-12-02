@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, ChevronRight, Paperclip, Search } from "lucide-react";
-import { BTN_PRIMARY, BTN_SECONDARY } from "@/components/dashboard/classes";
+import { BTN_PRIMARY, BTN_SECONDARY } from "./controls";
 import { connectTool, TOOLS, useConnectedTools, type Ticket, type TicketTool } from "./imports";
 
 type Step = { kind: "tools" } | { kind: "connect"; tool: TicketTool } | { kind: "tickets"; tool: TicketTool } | { kind: "ticket"; tool: TicketTool; ticket: Ticket };

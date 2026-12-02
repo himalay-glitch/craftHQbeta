@@ -82,7 +82,7 @@ export function StoriesToolbar({ view, onView, query, onQuery, owner, ownerOptio
             }}
             placeholder="Search stories"
             autoComplete="off"
-            className="h-7 w-44 rounded-full border border-[var(--ctl)] bg-white pr-3 pl-8 text-sm text-[var(--tx)] transition-[border-color,box-shadow,width] duration-[120ms] hover:border-[var(--ctl-h)] focus:w-56 focus:border-[var(--cta)] focus:shadow-[0_0_0_3px_rgb(47_111_237/0.16)] focus:outline-none"
+            className="h-7 w-44 rounded-full border border-[var(--ctl)] bg-white pr-3 pl-8 text-sm text-[var(--tx)] pointer-coarse:h-11 pointer-coarse:text-base transition-[border-color,box-shadow,width] duration-[120ms] hover:border-[var(--ctl-h)] focus:w-56 focus:border-[var(--cta)] focus:shadow-[0_0_0_3px_rgb(47_111_237/0.16)] focus:outline-none"
           />
         </label>
 

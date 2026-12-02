@@ -2,7 +2,7 @@ import { useRef, useState, type ClipboardEvent, type CSSProperties, type DragEve
 import { ArrowUp, AtSign, Maximize2, Mic, Minimize2, Plus, RefreshCw, Square, X } from "lucide-react";
 import type { Person } from "@/types/dashboard";
 import type { FileRef, Segment } from "@/types/stories";
-import { ICON_BTN } from "@/components/dashboard/classes";
+import { ICON_BTN, ICON_BTN_FIXED, TAP } from "./controls";
 import { storyRef } from "@/components/dashboard/format";
 import { AttachedFiles, type Attachment } from "./AttachedFiles";
 import { names, parseText } from "./RichText";
@@ -359,7 +359,7 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
               setExpanded((x) => !x);
               inputRef.current?.focus();
             }}
-            className={`${ICON_BTN} absolute top-2 right-2 z-10 size-7`}
+            className={`${ICON_BTN_FIXED} absolute top-2 right-2 z-10 size-7`}
           >
             {expanded ? <Minimize2 aria-hidden="true" size={14} strokeWidth={1.75} /> : <Maximize2 aria-hidden="true" size={14} strokeWidth={1.75} />}
           </button>
@@ -380,8 +380,10 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
             Tell PM about {storyRef(storyId)}
           </label>
           {/* The field and the suggestion share one grid cell, so a suggestion longer than a line makes the box taller
-              instead of running over the buttons. 4 px above and below: a line of words is as tall as the buttons. */}
-          <div className="grid min-w-0 flex-1 py-1 pl-1">
+              instead of running over the buttons. 4 px above and below: a line of words is as tall as the buttons.
+              On touch screens the field itself is 44 px tall, like the buttons there, so a tap anywhere along the
+              row's height lands in it. */}
+          <div className="grid min-w-0 flex-1 py-1 pl-1 pointer-coarse:py-0">
           <textarea
             id={COMPOSER_INPUT_ID}
             ref={inputRef}
@@ -415,12 +417,12 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
                 ? [tagged.length > 0 && `${COMPOSER_INPUT_ID}-hint`, (hint || canRebuild) && `${COMPOSER_INPUT_ID}-note`, ghost && `${COMPOSER_INPUT_ID}-ghost`].filter(Boolean).join(" ")
                 : undefined
             }
-            className={`field-sizing-content block min-h-6 w-full min-w-0 resize-none bg-transparent text-base text-[var(--tx)] transition-[max-height] duration-200 ease-[cubic-bezier(0.2,0,0,1)] placeholder:text-[var(--tx2)] focus:outline-none motion-reduce:transition-none [grid-area:1/1] ${
+            className={`field-sizing-content block min-h-6 w-full min-w-0 resize-none bg-transparent pointer-coarse:py-2.5 text-base text-[var(--tx)] transition-[max-height] duration-200 ease-[cubic-bezier(0.2,0,0,1)] placeholder:text-[var(--tx2)] focus:outline-none motion-reduce:transition-none [grid-area:1/1] ${
               expanded ? "max-h-[min(60vh,520px)]" : "max-h-40"
             }`}
           />
           {ghost && (
-            <p key={ghost} aria-hidden="true" className={`pointer-events-none m-0 line-clamp-2 text-base text-pretty text-[var(--tx2)] max-sm:line-clamp-1 [grid-area:1/1] ${chat.labelIn}`}>
+            <p key={ghost} aria-hidden="true" className={`pointer-events-none m-0 line-clamp-2 pointer-coarse:my-2.5 text-base text-pretty text-[var(--tx2)] max-sm:line-clamp-1 [grid-area:1/1] ${chat.labelIn}`}>
               {ghost}
             </p>
           )}
@@ -434,7 +436,7 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
               tabIndex={-1}
               aria-label="Use suggestion"
               title="Use suggestion (Tab)"
-              className="inline-flex h-8 flex-none items-center rounded-full px-1.5 text-sm text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-hover hover:text-[var(--tx)]"
+              className={`inline-flex h-8 flex-none items-center rounded-full px-1.5 text-sm text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-hover hover:text-[var(--tx)] pointer-coarse:h-11 ${TAP}`}
             >
               <kbd className={`${KBD} pointer-coarse:hidden`}>Tab</kbd>
               <span className="hidden px-1 pointer-coarse:inline">Use</span>
@@ -485,7 +487,7 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
             disabled={!canSend}
             aria-label={canRebuild && rebuild ? "Send and rebuild" : "Send"}
             title={canRebuild && rebuild ? "Send and rebuild (Enter)" : "Send (Enter)"}
-            className="inline-flex size-8 flex-none items-center justify-center rounded-full bg-[var(--cta)] text-white transition-[background-color,color,transform] duration-[120ms] hover:bg-[var(--cta-h)] active:scale-95 disabled:bg-field disabled:text-faint"
+            className={`${TAP} inline-flex size-8 flex-none items-center justify-center rounded-full pointer-coarse:mb-1.5 bg-[var(--cta)] text-white transition-[background-color,color,transform] duration-[120ms] hover:bg-[var(--cta-h)] active:scale-95 disabled:bg-field disabled:text-faint`}
           >
             {canRebuild && rebuild ? <RefreshCw aria-hidden="true" size={16} strokeWidth={2} /> : <ArrowUp aria-hidden="true" size={16} strokeWidth={2} />}
           </button>

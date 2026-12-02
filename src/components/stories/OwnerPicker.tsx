@@ -1,7 +1,7 @@
 import { DropdownMenu } from "radix-ui";
 import { Check, UserRound, UserRoundX } from "lucide-react";
 import type { Person } from "@/types/dashboard";
-import { MENU_CONTENT, MENU_ITEM, MENU_SEPARATOR } from "@/components/dashboard/classes";
+import { MENU_CONTENT, MENU_ITEM, MENU_SEPARATOR } from "./controls";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { isOnline, seenText } from "./presence";
 

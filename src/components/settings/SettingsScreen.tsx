@@ -79,7 +79,7 @@ function NavItem({ label, href, current, onGo }: { label: string; href: string; 
         href={href}
         onClick={onGo}
         aria-current={current ? "page" : undefined}
-        className={`flex h-8 items-center rounded-lg px-2 text-sm text-[var(--tx)] transition-colors duration-[120ms] ${
+        className={`flex h-8 items-center rounded-lg px-2 text-sm text-[var(--tx)] transition-colors duration-[120ms] pointer-coarse:h-11 ${
           current ? "bg-pressed font-medium" : "hover:bg-hover"
         }`}
       >

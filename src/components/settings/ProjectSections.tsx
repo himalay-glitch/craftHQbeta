@@ -1,6 +1,6 @@
 import { useId, useState, type SubmitEvent } from "react";
 import { Check, Mail, Plus } from "lucide-react";
-import { BTN_PRIMARY, BTN_SECONDARY } from "@/components/dashboard/classes";
+import { BTN_PRIMARY, BTN_SECONDARY, TAP } from "@/components/stories/controls";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { TOOLS, useConnectedTools } from "@/components/stories/imports";
 import type { GitHubLevel, ProjectMember, ProjectRole, ProjectSettings, ProjectTracker } from "@/types/settings";
@@ -52,8 +52,7 @@ export const isAdmin = (p: ProjectSettings) => p.yourRole === "admin";
 const adminNames = (p: ProjectSettings) => p.members.filter((m) => m.role === "admin" && m.id !== ME).map((m) => m.name);
 
 const LINK = "font-medium text-primary-strong underline decoration-current/30 underline-offset-2 hover:decoration-current";
-export const GHOST =
-  "h-8 rounded-full px-3 text-sm font-medium whitespace-nowrap text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-hover hover:text-[var(--tx)]";
+export const GHOST = `${TAP} h-8 rounded-full px-3 text-sm font-medium whitespace-nowrap text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-hover hover:text-[var(--tx)]`;
 
 /** The live settings say plainly when a tab isn't yours to change, and who can. */
 export function MemberNote({ project }: { project: ProjectSettings }) {

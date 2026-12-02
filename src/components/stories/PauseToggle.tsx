@@ -1,5 +1,5 @@
 import { Pause } from "lucide-react";
-import { ICON_BTN } from "@/components/dashboard/classes";
+import { ICON_BTN } from "./controls";
 import { Tip } from "@/components/dashboard/Tip";
 import { setPausedMotion, usePausedMotion } from "./motion-pref";
 

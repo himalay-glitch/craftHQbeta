@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from "react";
 import { ArrowUpRight, Building2, Check, CircleAlert, CircleDashed, KeyRound, LoaderCircle, RotateCw, X } from "lucide-react";
-import { BTN_SECONDARY, SKELETON } from "@/components/dashboard/classes";
+import { BTN_SECONDARY, SKELETON, TAP } from "@/components/stories/controls";
 import { ConnectAccountsModal } from "@/components/connect-accounts";
 import { ConnectionError, connectService, startSignIn } from "@/components/connect-accounts/api";
 import { NEW_GITHUB_TOKEN_URL, SERVICE_COPY } from "@/components/connect-accounts/services";
@@ -47,6 +47,7 @@ const WHITE_MARK = SERVICE_COPY.github.brandButton?.mark;
 
 /** GitHub's own button: black, its white mark, a pill like every brand button (DESIGN.md §3.1, §3.5). */
 const BTN_GITHUB =
+  `${TAP} ` +
   "inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-inverse px-3.5 text-sm font-medium whitespace-nowrap " +
   "text-on-inverse transition-colors duration-[120ms] hover:bg-inverse/85 active:translate-y-px";
 

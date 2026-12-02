@@ -1,5 +1,5 @@
 import { GitBranch, Play, RotateCcw } from "lucide-react";
-import { BTN_PRIMARY, ICON_BTN } from "@/components/dashboard/classes";
+import { BTN_PRIMARY, ICON_BTN } from "./controls";
 import { Tip } from "@/components/dashboard/Tip";
 
 export interface MainDemoStep {

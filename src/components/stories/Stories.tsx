@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Tooltip } from "radix-ui";
 import { ListFilter, Plus } from "lucide-react";
 import type { NewStoryInput, StoriesData, StoryItem } from "@/types/stories";
-import { BTN_PRIMARY, BTN_SECONDARY } from "@/components/dashboard/classes";
+import { BTN_PRIMARY, BTN_SECONDARY } from "./controls";
 import type { FilterOption } from "@/components/dashboard/FilterPill";
 import { storyRef } from "@/components/dashboard/format";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";

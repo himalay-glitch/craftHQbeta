@@ -2,6 +2,7 @@ import { useId, type ReactNode } from "react";
 import { Tabs } from "radix-ui";
 import { motion, useReducedMotion } from "framer-motion";
 import chat from "./chat.module.css";
+import { TAP_AREA } from "./controls";
 
 // The right-hand side in tabs (Shubham, 26 Nov: one long column had grown past the screen). Status first, because it's
 // the main thing and says whose turn it is; then the Output (what was made, in parts: the pages, the preview, the code
@@ -53,7 +54,7 @@ export function PanelTabs({ tab, shown, onTab, dots, content, listClassName = ""
             <Tabs.Trigger
               key={key}
               value={key}
-              className="relative inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-medium text-[var(--tx2)] transition-colors duration-[120ms] hover:text-[var(--tx)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cta)] data-[state=active]:text-[var(--tx)]"
+              className={`relative inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-medium text-[var(--tx2)] transition-colors duration-[120ms] hover:text-[var(--tx)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cta)] data-[state=active]:text-[var(--tx)] ${TAP_AREA}`}
             >
               {key === tab && (
                 <motion.span

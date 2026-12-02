@@ -23,7 +23,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import type { AskCard, AskRefusal, Author, FileRef, LiveState, RunPhase, Segment, ThreadEntry } from "@/types/stories";
-import { BTN_PRIMARY, BTN_SECONDARY, MENU_CONTENT, MENU_ITEM } from "@/components/dashboard/classes";
+import { BTN_PRIMARY, BTN_SECONDARY, MENU_CONTENT, MENU_ITEM, TAP } from "./controls";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { BotAvatar } from "@/components/ask/BotAvatar";
 import tokens from "@/components/dashboard/tokens.module.css";
@@ -89,8 +89,7 @@ const TEXT = "text-base text-pretty whitespace-pre-wrap wrap-anywhere text-[var(
 const THEIR_TEXT = `max-w-full ${TEXT}`;
 const MINE_BUBBLE = `w-fit max-w-[80%] rounded-[20px] bg-[#F2F2F4] px-4 py-2.5 ${TEXT}`;
 // A quiet text button beside a card's main ones ("Let the defaults stand", "Ask a question").
-const GHOST =
-  "h-8 rounded-full px-3 text-sm text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/[0.05] hover:text-[var(--tx)]";
+const GHOST = `${TAP} h-8 rounded-full px-3 text-sm text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/[0.05] hover:text-[var(--tx)]`;
 const CARD = "w-full max-w-[460px] rounded-[18px] bg-white p-4 ring-1 ring-black/[0.08]";
 
 // Three kinds of line, each its own look (Shubham, 27 Nov: "there are many text types… they should differentiate"),
@@ -174,8 +173,11 @@ function SaveDecision({ text, mine, onSave }: { text: string; mine: boolean; onS
         if (o) setDraft(text);
       }}
     >
+      {/* Touch screens have no hover, so it's always there (DESIGN.md §8.3), but in the flow under its message, never
+          floating over the one above: under your bubble on the right, under theirs in line with the words. Its
+          44 px tap area comes from an invisible ring around the chip (§3.3), so the chip itself stays small. */}
       <Popover.Trigger
-        className={`absolute -top-3 ${mine ? "left-12" : "right-2"} z-10 inline-flex h-7 items-center gap-1.5 rounded-full border border-[var(--card-line)] bg-white px-2.5 text-xs font-medium text-[var(--tx)] opacity-0 transition-opacity duration-[120ms] group-hover/msg:opacity-100 hover:bg-[#F7F7F5] focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100`}
+        className={`absolute -top-3 ${mine ? "left-12 pointer-coarse:ml-auto" : "right-2 pointer-coarse:ml-11"} z-10 inline-flex h-7 items-center gap-1.5 rounded-full border border-[var(--card-line)] bg-white px-2.5 text-xs font-medium text-[var(--tx)] opacity-0 transition-opacity duration-[120ms] group-hover/msg:opacity-100 hover:bg-[#F7F7F5] focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:relative pointer-coarse:inset-auto pointer-coarse:mt-2 pointer-coarse:flex pointer-coarse:w-fit pointer-coarse:opacity-100 pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 pointer-coarse:before:content-['']`}
       >
         <BookmarkPlus aria-hidden="true" size={12} strokeWidth={2} className="text-[var(--tx2)]" />
         Save as decision
@@ -205,7 +207,7 @@ function SaveDecision({ text, mine, onSave }: { text: string; mine: boolean; onS
               onChange={(e) => setDraft(e.target.value)}
               rows={3}
               autoFocus
-              className="field-sizing-content max-h-40 min-h-16 w-full resize-none rounded-[10px] border border-[var(--ctl)] bg-white px-2.5 py-2 text-sm text-[var(--tx)] outline-none focus:border-[var(--cta)]"
+              className="field-sizing-content max-h-40 min-h-16 w-full resize-none rounded-[10px] border border-[var(--ctl)] bg-white px-2.5 py-2 text-sm text-[var(--tx)] pointer-coarse:text-base outline-none focus:border-[var(--cta)]"
             />
             <p className="m-0 text-xs text-pretty text-[var(--tx2)]">
               Write the outcome in one line. It’s kept on the story for good, with your name.
@@ -279,6 +281,7 @@ const TONE: Record<Tone, { ink: string; tile: string }> = {
 
 /** A filled secondary button (DESIGN.md §7.1), quieter than the main one beside it. */
 const BTN_SOFT =
+  `${TAP} ` +
   "inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-field px-3.5 text-sm font-medium whitespace-nowrap text-[var(--tx)] transition-colors duration-[120ms] hover:bg-field-hover active:translate-y-px";
 
 /** The stage a decision moves the story to, by the name its card uses. */
@@ -346,7 +349,7 @@ export function Handoff({ people, onSend, joined = false }: NonNullable<AskCard[
         Someone else should decide?
       </span>
       <DropdownMenu.Root modal={false}>
-        <DropdownMenu.Trigger className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-medium whitespace-nowrap text-[var(--tx)] ring-1 ring-black/[0.08] transition-shadow duration-[120ms] hover:ring-black/[0.16] active:translate-y-px data-[state=open]:ring-black/[0.16]">
+        <DropdownMenu.Trigger className={`${TAP} inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-medium whitespace-nowrap text-[var(--tx)] ring-1 ring-black/[0.08] transition-shadow duration-[120ms] hover:ring-black/[0.16] active:translate-y-px data-[state=open]:ring-black/[0.16]`}>
           <Forward aria-hidden="true" size={16} strokeWidth={1.75} />
           Send to someone
           <ChevronDown aria-hidden="true" size={14} strokeWidth={1.75} className="-mr-1 text-[var(--tx2)]" />
@@ -493,7 +496,7 @@ function Fold({ line, time, rows }: { line: string; time?: string; rows: { label
         onClick={() => setOpen((o) => !o)}
         // Done: an outlined capsule, since it opens (Lines.tsx). It hangs 8 px out so its tick lines up with the marks
         // of the lines around it.
-        className="-ml-2 inline-flex h-6 max-w-[calc(100%+8px)] items-center gap-1.5 rounded-full bg-white pr-1.5 pl-2 text-left text-xs text-[var(--tx2)] ring-1 ring-black/[0.08] transition-[box-shadow,color] duration-[120ms] hover:text-[var(--tx)] hover:ring-black/[0.16] aria-expanded:text-[var(--tx)] aria-expanded:ring-black/[0.16]"
+        className={`${TAP} -ml-2 inline-flex h-6 max-w-[calc(100%+8px)] items-center gap-1.5 rounded-full bg-white pr-1.5 pl-2 text-left text-xs text-[var(--tx2)] ring-1 ring-black/[0.08] transition-[box-shadow,color] duration-[120ms] hover:text-[var(--tx)] hover:ring-black/[0.16] aria-expanded:text-[var(--tx)] aria-expanded:ring-black/[0.16]`}
       >
         <Check aria-hidden="true" size={12} strokeWidth={2} className="flex-none text-[var(--green)]" />
         <span className="min-w-0 truncate">{line}</span>
@@ -743,7 +746,7 @@ export function Question({
               <button
               type="button"
               onClick={change}
-              className="rounded-[4px] text-xs text-[var(--tx2)] underline-offset-2 hover:text-[var(--tx)] hover:underline"
+              className={`${TAP} rounded-[4px] text-xs text-[var(--tx2)] underline-offset-2 hover:text-[var(--tx)] hover:underline`}
             >
               Change
               </button>
@@ -845,7 +848,7 @@ export function Question({
                 rows={2}
                 aria-label="Your own answer"
                 placeholder="Say what this story should do instead"
-                className="field-sizing-content block max-h-40 min-h-16 w-full resize-none rounded-[8px] border border-[var(--ctl)] bg-white px-2.5 py-2 text-sm text-[var(--tx)] outline-none placeholder:text-[var(--tx2)] focus:border-[var(--cta)]"
+                className="field-sizing-content block max-h-40 min-h-16 w-full resize-none rounded-[8px] border border-[var(--ctl)] bg-white px-2.5 py-2 text-sm text-[var(--tx)] pointer-coarse:text-base outline-none placeholder:text-[var(--tx2)] focus:border-[var(--cta)]"
               />
             )}
           </div>
@@ -865,7 +868,7 @@ export function Question({
               type="button"
               onClick={onReadMore}
               title={`“${entry.readMore}”, in the plan`}
-              className="rounded-[4px] font-medium text-[var(--tx)] underline decoration-black/20 underline-offset-2 hover:decoration-current"
+              className={`${TAP} rounded-[4px] font-medium text-[var(--tx)] underline decoration-black/20 underline-offset-2 hover:decoration-current`}
             >
               Read more in the plan
             </button>

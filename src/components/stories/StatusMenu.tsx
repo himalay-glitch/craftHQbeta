@@ -22,7 +22,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { NeedKind, StoryStatus } from "@/types/dashboard";
-import { ICON_BTN } from "@/components/dashboard/classes";
+import { ICON_BTN } from "./controls";
 import { Tip } from "@/components/dashboard/Tip";
 import chat from "./chat.module.css";
 import { useNow } from "./clock";

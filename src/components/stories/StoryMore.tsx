@@ -2,6 +2,7 @@ import { useState } from "react";
 import { File as FileIcon, FileImage, FilePlay } from "lucide-react";
 import type { FileRef } from "@/types/stories";
 import { PanelSection } from "./PanelSection";
+import { TAP } from "./controls";
 
 /** A file's kind, as its icon. */
 function FileKind({ kind }: { kind: FileRef["kind"] }) {
@@ -63,7 +64,7 @@ export function FilesSection({ files, onOpen, boxed }: { files: ChatFile[]; onOp
         <button
           type="button"
           onClick={() => setAll((a) => !a)}
-          className="mt-1 inline-flex min-h-6 items-center self-start rounded-[4px] text-xs font-medium text-[var(--tx2)] underline decoration-black/20 underline-offset-2 hover:text-[var(--tx)] pointer-coarse:min-h-9"
+          className={`${TAP} mt-1 inline-flex min-h-6 items-center self-start rounded-[4px] text-xs font-medium text-[var(--tx2)] underline decoration-black/20 underline-offset-2 hover:text-[var(--tx)]`}
         >
           {all ? "Show fewer" : `Show all ${files.length}`}
         </button>

@@ -3,6 +3,7 @@ import { ArrowRight, CircleHelp, Hammer, MessageSquare, Sparkles, type LucideIco
 import type { ThreadEntry } from "@/types/stories";
 import { plainText } from "./decisions";
 import { answerText } from "./questions";
+import { TAP } from "./controls";
 
 // The History tab (Shubham, 26 Nov: "the history is very long, how can we show it?"). Three things keep a long log
 // short: the newest first, so what you came for is at the top; Updates by default (status changes, robot runs,
@@ -122,7 +123,7 @@ export function HistoryList({ entries, onSee }: { entries: ThreadEntry[]; onSee:
         <button
           type="button"
           onClick={() => setAll((a) => !a)}
-          className="inline-flex min-h-6 items-center self-start rounded-[4px] text-xs font-medium text-[var(--tx2)] underline decoration-black/20 underline-offset-2 hover:text-[var(--tx)] pointer-coarse:min-h-9"
+          className={`${TAP} inline-flex min-h-6 items-center self-start rounded-[4px] text-xs font-medium text-[var(--tx2)] underline decoration-black/20 underline-offset-2 hover:text-[var(--tx)]`}
         >
           {all ? "Show fewer" : `Show older · ${older}`}
         </button>
