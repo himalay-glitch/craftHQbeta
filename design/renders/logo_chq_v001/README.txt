@@ -2,7 +2,7 @@ CraftHQ "CHQ" mark v001: black glass letters with a red glass slash (option A)
 ==============================================================================
 
 Matches option A, "Glassy Resin (Premium Tech)", top left of
-design/renders/logo_chq_v001/ref/materials_ref.png.
+design/renders/logo_glass_v002/ref/materials_ref.png.
 
 Blend file : design/blender/crafthq_logo_chq_v001.blend  (built by build_chq.py, Blender 4.4.3)
 Renders    : design/renders/logo_chq_v001/out/

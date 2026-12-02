@@ -1,0 +1,82 @@
+SCENE SC_BotAvatars cam CAM_Avatar frames 101 148 res 256 256 engine CYCLES
+VIEW Khronos PBR Neutral None -0.20000000298023224
+COLL Scene Collection hide_render=False objs=0
+  COLL 00_Camera hide_render=False objs=1
+  COLL 01_Lights hide_render=False objs=4
+  COLL 02_Bot_Builder hide_render=False objs=30
+  COLL 03_Bot_Checker hide_render=False objs=16
+  COLL 04_Bot_Asker hide_render=False objs=13
+OBJ CAM_Avatar CAMERA ['00_Camera'] loc=(0.0, -0.292, 0.036) dims=(0.0, 0.0, 0.0) 
+OBJ EMPTY_Asker EMPTY ['04_Bot_Asker'] loc=(0.0, 0.0, -0.0) dims=(0.0, 0.0, 0.0)  ACT=EMPTY_AskerAction
+OBJ EMPTY_Asker_Eye_L EMPTY ['04_Bot_Asker'] loc=(-0.014, -0.028, -0.005) dims=(0.0, 0.0, 0.0)  ACT=EMPTY_Asker_Eye_LAction parent=EMPTY_Asker
+OBJ EMPTY_Asker_Eye_R EMPTY ['04_Bot_Asker'] loc=(0.014, -0.028, -0.005) dims=(0.0, 0.0, 0.0)  ACT=EMPTY_Asker_Eye_RAction parent=EMPTY_Asker
+OBJ EMPTY_Builder EMPTY ['02_Bot_Builder'] loc=(0.0, 0.0, -0.0) dims=(0.0, 0.0, 0.0)  ACT=EMPTY_BuilderAction
+OBJ EMPTY_Builder_Eye_L EMPTY ['02_Bot_Builder'] loc=(-0.014, -0.028, -0.001) dims=(0.0, 0.0, 0.0)  ACT=EMPTY_Builder_Eye_LAction parent=EMPTY_Builder
+OBJ EMPTY_Builder_Eye_R EMPTY ['02_Bot_Builder'] loc=(0.014, -0.028, -0.001) dims=(0.0, 0.0, 0.0)  ACT=EMPTY_Builder_Eye_RAction parent=EMPTY_Builder
+OBJ EMPTY_Builder_Glasses EMPTY ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.0, 0.0, 0.0)  parent=EMPTY_Builder
+OBJ EMPTY_Builder_Helmet EMPTY ['02_Bot_Builder'] loc=(0.0, 0.001, 0.025) dims=(0.0, 0.0, 0.0)  ACT=EMPTY_Builder_HelmetAction parent=EMPTY_Builder
+OBJ EMPTY_Checker EMPTY ['03_Bot_Checker'] loc=(0.0, 0.0, -0.0) dims=(0.0, 0.0, 0.0)  ACT=EMPTY_CheckerAction
+OBJ EMPTY_Checker_Eye_L EMPTY ['03_Bot_Checker'] loc=(-0.013, -0.028, -0.005) dims=(0.0, 0.0, 0.0)  ACT=EMPTY_Checker_Eye_LAction parent=EMPTY_Checker
+OBJ EMPTY_Checker_Eye_R EMPTY ['03_Bot_Checker'] loc=(0.013, -0.028, -0.005) dims=(0.0, 0.0, 0.0)  ACT=EMPTY_Checker_Eye_RAction parent=EMPTY_Checker
+OBJ LGT_Fill LIGHT ['01_Lights'] loc=(0.42, -0.36, 0.05) dims=(0.0, 0.0, 0.0) 
+OBJ LGT_Key LIGHT ['01_Lights'] loc=(-0.32, -0.42, 0.38) dims=(0.0, 0.0, 0.0) 
+OBJ LGT_Rim LIGHT ['01_Lights'] loc=(0.18, 0.34, 0.3) dims=(0.0, 0.0, 0.0) 
+OBJ LGT_RimLeft LIGHT ['01_Lights'] loc=(-0.26, 0.3, 0.12) dims=(0.0, 0.0, 0.0) 
+OBJ SM_Asker_Blush_L MESH ['04_Bot_Asker'] loc=(-0.024, -0.02, -0.015) dims=(0.017, 0.002, 0.01) verts=266 mods=[] mats=['MAT_Felt_Blush'] parent=EMPTY_Asker
+OBJ SM_Asker_Blush_R MESH ['04_Bot_Asker'] loc=(0.024, -0.02, -0.015) dims=(0.017, 0.002, 0.01) verts=266 mods=[] mats=['MAT_Felt_Blush'] parent=EMPTY_Asker
+OBJ SM_Asker_Body MESH ['04_Bot_Asker'] loc=(0.0, 0.0, 0.0) dims=(0.075, 0.059, 0.065) verts=12642 mods=['PARTICLE_SYSTEM:Fur'] mats=['MAT_Body_Asker_Under', 'MAT_Fur_Asker'] PS=[('Fur', 'PS_Fur_Asker', 8000, 0.006399999838322401)] VG=['VG_FurDensity'] parent=EMPTY_Asker
+OBJ SM_Asker_Eye_L MESH ['04_Bot_Asker'] loc=(0.0, 0.0, 0.0) dims=(0.011, 0.003, 0.012) verts=1106 mods=[] mats=['MAT_Eye_Gem_Asker'] parent=EMPTY_Asker_Eye_L
+OBJ SM_Asker_Eye_L_Glint MESH ['04_Bot_Asker'] loc=(-0.003, -0.002, 0.003) dims=(0.003, 0.0, 0.003) verts=182 mods=[] mats=['MAT_Eye_Glint'] parent=EMPTY_Asker_Eye_L
+OBJ SM_Asker_Eye_L_GlintSmall MESH ['04_Bot_Asker'] loc=(0.002, -0.002, -0.001) dims=(0.001, 0.0, 0.001) verts=182 mods=[] mats=['MAT_Eye_Glint'] parent=EMPTY_Asker_Eye_L
+OBJ SM_Asker_Eye_R MESH ['04_Bot_Asker'] loc=(0.0, 0.0, 0.0) dims=(0.011, 0.003, 0.012) verts=1106 mods=[] mats=['MAT_Eye_Gem_Asker'] parent=EMPTY_Asker_Eye_R
+OBJ SM_Asker_Eye_R_Glint MESH ['04_Bot_Asker'] loc=(-0.003, -0.002, 0.003) dims=(0.003, 0.0, 0.003) verts=182 mods=[] mats=['MAT_Eye_Glint'] parent=EMPTY_Asker_Eye_R
+OBJ SM_Asker_Eye_R_GlintSmall MESH ['04_Bot_Asker'] loc=(0.002, -0.002, -0.001) dims=(0.001, 0.0, 0.001) verts=182 mods=[] mats=['MAT_Eye_Glint'] parent=EMPTY_Asker_Eye_R
+OBJ SM_Asker_Smile MESH ['04_Bot_Asker'] loc=(0.0, 0.0, 0.0) dims=(0.007, 0.001, 0.002) verts=1492 mods=[] mats=['MAT_Thread_Smile'] parent=EMPTY_Asker
+OBJ SM_Builder_Blush_L MESH ['02_Bot_Builder'] loc=(-0.024, -0.024, -0.01) dims=(0.017, 0.002, 0.009) verts=266 mods=[] mats=['MAT_Felt_Blush'] parent=EMPTY_Builder
+OBJ SM_Builder_Blush_R MESH ['02_Bot_Builder'] loc=(0.024, -0.024, -0.01) dims=(0.017, 0.002, 0.009) verts=266 mods=[] mats=['MAT_Felt_Blush'] parent=EMPTY_Builder
+OBJ SM_Builder_Body MESH ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.076, 0.059, 0.063) verts=12642 mods=['PARTICLE_SYSTEM:Fur'] mats=['MAT_Body_Builder_Under', 'MAT_Fur_Builder'] PS=[('Fur', 'PS_Fur_Builder', 8000, 0.006399999838322401)] VG=['VG_FurDensity'] parent=EMPTY_Builder
+OBJ SM_Builder_Eye_L MESH ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.011, 0.003, 0.013) verts=1106 mods=[] mats=['MAT_Eye_Gem_Builder'] parent=EMPTY_Builder_Eye_L
+OBJ SM_Builder_Eye_L_Glint MESH ['02_Bot_Builder'] loc=(-0.003, -0.002, 0.003) dims=(0.003, 0.0, 0.003) verts=182 mods=[] mats=['MAT_Eye_Glint'] parent=EMPTY_Builder_Eye_L
+OBJ SM_Builder_Eye_L_GlintSmall MESH ['02_Bot_Builder'] loc=(0.002, -0.002, -0.001) dims=(0.001, 0.0, 0.001) verts=182 mods=[] mats=['MAT_Eye_Glint'] parent=EMPTY_Builder_Eye_L
+OBJ SM_Builder_Eye_R MESH ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.011, 0.003, 0.013) verts=1106 mods=[] mats=['MAT_Eye_Gem_Builder'] parent=EMPTY_Builder_Eye_R
+OBJ SM_Builder_Eye_R_Glint MESH ['02_Bot_Builder'] loc=(-0.003, -0.002, 0.003) dims=(0.003, 0.0, 0.003) verts=182 mods=[] mats=['MAT_Eye_Glint'] parent=EMPTY_Builder_Eye_R
+OBJ SM_Builder_Eye_R_GlintSmall MESH ['02_Bot_Builder'] loc=(0.002, -0.002, -0.001) dims=(0.001, 0.0, 0.001) verts=182 mods=[] mats=['MAT_Eye_Glint'] parent=EMPTY_Builder_Eye_R
+OBJ SM_Builder_Glasses_Arm_L MESH ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.014, 0.031, 0.003) verts=332 mods=[] mats=['MAT_Plastic_GlassesFrame_Black'] parent=EMPTY_Builder_Glasses
+OBJ SM_Builder_Glasses_Arm_R MESH ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.014, 0.031, 0.003) verts=332 mods=[] mats=['MAT_Plastic_GlassesFrame_Black'] parent=EMPTY_Builder_Glasses
+OBJ SM_Builder_Glasses_Bridge MESH ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.012, 0.003, 0.003) verts=172 mods=[] mats=['MAT_Plastic_GlassesFrame_Black'] parent=EMPTY_Builder_Glasses
+OBJ SM_Builder_Glasses_GlareThin_L MESH ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.002, 0.0, 0.002) verts=32 mods=[] mats=['MAT_Glass_Glare'] parent=SM_Builder_Glasses_Lens_L
+OBJ SM_Builder_Glasses_GlareThin_R MESH ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.002, 0.0, 0.002) verts=32 mods=[] mats=['MAT_Glass_Glare'] parent=SM_Builder_Glasses_Lens_R
+OBJ SM_Builder_Glasses_Glare_L MESH ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.004, 0.0, 0.003) verts=32 mods=[] mats=['MAT_Glass_Glare'] parent=SM_Builder_Glasses_Lens_L
+OBJ SM_Builder_Glasses_Glare_R MESH ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.004, 0.0, 0.003) verts=32 mods=[] mats=['MAT_Glass_Glare'] parent=SM_Builder_Glasses_Lens_R
+OBJ SM_Builder_Glasses_Lens_L MESH ['02_Bot_Builder'] loc=(-0.014, -0.032, -0.001) dims=(0.018, 0.0, 0.017) verts=48 mods=[] mats=['MAT_Glass_Lens_Clear'] parent=EMPTY_Builder_Glasses
+OBJ SM_Builder_Glasses_Lens_R MESH ['02_Bot_Builder'] loc=(0.014, -0.032, -0.001) dims=(0.018, 0.0, 0.017) verts=48 mods=[] mats=['MAT_Glass_Lens_Clear'] parent=EMPTY_Builder_Glasses
+OBJ SM_Builder_Glasses_Rim_L MESH ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.02, 0.002, 0.019) verts=1152 mods=[] mats=['MAT_Plastic_GlassesFrame_Black'] parent=SM_Builder_Glasses_Lens_L
+OBJ SM_Builder_Glasses_Rim_R MESH ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.02, 0.002, 0.019) verts=1152 mods=[] mats=['MAT_Plastic_GlassesFrame_Black'] parent=SM_Builder_Glasses_Lens_R
+OBJ SM_Builder_Helmet_Peak MESH ['02_Bot_Builder'] loc=(0.0, 0.0, -0.0) dims=(0.069, 0.035, 0.002) verts=164 mods=['BEVEL:Bevel', 'WEIGHTED_NORMAL:WeightedNormal'] mats=['MAT_Plastic_SafetyHelmet_Yellow'] parent=EMPTY_Builder_Helmet
+OBJ SM_Builder_Helmet_Ridge MESH ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.01, 0.066, 0.024) verts=577 mods=[] mats=['MAT_Plastic_SafetyHelmet_Yellow'] parent=EMPTY_Builder_Helmet
+OBJ SM_Builder_Helmet_Rim MESH ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.074, 0.066, 0.003) verts=1152 mods=[] mats=['MAT_Plastic_SafetyHelmet_Yellow'] parent=EMPTY_Builder_Helmet
+OBJ SM_Builder_Helmet_Shell MESH ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.071, 0.063, 0.023) verts=1297 mods=['SOLIDIFY:Solidify', 'SUBSURF:Subdivision'] mats=['MAT_Plastic_SafetyHelmet_Yellow'] parent=EMPTY_Builder_Helmet
+OBJ SM_Builder_Smile MESH ['02_Bot_Builder'] loc=(0.0, 0.0, 0.0) dims=(0.007, 0.001, 0.002) verts=1492 mods=[] mats=['MAT_Thread_Smile'] parent=EMPTY_Builder
+OBJ SM_Checker_Blush_L MESH ['03_Bot_Checker'] loc=(-0.023, -0.025, -0.016) dims=(0.017, 0.002, 0.01) verts=266 mods=[] mats=['MAT_Felt_Blush'] parent=EMPTY_Checker
+OBJ SM_Checker_Blush_R MESH ['03_Bot_Checker'] loc=(0.023, -0.025, -0.016) dims=(0.017, 0.002, 0.01) verts=266 mods=[] mats=['MAT_Felt_Blush'] parent=EMPTY_Checker
+OBJ SM_Checker_Body MESH ['03_Bot_Checker'] loc=(0.0, 0.0, 0.0) dims=(0.074, 0.058, 0.067) verts=12642 mods=['PARTICLE_SYSTEM:Fur'] mats=['MAT_Body_Checker_Under', 'MAT_Fur_Checker'] PS=[('Fur', 'PS_Fur_Checker', 8000, 0.006399999838322401)] VG=['VG_FurDensity'] parent=EMPTY_Checker
+OBJ SM_Checker_Eye_L MESH ['03_Bot_Checker'] loc=(0.0, 0.0, 0.0) dims=(0.01, 0.003, 0.012) verts=1106 mods=[] mats=['MAT_Eye_Gem_Checker'] parent=EMPTY_Checker_Eye_L
+OBJ SM_Checker_Eye_L_Glint MESH ['03_Bot_Checker'] loc=(-0.002, -0.002, 0.002) dims=(0.003, 0.0, 0.003) verts=182 mods=[] mats=['MAT_Eye_Glint'] parent=EMPTY_Checker_Eye_L
+OBJ SM_Checker_Eye_L_GlintSmall MESH ['03_Bot_Checker'] loc=(0.002, -0.002, -0.001) dims=(0.001, 0.0, 0.001) verts=182 mods=[] mats=['MAT_Eye_Glint'] parent=EMPTY_Checker_Eye_L
+OBJ SM_Checker_Eye_R MESH ['03_Bot_Checker'] loc=(0.0, 0.0, 0.0) dims=(0.01, 0.003, 0.012) verts=1106 mods=[] mats=['MAT_Eye_Gem_Checker'] parent=EMPTY_Checker_Eye_R
+OBJ SM_Checker_Eye_R_Glint MESH ['03_Bot_Checker'] loc=(-0.002, -0.002, 0.002) dims=(0.003, 0.0, 0.003) verts=182 mods=[] mats=['MAT_Eye_Glint'] parent=EMPTY_Checker_Eye_R
+OBJ SM_Checker_Eye_R_GlintSmall MESH ['03_Bot_Checker'] loc=(0.002, -0.002, -0.001) dims=(0.001, 0.0, 0.001) verts=182 mods=[] mats=['MAT_Eye_Glint'] parent=EMPTY_Checker_Eye_R
+OBJ SM_Checker_Monocle_Chain MESH ['03_Bot_Checker'] loc=(0.0, 0.0, 0.0) dims=(0.017, 0.026, 0.011) verts=1364 mods=[] mats=['MAT_Metal_Gold_Monocle'] parent=EMPTY_Checker
+OBJ SM_Checker_Monocle_Glass MESH ['03_Bot_Checker'] loc=(0.013, -0.031, -0.005) dims=(0.019, 0.0, 0.019) verts=48 mods=[] mats=['MAT_Glass_Monocle'] parent=EMPTY_Checker
+OBJ SM_Checker_Monocle_Ring MESH ['03_Bot_Checker'] loc=(0.013, -0.031, -0.005) dims=(0.021, 0.002, 0.021) verts=4096 mods=[] mats=['MAT_Metal_Gold_Monocle'] parent=EMPTY_Checker
+OBJ SM_Checker_Smile MESH ['03_Bot_Checker'] loc=(0.0, 0.0, 0.0) dims=(0.007, 0.001, 0.002) verts=1492 mods=[] mats=['MAT_Thread_Smile'] parent=EMPTY_Checker
+ACTION EMPTY_Asker_Eye_LAction (1.0, 149.0) 6
+ACTION EMPTY_Asker_Eye_RAction (1.0, 149.0) 6
+ACTION EMPTY_AskerAction (1.0, 149.0) 9
+ACTION EMPTY_Builder_Eye_LAction (1.0, 149.0) 6
+ACTION EMPTY_Builder_Eye_RAction (1.0, 149.0) 6
+ACTION EMPTY_Builder_HelmetAction (1.0, 149.0) 6
+ACTION EMPTY_BuilderAction (1.0, 149.0) 9
+ACTION EMPTY_Checker_Eye_LAction (1.0, 149.0) 6
+ACTION EMPTY_Checker_Eye_RAction (1.0, 149.0) 6
+ACTION EMPTY_CheckerAction (1.0, 149.0) 9

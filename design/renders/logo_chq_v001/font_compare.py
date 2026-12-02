@@ -4,7 +4,7 @@ import os, sys
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
-REF = os.path.join(HERE, 'ref', 'materials_ref.png')
+REF = os.path.join(HERE, '..', 'logo_glass_v002', 'ref', 'materials_ref.png')
 W = os.path.join(HERE, 'work'); os.makedirs(W, exist_ok=True)
 F = os.path.join(HERE, 'fonts')
 S = '/System/Library/Fonts/'; SS = S + 'Supplemental/'

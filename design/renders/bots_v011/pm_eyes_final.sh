@@ -2,7 +2,7 @@
 # The PM with the big set-in eyes and plush lids: the still (matching loop frame 1), sheets, scene; then the loop.
 cd "${0:A:h}"
 B=/Applications/Blender.app/Contents/MacOS/Blender
-: ${PLAYWRIGHT_CORE:?set PLAYWRIGHT_CORE to a playwright-core folder (see README.txt, sheet2.mjs)}
+export PLAYWRIGHT_CORE=/Users/uxui/.npm/_npx/e41f203b7505f1fb/node_modules/playwright-core
 t0=$(date +%s)
 caffeinate -ims $B -b --factory-startup --python team2.py -- still pm "$PWD/final" 512 256 2>&1 | grep -E "MEASURED|Error|Traceback"
 echo "lids still pm $(( $(date +%s) - t0 ))s" | tee -a render_log.txt
