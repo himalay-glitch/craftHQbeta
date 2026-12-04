@@ -96,3 +96,29 @@ export function clearStoryParam() {
   if (state?.pushed) window.history.back();
   else writeStoryParam(null, "replace");
 }
+
+// ---- Deadlines ----
+// Worked out from the ISO date's own numbers (no Intl, no time zone), so the server's render and the browser's agree.
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+const parts = (iso: string) => iso.split("-").map(Number) as [number, number, number];
+
+/** "2026-12-04" as a card says it: "Thu 4 Dec", or "4 Dec" without the weekday. */
+export function shortDate(iso: string, weekday = true) {
+  const [y, m, d] = parts(iso);
+  const day = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return `${weekday ? `${day} ` : ""}${d} ${MONTHS[m - 1]}`;
+}
+
+/** Whole days from `today` (also an ISO date) to `iso`: 0 on the day, negative once it has passed. */
+export function daysUntil(iso: string, today: string) {
+  const [y, m, d] = parts(iso);
+  const [ty, tm, td] = parts(today);
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(ty, tm - 1, td)) / 86_400_000);
+}
+
+/** A date as an ISO date in the browser's own calendar: "2026-12-02". */
+export const isoDate = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;

@@ -38,8 +38,32 @@ export interface Story {
   updatedMinutes?: number;
   /** In review: the last check run, the evidence on its decision card. */
   checks?: { passed: number; total: number };
-  /** A decision: the open question it waits on, and the answer that stands if you keep the default. */
-  question?: { text: string; fallback: string };
+  /** A decision: the open question it waits on, already cut to the Needs you card's budgets. */
+  question?: StoryQuestion;
+}
+
+/**
+ * The agent's question, in its own words, as the story's chat shows it: the question, what it found, every answer
+ * (each the agent's sentence, split into the choice and the rest), the recommendation and why, and the default.
+ * Needs you shows a state card from it (DecisionCard): the question, the tags, the recommended answer with its reason,
+ * and when the default goes ahead; the context and the other answers stay in the chat. Keep the question to about 70
+ * characters, the labels to about 40 and the reason to about 120, and the card never has to scroll.
+ */
+export interface StoryQuestion {
+  /** The decision itself, as a question someone can answer: "Should Explore’s normal results stop at 10 km?" */
+  text: string;
+  /** What the agent found, the deciding fact first. Shown in the chat, not on the card. */
+  context?: string;
+  /** The agent's tags, a word or two each, under the card's headline: "This week", "Global", "For business". */
+  facts?: string[];
+  /** The answers, in the agent's order (A, B, C). The card names the recommended one and counts the rest. */
+  options: { label: string; detail: string }[];
+  /** The answer the agent recommends, and why. Not every question has one: the card then lists the answers by name
+   *  and sends you to the chat to choose. */
+  recommended?: { option: number; why: string };
+  /** The answer that goes ahead if nobody answers, by when (an ISO date, "2026-12-04"), and anything that comes with it
+   *  ("the spec’s tile rule is updated in the same change"). */
+  fallback?: { option: number; by: string; note?: string };
 }
 
 /** A story that merged recently ("Shipped this week"). */

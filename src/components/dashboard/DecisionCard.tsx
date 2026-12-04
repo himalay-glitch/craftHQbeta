@@ -1,11 +1,22 @@
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Check } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  ClipboardCheck,
+  Clock,
+  GitPullRequest,
+  MessageCircleQuestionMark,
+  OctagonAlert,
+  Signpost,
+  Sparkle,
+  type LucideIcon,
+} from "lucide-react";
 import { StatusPill } from "@/components/ui/StatusPill";
 import type { Story } from "@/types/dashboard";
-import type { Decision, DecisionOption } from "./decisions";
-import { BTN_PRIMARY } from "./classes";
-import { chatHref, NEED_STATUS, storyRef } from "./format";
+import { REASON_LABEL, type Decision, type QuickMove, type Reason } from "./decisions";
+import { BTN_PRIMARY, BTN_SECONDARY } from "./classes";
+import { chatHref, daysUntil, isoDate, NEED_STATUS, shortDate, storyRef } from "./format";
 import { Tip } from "./Tip";
 
 interface DecisionCardProps {
@@ -13,44 +24,108 @@ interface DecisionCardProps {
   decision: Decision;
   /** What happened, said on the card as it leaves. */
   sent: string | null;
-  /** The chosen answer: an option's index, or Other. */
-  choice: Choice;
-  onSelect: (choice: Choice) => void;
-  /** Sends the chosen option. */
-  onChoose: (option: DecisionOption) => void;
-  onReply: (text: string) => void;
+  /** Takes the card's one move. */
+  onMove: (move: QuickMove) => void;
+  /** Opens the story (the plan, the preview, where it stopped). */
   onOpen: () => void;
 }
 
-export type Choice = number | "other";
+// Each reason has its own mark, so the deck reads as different asks at a glance, beside the status pill's tone.
+const REASON_ICON: Record<Reason, LucideIcon> = {
+  question: MessageCircleQuestionMark,
+  plan: ClipboardCheck,
+  review: GitPullRequest,
+  stopped: OctagonAlert,
+  new: Sparkle,
+  next: Signpost,
+};
 
-const ROW = "flex w-full gap-3 px-4 py-3 text-left transition-colors duration-[120ms]";
-// A native radio, drawn: a grey ring, and when chosen a thick blue ring around a white dot.
-const RADIO =
-  "mt-0.5 size-4 flex-none cursor-pointer appearance-none rounded-full border-[1.5px] border-[#B8B9BD] bg-white outline-none " +
-  "transition-[border-width,border-color] duration-[120ms] checked:border-[5px] checked:border-[var(--cta)]";
+// A question longer than this runs past two lines at 20 px in the card's 390 px, so it steps down to 17 px instead.
+const LONG_QUESTION = 80;
+const BTN_H = "h-10 px-4";
+
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Today in the browser's calendar. The server has no "today" of its own (the page is built ahead), so its render, and
+// the first one in the browser, say the plain date; the browser then says "today", "tomorrow" or "went ahead".
+const noSubscribe = () => () => {};
+const useToday = () =>
+  useSyncExternalStore(
+    noSubscribe,
+    () => isoDate(new Date()),
+    () => null,
+  );
+
+/** When the default goes ahead, said for the day it is. */
+function useWhen(by: string) {
+  const today = useToday();
+  const days = today === null ? null : daysUntil(by, today);
+  if (days !== null && days < 0) return { passed: true, text: shortDate(by, false) };
+  return { passed: false, text: days === 0 ? "today" : days === 1 ? "tomorrow" : shortDate(by) };
+}
+
+/** Inside the recommendation: it's also the default, so say when it goes ahead on its own. */
+function GoesAhead({ by, note }: { by: string; note?: string }) {
+  const when = useWhen(by);
+  return (
+    <p className="mt-3 flex gap-1.5 border-t border-[#1F57C3]/10 pt-3 text-[13px] leading-[18px] text-[var(--tx2)]">
+      <Clock aria-hidden="true" size={14} strokeWidth={1.75} className="mt-0.5 flex-none" />
+      <span className="text-pretty">
+        {when.passed ? `Went ahead ${when.text}.` : `Goes ahead ${when.text} if nobody answers.`}
+        {note && ` ${capital(note)}.`}
+      </span>
+    </p>
+  );
+}
+
+/** Under the card's body: the default, when it isn't the recommendation (or there is none). */
+function NoAnswer({ label, by, note }: { label: string; by: string; note?: string }) {
+  const when = useWhen(by);
+  return (
+    <p className="mt-3 flex gap-1.5 pl-1 text-[13px] leading-[18px] text-[var(--tx2)]">
+      <Clock aria-hidden="true" size={14} strokeWidth={1.75} className="mt-0.5 flex-none" />
+      <span className="text-pretty">
+        {when.passed ? `Went ahead ${when.text}: ` : `No answer ${when.text === "today" ? "today" : `by ${when.text}`}: `}
+        <span className="font-medium text-[var(--tx)]">{label}</span>
+        {note && `, and ${note}`}
+      </span>
+    </p>
+  );
+}
 
 /**
- * One decision, on a tall card: its status (with an arrow on the right into the story's chat), the question as the
- * headline, the story it's about and the facts in
- * one line (DESIGN.md §2.2). Then the answers as a radio list (§6.2): three to pick, the recommended one first and
- * chosen to start with, and the fourth, Other, a box to write your own; then the one button, Submit, which sends
- * whichever is chosen.
+ * One story in Needs you, as a state card (DESIGN.md §5.6: what needs me, in five seconds). It answers four
+ * questions, top to bottom:
+ *
+ * 1. Why is it here? Its status pill (the story's real status, §7.12) and the reason it's in the queue, each reason
+ *    with its own mark: a question, a plan to approve, a review, a stopped run, a new story, no next step.
+ * 2. What does it need? The headline: the agent's question, or what the step asks. Then the story, its facts, its tags.
+ * 3. What if nobody acts? The default and when it goes ahead.
+ * 4. What's the fastest safe move? The recommendation, with its reason beside it (§2.2), and one button to take it.
+ *    Anything else (another answer, your own words, reading the plan) is the other button, into the story or its chat,
+ *    where the whole conversation lives. With no recommendation, that's the only button.
  */
-export function DecisionCard({ story, decision, sent, choice, onSelect, onChoose, onReply, onOpen }: DecisionCardProps) {
-  const [text, setText] = useState("");
-  const otherRef = useRef<HTMLInputElement>(null);
+export function DecisionCard({ story, decision, sent, onMove, onOpen }: DecisionCardProps) {
   const qId = `deck-q-${story.id}`;
-  const group = `deck-a-${story.id}`;
-  const otherKey = decision.options.length + 1;
+  const long = decision.question.length > LONG_QUESTION;
+  const ReasonIcon = REASON_ICON[decision.reason];
+  const { move, fallback } = decision;
+  const toChat = decision.open.to === "chat";
+  const openClass = `${move ? BTN_SECONDARY : BTN_PRIMARY} ${BTN_H}`;
+  // The agent recommends an answer to its question; for the other kinds the move is simply the step's next one.
+  const moveLabel = decision.reason === "question" ? "Recommended" : "Next step";
 
   return (
-    <article aria-labelledby={qId} className="relative flex flex-1 flex-col">
+    <article aria-labelledby={qId} className="relative flex min-h-0 flex-1 flex-col">
+      {/* 1. Why it's here: the status, the reason, when it was asked. */}
       <div className="flex min-w-0 items-center gap-2 text-[13px] leading-[18px] text-[var(--tx2)]">
-        {story.need && <StatusPill status={NEED_STATUS[story.need]} />}
-        {story.updated && <span className="min-w-0 truncate">{story.updated}</span>}
-        {/* The way to the story's chat on the Stories page, where the agent asked this. Not a drag handle, so the
-            card's swipe never starts on it. */}
+        {story.need && <StatusPill status={NEED_STATUS[story.need]} className="flex-none" />}
+        <span className="inline-flex flex-none items-center gap-1 font-medium text-[var(--tx)]">
+          <ReasonIcon aria-hidden="true" size={14} strokeWidth={1.75} className="text-[var(--tx2)]" />
+          {REASON_LABEL[decision.reason]}
+        </span>
+        {story.updated && <span className="min-w-0 truncate">· {story.updated}</span>}
+        {/* The way to the story's chat on the Stories page. Not a drag handle, so the card's swipe never starts on it. */}
         <Tip label="Open in the story’s chat">
           <a
             href={chatHref(story.id)}
@@ -63,129 +138,113 @@ export function DecisionCard({ story, decision, sent, choice, onSelect, onChoose
         </Tip>
       </div>
 
-      <h3 id={qId} className="mt-4 text-[20px] [@media(max-height:820px)]:mt-3 leading-7 font-semibold tracking-[-0.012em] text-pretty text-[var(--tx)]">
-        {decision.question}
-      </h3>
-
-      {/* What it's about: the story (opens it), then the facts, in one quiet line. */}
-      <p className="mt-2 text-[14px] leading-5 text-[var(--tx2)]">
-        <button
-          type="button"
-          onClick={onOpen}
-          className="font-medium text-[var(--tx)] underline decoration-black/20 underline-offset-[3px] transition-colors duration-[120ms] hover:decoration-current"
+      {/* The middle. It fits in budget; if a long one doesn't, on a desktop (where the card's height is the tray's) it
+          scrolls and the buttons stay at the foot. On a phone the card is as tall as it says and the page scrolls, so
+          it's no scroll area there: one would catch a vertical swipe on the card and the page wouldn't move. */}
+      <div className="-mx-1 mt-3 min-h-0 flex-1 px-1 lg:overflow-y-auto lg:overscroll-contain">
+        {/* 2. What it needs. */}
+        <h3
+          id={qId}
+          className={`font-semibold text-pretty text-[var(--tx)] ${
+            long ? "text-[17px] leading-6 tracking-[-0.008em]" : "text-[20px] leading-7 tracking-[-0.012em]"
+          }`}
         >
-          {story.title}
-        </button>{" "}
-        <span className="tabular-nums">{storyRef(story.id)}</span>
-        {decision.evidence.map((e) => (
-          <Fragment key={e.text}>
-            {" · "}
-            <span className={e.tone === "negative" ? "text-[#B3261E]" : undefined}>{e.text}</span>
-          </Fragment>
-        ))}
-      </p>
+          {decision.question}
+        </h3>
+        <p className="mt-2 text-[14px] leading-5 text-[var(--tx2)]">
+          <button
+            type="button"
+            onClick={onOpen}
+            className="font-medium text-[var(--tx)] underline decoration-black/20 underline-offset-[3px] transition-colors duration-[120ms] hover:decoration-current"
+          >
+            {story.title}
+          </button>{" "}
+          <span className="whitespace-nowrap tabular-nums">{storyRef(story.id)}</span>
+          {decision.evidence.map((e) => (
+            <Fragment key={e.text}>
+              {" · "}
+              <span className={e.tone === "negative" ? "text-[#B3261E]" : undefined}>{e.text}</span>
+            </Fragment>
+          ))}
+        </p>
+        {/* The agent's tags: how soon, how far it reaches, who it's for. */}
+        {!!decision.tags?.length && (
+          <ul className="mt-2.5 flex list-none flex-wrap gap-1.5" aria-label="Tags">
+            {decision.tags.map((t) => (
+              <li key={t} className="inline-flex h-5 items-center rounded-md bg-[#F1F1F2] px-1.5 text-[12px] leading-4 font-medium text-[var(--tx)]">
+                {t}
+              </li>
+            ))}
+          </ul>
+        )}
 
-      {/* The answers, as one radio list: three to pick, the recommended one first and chosen to start with, then Other
-          to write your own. Nothing happens until you press Submit. */}
+        {/* 4. The fastest safe move, with its reason (and, when it's also the default, 3. when it goes ahead). */}
+        {move ? (
+          <section aria-label={moveLabel} className="mt-4 rounded-[16px] border border-[#1F57C3]/15 bg-[#F5F8FF] p-4">
+            <p className="flex items-baseline justify-between gap-3 text-[12px] leading-4 font-medium">
+              <span className="text-[#1F57C3]">{moveLabel}</span>
+              {!!decision.answerCount && decision.answerCount > 1 && (
+                <span className="font-normal text-[var(--tx2)]">1 of {decision.answerCount} answers</span>
+              )}
+            </p>
+            <p className="mt-1.5 text-[15px] leading-[22px] font-semibold text-pretty text-[var(--tx)]">{move.answer}</p>
+            <p className="mt-1 line-clamp-3 text-[13px] leading-[18px] text-pretty text-[var(--tx2)]">{move.why}</p>
+            {fallback?.isMove && <GoesAhead by={fallback.by} note={fallback.note} />}
+          </section>
+        ) : (
+          decision.answers && (
+            // No recommendation: the answers by name, so the card still says what's being asked.
+            <section aria-label="Answers" className="mt-4 rounded-[16px] border border-[var(--card-line)] p-4">
+              <p className="text-[12px] leading-4 font-medium text-[var(--tx2)]">
+                {decision.answers.length} {decision.answers.length === 1 ? "answer" : "answers"}, none recommended
+              </p>
+              <ul className="mt-2 flex list-none flex-col gap-1">
+                {decision.answers.slice(0, 4).map((a) => (
+                  <li key={a} className="flex gap-2 text-[14px] leading-5 text-[var(--tx)]">
+                    <span aria-hidden="true" className="mt-2 size-1 flex-none rounded-full bg-[var(--tx2)]" />
+                    <span className="min-w-0 truncate">{a}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        )}
+
+        {/* 3. What goes ahead if nobody acts, when that isn't the recommendation. */}
+        {fallback && !fallback.isMove && <NoAnswer label={fallback.label} by={fallback.by} note={fallback.note} />}
+      </div>
+
+      {/* The buttons, at the card's foot on every card: anything else, into the story or its chat; then the move.
+          Enter takes the move or, with none, goes to the story. */}
       <form
         data-deck-form
         onSubmit={(e) => {
           e.preventDefault();
-          if (choice !== "other") onChoose(decision.options[choice]);
-          else if (text.trim()) onReply(text.trim());
-          else otherRef.current?.focus();
+          if (move) onMove(move);
+          else if (toChat) window.location.assign(chatHref(story.id));
+          else onOpen();
         }}
-        onKeyDown={(e) => {
-          // Enter on a radio sends the chosen answer.
-          if (e.key === "Enter" && (e.target as HTMLInputElement).type === "radio") {
-            e.preventDefault();
-            e.currentTarget.requestSubmit();
-          }
-        }}
-        className="mt-5 flex flex-1 flex-col [@media(max-height:820px)]:mt-4"
+        // On a phone the two stack, full width, the move at the bottom under the thumb.
+        className="flex flex-none flex-col items-stretch gap-2 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end [@media(max-height:820px)]:pt-3"
       >
-        <fieldset className="min-w-0 divide-y divide-[var(--line)] overflow-hidden rounded-[16px] border border-[var(--card-line)]">
-          <legend className="sr-only">Your answer</legend>
-          {decision.options.map((o, i) => {
-            const on = choice === i;
-            return (
-              <label
-                key={o.label}
-                className={`${ROW} cursor-pointer [@media(max-height:820px)]:py-2.5 has-[:focus-visible]:shadow-[inset_0_0_0_2px_var(--cta)] ${
-                  on ? "bg-[#F5F8FF]" : "bg-white hover:bg-[var(--row-h)]"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name={group}
-                  checked={on}
-                  onChange={() => onSelect(i)}
-                  aria-keyshortcuts={String(i + 1)}
-                  className={RADIO}
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] leading-5 font-medium text-[var(--tx)]">
-                    {o.label}
-                    {i === 0 && <span className="ml-2 text-[12px] font-medium text-[#1F57C3]">Recommended</span>}
-                  </span>
-                  <span className="mt-0.5 block text-[13px] leading-[18px] text-[var(--tx2)]">{o.detail}</span>
-                </span>
-                {o.choice.kind === "open" && (
-                  <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.75} className="mt-0.5 flex-none text-[var(--tx2)]" />
-                )}
-              </label>
-            );
-          })}
-
-          {/* Other: its radio and its box. Typing in the box chooses it. */}
-          <div
-            className={`${ROW} items-center py-1.5 has-[:focus-visible]:shadow-[inset_0_0_0_2px_var(--cta)] ${
-              choice === "other" ? "bg-[#F5F8FF]" : "bg-white"
-            }`}
-          >
-            <input
-              type="radio"
-              name={group}
-              checked={choice === "other"}
-              onChange={() => {
-                onSelect("other");
-                otherRef.current?.focus();
-              }}
-              aria-label="Other"
-              aria-keyshortcuts={String(otherKey)}
-              className={`${RADIO} mt-0`}
-            />
-            <input
-              ref={otherRef}
-              data-deck-other
-              value={text}
-              onFocus={() => onSelect("other")}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") {
-                  e.stopPropagation();
-                  setText("");
-                  onSelect(0);
-                  (e.target as HTMLInputElement).blur();
-                }
-              }}
-              placeholder={`Other: ${decision.reply.placeholder.charAt(0).toLowerCase()}${decision.reply.placeholder.slice(1)}`}
-              aria-label="Other: write your own answer"
-              className="h-9 min-w-0 flex-1 bg-transparent text-[14px] leading-5 text-[var(--tx)] outline-none placeholder:text-[var(--tx2)]"
-            />
-          </div>
-        </fieldset>
-
-        {/* The one button, Submit: it sends whichever answer is chosen. It sits at the card's foot, so it's in the same
-            place on every card. */}
-        <div className="mt-auto flex justify-end pt-4 [@media(max-height:820px)]:pt-3">
-          <button type="submit" disabled={choice === "other" && !text.trim()} className={`${BTN_PRIMARY} h-10 px-4`}>
-            Submit
+        {toChat ? (
+          <a href={chatHref(story.id)} draggable={false} className={openClass}>
+            {decision.open.label}
+            <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.75} />
+          </a>
+        ) : (
+          <button type="button" onClick={onOpen} className={openClass}>
+            {decision.open.label}
+          </button>
+        )}
+        {move && (
+          <button type="submit" className={`${BTN_PRIMARY} ${BTN_H}`}>
+            {move.button}
             <kbd aria-hidden="true" className="hidden font-sans text-white/70 [@media(pointer:fine)]:inline">
               ↵
             </kbd>
           </button>
-        </div>
+        )}
       </form>
 
       {/* What happened, as the card leaves. */}

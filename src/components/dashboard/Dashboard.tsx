@@ -12,7 +12,7 @@ import { clearStoryParam, readStoryParam, sortQueue, storyRef, URL_EVENT, writeS
 import { ActivityPanel, type DetailsTab } from "./ActivityPanel";
 import { AllClear } from "./AllClear";
 import { DashboardSkeleton } from "./DashboardSkeleton";
-import { stuckReason, type DecisionOption, type DecisionReply } from "./decisions";
+import { stuckReason } from "./decisions";
 import { NeedsDeck } from "./NeedsDeck";
 import { NeedsPanel } from "./NeedsPanel";
 import { QueueMessage } from "./QueueMessage";
@@ -125,6 +125,8 @@ export function Dashboard({ data }: { data: DashboardData }) {
     needing.filter((s) => s.waitingOn === "You" || s.need === "stuck"),
     "group",
   );
+  // The deck opens on the agent's questions (Himalay, 2 Dec), then the rest in the queue's order (Need a fix first).
+  const deck = [...mine.filter((s) => s.need === "decision"), ...mine.filter((s) => s.need !== "decision")];
   const reviewCount = mine.filter((s) => s.need === "review").length;
   const stuck = mine.filter((s) => s.need === "stuck");
   const stuckCount = stuck.length;
@@ -133,7 +135,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
     inProgress: data.running.filter((r) => r.status === "In progress").length,
     inReview: data.running.filter((r) => r.status === "In review").length,
   };
-  const visible = need === "all" ? mine : mine.filter((s) => s.need === need);
+  const visible = need === "all" ? deck : deck.filter((s) => s.need === need);
   const allClear = mine.length === 0;
 
   const openStory = urlStory !== null && urlStory !== closing ? byId.get(urlStory) : undefined;
@@ -247,6 +249,10 @@ export function Dashboard({ data }: { data: DashboardData }) {
         status = "planning";
         message = `${ref} moved to Planning.`;
         break;
+      case "answer":
+        status = "planning";
+        message = `Answer sent. The agent updates the plan for ${ref}.`;
+        break;
       case "cancel":
         status = "cancelled";
         message = `${ref} cancelled.`;
@@ -258,6 +264,10 @@ export function Dashboard({ data }: { data: DashboardData }) {
         } else if (action.intent === "question") {
           status = "planning";
           message = `Question sent. The agent replies on ${ref}.`;
+        } else if (story.need === "decision") {
+          // Your own answer to the agent's question, from Other: an answer, like picking one of its options.
+          status = "planning";
+          message = `Answer sent. The agent updates the plan for ${ref}.`;
         } else if (story.need === "stuck") {
           // A note doesn't unstick anything on its own; the story stays on the list.
           showToast(`Note sent on ${ref}.`);
@@ -283,11 +293,6 @@ export function Dashboard({ data }: { data: DashboardData }) {
     closePanel(after?.id);
   };
 
-  // An answer from the deck: one of the agent's answers, or a reply in your own words.
-  const decide = (story: Story, answer: { option: DecisionOption } | { reply: DecisionReply; text: string }) => {
-    if ("reply" in answer) act(story, { type: "note", text: answer.text, intent: answer.reply.intent });
-    else if (answer.option.choice.kind === "act") act(story, answer.option.choice.action);
-  };
 
   // A story picked in Awaiting review or Need a fix: bring that card to the top, showing the whole deck if the filter
   // hides it.
@@ -349,7 +354,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
           never resizes the tiles beside it. */}
       <main
         id="main"
-        className="mx-auto w-full max-w-[1344px] px-4 pt-6 pb-6 md:px-8 lg:flex lg:min-h-[calc(100dvh-var(--bar-h))] lg:flex-col [@media(max-height:820px)]:pt-4 [@media(max-height:820px)]:pb-4"
+        className="mx-auto w-full max-w-[1344px] px-4 pt-6 pb-6 md:px-8 lg:flex lg:h-[calc(100dvh-var(--bar-h))] lg:flex-col [@media(max-height:820px)]:pt-4 [@media(max-height:820px)]:pb-4"
       >
         {/* The project's name is in the top bar, after the logo; the page keeps it as its heading for screen readers. */}
         <h1 id="dashboard-title" tabIndex={-1} className="sr-only">
@@ -369,13 +374,14 @@ export function Dashboard({ data }: { data: DashboardData }) {
         ) : (
           <>
             {/* Three columns that fill the width: what to review and what's stuck, Needs you with its deck in the
-                middle, what's running and queued. The side cards stretch to the deck's height. */}
-            <div className="mt-6 grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_480px_minmax(0,1fr)] lg:max-h-[680px] lg:flex-1 lg:gap-6 xl:grid-cols-[minmax(0,1fr)_528px_minmax(0,1fr)] [@media(max-height:820px)]:mt-4">
+                middle, what's running and queued. The side cards stretch to the deck's height. The one row is the grid's height,
+                never its content's, so a long decision scrolls inside its card instead of stretching the tiles. */}
+            <div className="mt-6 grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_480px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:min-h-0 lg:max-h-[680px] lg:flex-1 lg:gap-6 xl:grid-cols-[minmax(0,1fr)_528px_minmax(0,1fr)] [@media(max-height:820px)]:mt-4">
               {/* Needs you is a tray, top to bottom of the tiles beside it: its header (the title, the deck's controls on
                   the right) and the deck sit inside it, so nothing floats on the page around the card. */}
               <section
                 aria-labelledby="needs-title"
-                className="flex min-w-0 flex-col rounded-[20px] border border-black/[0.05] bg-black/[0.025] p-3 sm:p-4 lg:order-2 lg:p-5 [@media(min-width:1024px)_and_(max-height:820px)]:p-4"
+                className="flex min-w-0 flex-col rounded-[20px] border border-black/[0.05] lg:min-h-0 bg-black/[0.025] p-3 sm:p-4 lg:order-2 lg:p-5 [@media(min-width:1024px)_and_(max-height:820px)]:p-4"
               >
                 <header className="flex h-8 items-center justify-between gap-3 pl-1">
                   <h2 id="needs-title" className="flex min-w-0 items-center gap-2 text-[15px] leading-[22px] font-semibold text-[var(--tx)]">
@@ -398,7 +404,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
                   <div ref={setDeckControls} className="flex flex-none items-center gap-0.5" />
                 </header>
 
-                <div className="mt-4 flex flex-1 flex-col [@media(max-height:820px)]:mt-3">
+                <div className="mt-4 flex min-h-0 flex-1 flex-col [@media(max-height:820px)]:mt-3">
                   {override === "error" ? (
                     <QueueMessage kind="error" onRetry={() => window.location.assign(window.location.pathname)} />
                   ) : (
@@ -409,14 +415,14 @@ export function Dashboard({ data }: { data: DashboardData }) {
                         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: [0.2, 0, 0, 1] } }}
                         exit={{ opacity: 0, transition: { duration: 0.15, ease: [0.4, 0, 1, 1] } }}
-                        className="flex flex-1 flex-col"
+                        className="flex min-h-0 flex-1 flex-col"
                       >
                         {allClear ? (
                           <AllClear answered={answered} />
                         ) : visible.length ? (
                           <NeedsDeck
                             stories={visible}
-                            onDecide={decide}
+                            onDecide={act}
                             onOpen={open}
                             jump={jump}
                             onSeeAll={() => openLocal({ kind: "needs" })}

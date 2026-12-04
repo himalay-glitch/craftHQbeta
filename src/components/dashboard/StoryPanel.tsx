@@ -12,7 +12,9 @@ import { Tip } from "./Tip";
 
 export type StoryAction =
   | { type: "accept" | "approve" | "defaults" | "restart" | "plan" | "cancel" }
-  | { type: "note"; text: string; intent: "changes" | "question" | "note" };
+  | { type: "note"; text: string; intent: "changes" | "question" | "note" }
+  /** One of the answers the agent offered to its question. */
+  | { type: "answer"; text: string };
 
 interface StoryPanelProps {
   story: Story;
@@ -26,7 +28,7 @@ type Composer = { intent: "changes" | "question" | "note"; send: string };
 type Secondary = (Composer & { label: string }) | { label: string; action: "cancel" };
 
 /** Buttons per group, worded as in the prototype: the primary on the right, at most one secondary. */
-const ACTIONS: Record<NeedKind, { primary?: { label: string; action: Exclude<StoryAction["type"], "note"> }; secondary?: Secondary }> = {
+const ACTIONS: Record<NeedKind, { primary?: { label: string; action: Exclude<StoryAction["type"], "note" | "answer"> }; secondary?: Secondary }> = {
   review: {
     primary: { label: "Accept · Done", action: "accept" },
     secondary: { label: "Ask for changes", intent: "changes", send: "Send changes" },
