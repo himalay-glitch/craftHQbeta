@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ChevronRight,
@@ -14,10 +13,9 @@ import {
 import type { NeedKind, StoryStatus } from "@/types/dashboard";
 import type { Segment } from "@/types/stories";
 import { BotAvatar } from "@/components/ask/BotAvatar";
-import { TEAM } from "@/components/ask/team";
-import ask from "@/components/ask/ask.module.css";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { isStalled, robotOf, type RobotRun } from "./estimate";
+import { TAP } from "./controls";
 import type { StoryBrief } from "./StoryDetails";
 import type { Turn } from "./StatusPicker";
 
@@ -34,16 +32,19 @@ import type { Turn } from "./StatusPicker";
 // greeting size, 34 px from 640 px (Shubham, 30 Nov: "make the big text bigger like Ask PM"), 28 px on phones so a long
 // story title doesn't run to five lines. §3.2 says Display 24 px: until DESIGN.md says otherwise in its own pull
 // request, this is a known difference on the demo branch. StoryPage decides when either shows; this only draws them.
+//
+// 4 Dec (Shubham: "this is too much on onboarding, make it minimal like Grok, Cursor, Claude Code"): a small PM face
+// instead of the floating render and its glow, no greeting line, and on a new story no explaining paragraph and no story
+// card: one question, a quiet way into the story, and the first steps as three small pills.
 
 const EASE_OUT = [0.2, 0, 0, 1] as const;
-const TITLE = "m-0 mt-1 text-[28px] leading-9 font-semibold tracking-[-0.025em] text-balance text-[var(--tx)] sm:text-[34px] sm:leading-10";
+const TITLE = "m-0 text-[28px] leading-9 font-semibold tracking-[-0.025em] text-balance text-[var(--tx)] sm:text-[34px] sm:leading-10";
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cta)]";
 /** The main action of a first-use moment: 40 px (DESIGN.md §3.3), CraftHQ blue. */
 const BTN_MAIN = `inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[var(--cta)] px-5 text-sm font-medium whitespace-nowrap text-white transition-colors duration-[120ms] hover:bg-[var(--cta-h)] active:translate-y-px ${FOCUS}`;
 const BTN_QUIET = `inline-flex h-10 items-center rounded-full px-3 text-sm font-medium text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/5 hover:text-[var(--tx)] ${FOCUS}`;
 const FRAME = "mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 py-6 text-center sm:px-6 sm:py-10";
 
-const partOfDay = (hour: number) => (hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening");
 const letter = (i: number) => String.fromCharCode(65 + i);
 
 type Part = { initial: { opacity: number; y?: number }; animate: { opacity: number; y: number; transition: object } };
@@ -58,24 +59,12 @@ function useParts() {
   });
 }
 
-/** The PM, as Ask PM shows it (its render over a soft glow, floating), then the greeting. */
-function Hello({ viewerFirst, part }: { viewerFirst: string; part: (i: number) => Part }) {
-  // Read once, when the welcome opens: the greeting doesn't change while you look at it.
-  const [hour] = useState(() => new Date().getHours());
+/** The PM's face, small and still: who is talking, nothing more (4 Dec: minimal, as Grok and Claude open with a mark). */
+function Hello({ part }: { part: (i: number) => Part }) {
   return (
-    <>
-      <motion.div {...part(0)} className={`relative ${ask.bob}`}>
-        <span
-          aria-hidden="true"
-          className="absolute inset-[-40%] rounded-full blur-2xl"
-          style={{ background: `radial-gradient(circle, ${TEAM.pm.tint} 0%, rgb(253 226 212 / 0.6) 45%, transparent 70%)` }}
-        />
-        <BotAvatar id="pm" size={96} bare animate className="overflow-visible!" />
-      </motion.div>
-      <motion.p {...part(1)} className="m-0 mt-5 text-base text-[var(--tx2)]">
-        Good {partOfDay(hour)}, {viewerFirst}
-      </motion.p>
-    </>
+    <motion.div {...part(0)}>
+      <BotAvatar id="pm" size={40} bare />
+    </motion.div>
   );
 }
 
@@ -139,11 +128,16 @@ function StoryQuote({ brief, mine, part, className, onOpen }: { brief: StoryBrie
 
 type StepKey = "plan" | "screens" | "details";
 
-const STEPS: { key: StepKey; icon: LucideIcon; title: string; text: string; recommended?: boolean }[] = [
-  { key: "plan", icon: ClipboardList, title: "Write the plan", text: "Asker turns the story into steps for you to approve", recommended: true },
+const STEPS: { key: StepKey; icon: LucideIcon; title: string; text: string; main?: boolean }[] = [
+  { key: "plan", icon: ClipboardList, title: "Write the plan", text: "Asker turns the story into steps for you to approve", main: true },
   { key: "screens", icon: ImagePlus, title: "Add screens", text: "Designs or screenshots for Builder to match" },
   { key: "details", icon: PencilLine, title: "Add details", text: "Who it’s for, and what done looks like" },
 ];
+
+/** A first step as a pill: writing the plan, the usual one, in the main colour; the others quiet. */
+const PILL = `${TAP} inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors duration-[120ms] pointer-coarse:h-11 ${FOCUS}`;
+const PILL_MAIN = "bg-[var(--cta)] text-white hover:bg-[var(--cta-h)]";
+const PILL_QUIET = "bg-white text-[var(--tx)] ring-1 ring-black/[0.08] hover:bg-hover";
 
 interface StoryWelcomeProps {
   brief: StoryBrief;
@@ -155,48 +149,35 @@ interface StoryWelcomeProps {
   onReadStory: () => void;
 }
 
-export function StoryWelcome({ brief, viewerFirst, mine, onStep, onReadStory }: StoryWelcomeProps) {
+export function StoryWelcome({ onStep, onReadStory }: StoryWelcomeProps) {
   const part = useParts();
-  const ownerFirst = brief.owner?.split(" ")[0];
-  const whose = mine ? "your story" : ownerFirst ? `${ownerFirst}’s story` : "this story";
 
   return (
     <div className={FRAME}>
-      <Hello viewerFirst={viewerFirst} part={part} />
-      <motion.h2 {...part(2)} className={TITLE}>
+      <Hello part={part} />
+      <motion.h2 {...part(1)} className={`${TITLE} mt-4`}>
         Ready to plan this story?
       </motion.h2>
-      <motion.p {...part(3)} className="m-0 mt-2 max-w-md text-sm text-pretty text-[var(--tx2)]">
-        I’m the PM, and I’ve read {whose}. A plan comes first. You approve it, then Builder builds it and Checker checks it.
-      </motion.p>
+      {/* The story itself is a click away (Story details), rather than quoted here. */}
+      <motion.button
+        {...part(2)}
+        type="button"
+        onClick={onReadStory}
+        className={`${TAP} mt-2 inline-flex min-h-6 items-center gap-0.5 rounded-[4px] text-sm text-[var(--tx2)] transition-colors duration-[120ms] hover:text-[var(--tx)] ${FOCUS}`}
+      >
+        Read the story
+        <ChevronRight aria-hidden="true" size={14} strokeWidth={1.75} />
+      </motion.button>
 
-      <StoryQuote part={part(4)} brief={brief} mine={mine} onOpen={onReadStory} className="mt-5 sm:mt-7" />
-
-      {/* The first steps. Writing the plan is the usual one, so it says so, as a decision's recommended option does. */}
-      <motion.ul {...part(5)} aria-label="First steps" className="m-0 mt-3 grid w-full list-none grid-cols-1 gap-2 p-0 sm:grid-cols-3">
+      {/* The first steps, names only; what each does is in its tooltip. */}
+      <motion.ul {...part(3)} aria-label="First steps" className="m-0 mt-7 flex list-none flex-wrap justify-center gap-2 p-0">
         {STEPS.map((s) => {
           const Icon = s.icon;
           return (
-            <li key={s.key} className="flex">
-              <button
-                type="button"
-                onClick={() => onStep(s.key)}
-                className={`flex w-full items-center gap-3 rounded-[18px] bg-white p-3.5 text-left ring-1 ring-black/[0.08] transition-colors duration-[120ms] hover:bg-hover sm:flex-col sm:items-start sm:gap-4 sm:p-4 ${FOCUS}`}
-              >
-                <span className="flex flex-none items-center justify-between sm:self-stretch">
-                  <Icon aria-hidden="true" size={18} strokeWidth={1.75} className="text-[var(--tx2)]" />
-                  {s.recommended && (
-                    <span className="hidden h-5 items-center rounded-full bg-field px-2 text-xs font-medium text-[var(--tx)] sm:inline-flex">Recommended</span>
-                  )}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2 text-sm font-semibold text-[var(--tx)]">
-                    {s.title}
-                    {/* Phones: the tag sits beside the name, as the row has no top line. */}
-                    {s.recommended && <span className="inline-flex h-5 items-center rounded-full bg-field px-2 text-xs font-medium sm:hidden">Recommended</span>}
-                  </span>
-                  <span className="mt-0.5 block text-xs text-pretty text-[var(--tx2)]">{s.text}</span>
-                </span>
+            <li key={s.key}>
+              <button type="button" title={s.text} onClick={() => onStep(s.key)} className={`${PILL} ${s.main ? PILL_MAIN : PILL_QUIET}`}>
+                <Icon aria-hidden="true" size={16} strokeWidth={1.75} />
+                {s.title}
               </button>
             </li>
           );
@@ -318,7 +299,7 @@ function sayFor(p: StoryVisitWelcomeProps): Said {
 }
 
 export function StoryVisitWelcome(props: StoryVisitWelcomeProps) {
-  const { brief, viewerFirst, mine, onOpen, onReadStory } = props;
+  const { brief, mine, onOpen, onReadStory } = props;
   const part = useParts();
   const said = sayFor(props);
   const card = said.card;
@@ -326,8 +307,8 @@ export function StoryVisitWelcome(props: StoryVisitWelcomeProps) {
 
   return (
     <div className={FRAME}>
-      <Hello viewerFirst={viewerFirst} part={part} />
-      <motion.h2 {...part(2)} className={TITLE}>
+      <Hello part={part} />
+      <motion.h2 {...part(1)} className={`${TITLE} mt-4`}>
         {brief.title} {said.phrase}
       </motion.h2>
       <motion.p {...part(3)} className="m-0 mt-2 max-w-md text-sm text-pretty text-[var(--tx2)]">

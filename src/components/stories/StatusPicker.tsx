@@ -122,7 +122,7 @@ const THEY_DO: Partial<Record<NeedKind, string>> = {
  * and very intuitive). A robot's phase in the chat's own words (LIVE_WORDS); your turn says what to do; a teammate's
  * says who. It wraps rather than being cut short.
  */
-function lineOf(status: Status, need: NeedKind | undefined, turn: Turn, run: RobotRun | undefined, detail: string | undefined, merger: string, questions: number): string | undefined {
+function lineOf(status: Status, need: NeedKind | undefined, turn: Turn, run: RobotRun | undefined, detail: string | undefined, merger: string, questions: number, todo?: string): string | undefined {
   if (status === "cancelled") return "Nothing more will happen";
   if (turn.kind === "stuck") return "Stopped";
   // How it ended: "Merged into main", "Closed, not merged", "Nothing to merge".
@@ -131,6 +131,7 @@ function lineOf(status: Status, need: NeedKind | undefined, turn: Turn, run: Rob
   if (status === "in_progress") return run?.phase ? LIVE_WORDS[run.phase] : "Builder is building it";
   if (turn.kind === "working") return status === "new" || status === "planning" ? "Asker is writing the plan" : (detail ?? "The robots are on it");
   if (turn.kind === "you") {
+    if (todo) return `Your turn: ${todo}`;
     if (need === "decision") return `Your turn: answer ${questions > 1 ? `${questions} questions` : "the question"}`;
     if (!need && status === "pull_request") return "Your turn: merge it on GitHub";
     return `Your turn: ${(need && TO_DO[need]) ?? "take a look"}`;
@@ -151,7 +152,7 @@ type Spot = ColumnKey | "cancel";
 /** The chip each move a person can make belongs to. In review has none: the robots move a story there. */
 const SPOT: Record<StatusMove, Spot> = { planning: "planning", approved: "building", pull_request: "pr", done: "done", close: "done", cancelled: "cancel" };
 
-/** What a move does, in the words of the status guide: a chip's tooltip. */
+/** What a move does, in the words of the statuses guide (/docs): a Move to name's tooltip, and Restart's. */
 function moveSays(m: MoveOption, from: Status, merger: string): string {
   switch (m.move) {
     case "planning":
@@ -179,6 +180,9 @@ interface StatusPickerProps {
   status: Status;
   need?: NeedKind;
   turn: Turn;
+  /** What your turn is for, when it isn't the need's usual step (a conflict with main found on Create pull request):
+   *  the end of "Your turn: …", in the same words as the card in the chat. */
+  todo?: string;
   /** What's under way right now: "PR #259 · Ready to merge", "Builder is making the change". */
   detail?: string;
   /** The robots' run under way, or the queue: for a rough idea of how long they still need. */
@@ -198,13 +202,11 @@ interface StatusPickerProps {
   merger: string;
   /** Runs a move; the reason comes back when it was refused (a teammate changed the story first). */
   onMove: (move: StatusMove) => string | undefined;
-  /** Opens "How statuses work". */
-  onGuide: () => void;
   /** From 1024 px: a white box of its own that folds, named Status. In the Status tab the tab already says it. */
   boxed?: boolean;
 }
 
-export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves, suggested, suggestedLabel, locked, questions = 0, merger, onMove, onGuide, boxed }: StatusPickerProps) {
+export function StatusPicker({ status, need, turn, todo, detail, robotRun, dot, moves, suggested, suggestedLabel, locked, questions = 0, merger, onMove, boxed }: StatusPickerProps) {
   const [refused, setRefused] = useState<string | null>(null);
   const reduce = Boolean(useReducedMotion());
   // Words fade through: the old ones are gone before the new ones start, so the two never sit on top of each other.
@@ -254,7 +256,7 @@ export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves,
   const now = stalled ? { ...base, owner: "you" as Owner, who: `${robotOf(robotRun?.phase)} stalled` } : base;
   const look = OWNER[now.owner];
   // The top line: who has it and what they're doing; a stalled run keeps its own ("Builder stalled").
-  const line = stalled ? now.who : lineOf(status, need, turn, robotRun, detail, merger, questions);
+  const line = stalled ? now.who : lineOf(status, need, turn, robotRun, detail, merger, questions, todo);
   // The moves you can make by hand, all but Cancel (it's in ⋯); none while a robot holds the story. Next steps first, in
   // order, then the ways back, nearest first.
   const stageOf = (m: MoveOption) => COLUMNS.findIndex((c) => c.key === SPOT[m.move]);
@@ -430,14 +432,6 @@ export function StatusPicker({ status, need, turn, detail, robotRun, dot, moves,
           </motion.p>
         )}
       </AnimatePresence>
-
-      <button
-        type="button"
-        onClick={onGuide}
-        className={`${TAP} mt-3 inline-flex min-h-6 items-center self-start rounded-[4px] text-xs font-medium whitespace-nowrap text-[var(--tx2)] underline decoration-black/20 underline-offset-2 hover:text-[var(--tx)]`}
-      >
-        How statuses work
-      </button>
       </SmoothHeight>
     </PanelSection>
   );

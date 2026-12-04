@@ -105,7 +105,7 @@ export function autoMove(g: Gate): AutoMove {
     case "review":
       return { go: "createPr", would: g.prOpen ? `update pull request #${g.prNo}` : "create the pull request" };
     case "conflict":
-      return { go: "settle", would: "keep both sides, run the checks again and create the pull request" };
+      return { go: "settle", would: "resolve the conflict keeping both sides, rebuild it, run the checks again and create the pull request" };
     case "stopped":
       return g.retried ? { stop: "the build stopped again after one more try" } : { go: "retry", would: "try the build once more" };
     case "blocked":

@@ -1,5 +1,6 @@
 import { dashboardData } from "@/pages/dashboard/_sample-data";
 import type { StoriesData, StoryItem } from "@/types/stories";
+import { DEMO_STORY } from "@/components/stories/journey";
 
 // The dashboard's sample stories, so both pages show the same project, until this page talks to the
 // CraftHQ API (GET /api/stories). The finished ones below are placeholders so the Done group can be
@@ -148,7 +149,8 @@ export const storiesData: StoriesData = {
   project: dashboardData.project,
   viewer: dashboardData.viewer,
   people: [...dashboardData.people, ...teammates],
-  stories: [...dashboardData.stories.map((st) => ({ ...st, ...working[st.id] })), ...finished],
+  // hq-100, the demo story (Shubham, 2 Dec): new on the board, and everything a story can do on its page (journey.ts).
+  stories: [...dashboardData.stories.map((st) => ({ ...st, ...working[st.id] })), ...finished, DEMO_STORY],
   nextStoryId: dashboardData.nextStoryId,
   merger: MERGER,
 };

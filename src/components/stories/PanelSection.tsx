@@ -1,16 +1,17 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { Activity, ChevronDown, FileText, GitPullRequest, History, MonitorPlay, Paperclip, Stamp, type LucideIcon } from "lucide-react";
 import { Collapse } from "./Collapse";
 
 /** Each box's mark beside its name, so the column reads at a glance even folded (Shubham, 30 Nov: "they can easily
  *  catch where is what"). Coloured only where the colour means something (DESIGN.md §2.7): the pages are the Asker's
- *  work (blue), the preview the Builder's (orange), the pull request sits on GitHub's dark; the rest stay neutral. */
+ *  work (blue), the preview the Builder's (orange); the rest stay a faint neutral, the pull request too (Shubham, 4 Dec: its
+ *  black tile stood out against the faint ones). */
 const MARK: Record<string, { icon: LucideIcon; tile: string }> = {
   status: { icon: Activity, tile: "bg-field text-[var(--tx)]" },
   decisions: { icon: Stamp, tile: "bg-field text-[var(--tx)]" },
   pages: { icon: FileText, tile: "bg-bot-asker-bg text-bot-asker" },
   preview: { icon: MonitorPlay, tile: "bg-bot-builder-bg text-bot-builder" },
-  pr: { icon: GitPullRequest, tile: "bg-[#141416] text-white" },
+  pr: { icon: GitPullRequest, tile: "bg-field text-[var(--tx)]" },
   files: { icon: Paperclip, tile: "bg-field text-[var(--tx)]" },
   history: { icon: History, tile: "bg-field text-[var(--tx)]" },
 };
@@ -21,66 +22,85 @@ const MARK: Record<string, { icon: LucideIcon; tile: string }> = {
 // icon"); all but Status, which is always open (30 Nov). Below 1024 px the same sections sit inside the tabs (the tablet's corner card, the phone's fold) as plain
 // parts, always open, since a tab already shows one thing at a time.
 
-/** What someone opened or folded, kept in this browser, so it stays that way on every story. */
-const KEY = "crafthq:story-sections";
+/** Which boxes are open (Shubham, 2 Dec: "open the right side [boxes] only when the activities are going on … it will
+ *  open the panel when the activity is going, and then it will close when it's done"). Status is always open, with no
+ *  fold (30 Nov: "status are always open"). Every other box is folded, a title row each (27 Nov: "by default show them
+ *  all collapsed"), opens by itself while something is going on in it (a page being written, a build, a preview
+ *  running, something waiting on you, a pull request waiting to be merged) and folds again once that's done. Nothing
+ *  carries over from one story to the next (until 2 Dec your opens and folds did, which kept boxes open with nothing
+ *  going on in them): each story opens what's going on in it. */
 type Choices = Record<string, boolean>;
 const NONE: Choices = {};
-/** Two layers: `kept`, your own opens and folds, saved; and `now`, what changed on this page: your clicks, and what
- *  opened for you (a task started in it, or something led into it). `now` isn't saved, so a box opened for you doesn't
- *  stay open on every other story; each story opens what's going on in it. */
 interface Folds {
-  kept: Choices;
-  now: Choices;
+  /** Your own clicks on a box's name, and what leads into a box ("Read more in the plan" leads to Pages): open or
+   *  folded until you leave the page, whatever starts or ends in it. */
+  mine: Choices;
+  /** Opened for a job asked for in the chat (a preview, a page): open until that job is done. */
+  asked: Choices;
+  /** What was going on in it has just ended: open a moment longer, so you see how it ended, then folded. */
+  ended: Choices;
 }
-const EMPTY: Folds = { kept: NONE, now: NONE };
-let folds: Folds | null = null;
+const EMPTY: Folds = { mine: NONE, asked: NONE, ended: NONE };
+let folds = EMPTY;
 const listeners = new Set<() => void>();
 
-/** Status is always open, with no fold (Shubham, 30 Nov: "status are always open"). The rest start folded, a title row
- *  each (27 Nov: "by default show them all collapsed"), and open by themselves while a task is going on in them (30 Nov:
- *  "whatever task are going on, open them at that time"): already open when the page opens on one, and opened the
- *  moment one starts. */
-const alwaysOpen = (id: string) => id === "status";
-const isOpen = (f: Folds, id: string, busyAtLoad: boolean) => alwaysOpen(id) || (f.now[id] ?? (busyAtLoad || (f.kept[id] ?? false)));
+/** That moment, before a box folds once what was going on in it is done. */
+const LINGER_MS = 1200;
 
-function read(): Choices {
-  try {
-    const saved: unknown = JSON.parse(window.localStorage.getItem(KEY) ?? "{}");
-    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return NONE;
-    return Object.fromEntries(Object.entries(saved).filter((e): e is [string, boolean] => typeof e[1] === "boolean"));
-  } catch {
-    return NONE; // storage blocked or not JSON: the defaults
-  }
-}
-const snapshot = () => (folds ??= { kept: read(), now: NONE });
+const alwaysOpen = (id: string) => id === "status";
+const isOpen = (f: Folds, id: string, busy: boolean) => alwaysOpen(id) || (f.mine[id] ?? (busy || Boolean(f.asked[id] || f.ended[id])));
+
+const snapshot = () => folds;
 const subscribe = (fn: () => void) => {
   listeners.add(fn);
   return () => {
     listeners.delete(fn);
   };
 };
-function update(next: Folds, keep: boolean) {
-  folds = next;
-  if (keep) {
-    try {
-      window.localStorage.setItem(KEY, JSON.stringify(next.kept));
-    } catch {
-      // Storage blocked: it holds until the page is left, nothing else.
-    }
-  }
+function update(next: Partial<Folds>) {
+  folds = { ...folds, ...next };
   listeners.forEach((fn) => fn());
 }
-/** Your own click on a box's title: kept, so it stays that way on every story. */
-function toggle(id: string, open: boolean) {
-  const f = snapshot();
-  update({ kept: { ...f.kept, [id]: !open }, now: { ...f.now, [id]: !open } }, true);
+/** `c` without `id`. */
+function drop(c: Choices, id: string): Choices {
+  if (!(id in c)) return c;
+  const rest = { ...c };
+  delete rest[id];
+  return rest;
 }
 
-/** Opens a box for you, on this page only: a task starting in it, or something that leads into it ("Read more in the
- *  plan" leads to Pages; a preview asked for in the chat starts in Preview). */
+/** Your click on a box's name: open or folded until you leave the page. */
+function toggle(id: string, open: boolean) {
+  update({ mine: { ...folds.mine, [id]: !open }, asked: drop(folds.asked, id), ended: drop(folds.ended, id) });
+}
+
+/** Opens a box until you leave the page: something that leads into it ("Read more in the plan" leads to Pages). */
 export function openSection(id: string) {
-  const f = snapshot();
-  if (f.now[id] !== true) update({ ...f, now: { ...f.now, [id]: true } }, false);
+  if (folds.mine[id] !== true) update({ mine: { ...folds.mine, [id]: true } });
+}
+
+/** Opens a box for a job asked for in the chat (a preview, a page): it folds again once the job is done, like anything
+ *  else going on in it. A fold of yours gives way, since you've just asked for what's in it. */
+export function openForJob(id: string) {
+  if (folds.asked[id] && folds.mine[id] !== false) return;
+  update({ mine: folds.mine[id] === false ? drop(folds.mine, id) : folds.mine, asked: { ...folds.asked, [id]: true } });
+}
+
+/** Something new going on in a box (a task starts, or what's under way turns to you): a fold of yours gives way. */
+function started(id: string) {
+  if (folds.mine[id] === false || folds.ended[id]) update({ mine: folds.mine[id] === false ? drop(folds.mine, id) : folds.mine, ended: drop(folds.ended, id) });
+}
+
+/** What was going on in a box is done. Open only for that, it stays open a moment (`ended`), then folds; opened or
+ *  folded by you, it stays as you left it. */
+function finished(id: string) {
+  if (!(id in folds.mine)) {
+    if (!folds.ended[id]) update({ asked: drop(folds.asked, id), ended: { ...folds.ended, [id]: true } });
+  } else if (folds.asked[id]) update({ asked: drop(folds.asked, id) });
+}
+
+function foldEnded(id: string) {
+  if (folds.ended[id]) update({ ended: drop(folds.ended, id) });
 }
 
 interface PanelSectionProps {
@@ -94,7 +114,8 @@ interface PanelSectionProps {
   /** In the title row only while it's folded: what it would say, in a few words, so folding hides nothing important. */
   summary?: ReactNode;
   /** What's going on in it, in a few words ("In progress", "Waiting on you", "Stopped"), or nothing. From 1024 px the box
-   *  opens by itself whenever this becomes something new, so a task that starts, or turns to you, is in view. */
+   *  is open while this says something (it opens the moment it starts, or turns to you) and folds a moment after it
+   *  goes back to nothing. */
   going?: string;
   /** From 1024 px: a white box that folds. Otherwise a plain part inside a tab, always open. */
   boxed?: boolean;
@@ -109,18 +130,46 @@ const HEAD = "m-0 flex min-w-0 items-center gap-1.5 text-sm font-semibold text-[
 
 export function PanelSection({ id, title, count, extra, summary, going, boxed = false, titleHidden = false, children }: PanelSectionProps) {
   const bodyId = useId();
-  // Something going on when it first appeared: open from the start, rather than growing open as the page settles.
-  const [busyAtLoad] = useState(Boolean(going));
-  // The defaults until the browser says otherwise, so the server's page and the first paint agree.
-  const open = isOpen(useSyncExternalStore(subscribe, snapshot, () => EMPTY), id, busyAtLoad);
-  // Something new going on in it while you're here (a task starts, or what's under way turns to you) opens it, at that
-  // moment. It doesn't fold when the task ends (what it made is what you'd look at next), and a fold of yours holds until
-  // the next change.
+  const box = useRef<HTMLElement>(null);
+  // The server's page has only what's going on open, as the first paint does.
+  const f = useSyncExternalStore(subscribe, snapshot, () => EMPTY);
+  const open = isOpen(f, id, Boolean(going));
+  // What's going on in it, as it changes while you're here: something new opens it (a fold of yours gives way), and its
+  // end folds it again, a moment later.
   const was = useRef(going);
   useEffect(() => {
-    if (going && going !== was.current) openSection(id);
+    const before = was.current;
     was.current = going;
+    if (going === before) return;
+    if (going) started(id);
+    else finished(id);
   }, [going, id]);
+  // That moment: long enough to see how it ended, and held while you point at the box or work in it (a control you've
+  // just used, words you're reading), so nothing folds away under you. A touch screen has no pointer resting on it, so
+  // there only working in it holds it.
+  const ending = boxed && Boolean(f.ended[id]);
+  useEffect(() => {
+    const el = box.current;
+    if (!ending || !el) return;
+    const canHover = window.matchMedia("(hover: hover)").matches;
+    const held = () => (canHover && el.matches(":hover")) || el.contains(document.activeElement);
+    let timer = 0;
+    const foldSoon = (ms: number) => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (!held()) foldEnded(id);
+      }, ms);
+    };
+    const left = () => foldSoon(400);
+    foldSoon(LINGER_MS);
+    el.addEventListener("pointerleave", left);
+    el.addEventListener("focusout", left);
+    return () => {
+      window.clearTimeout(timer);
+      el.removeEventListener("pointerleave", left);
+      el.removeEventListener("focusout", left);
+    };
+  }, [ending, id]);
   const fixed = alwaysOpen(id);
   const name = (
     <>
@@ -150,7 +199,7 @@ export function PanelSection({ id, title, count, extra, summary, going, boxed = 
   // with the gap between boxes, already sets each apart. DESIGN.md §3.5: separate with one method at a time, never all
   // three. A line stays only where white sits on white or floats over the page (decision cards, menus, dialogs).
   return (
-    <section id={`story-box-${id}`} aria-label={title} className="flex flex-none flex-col rounded-[24px] bg-white p-4">
+    <section ref={box} id={`story-box-${id}`} aria-label={title} className="flex flex-none flex-col rounded-[24px] bg-white p-4">
       {/* The whole title row folds and opens it, the arrow included: the name is the button, stretched over the row
           (`after:`, above the arrow: a turned icon would otherwise sit on top of it and swallow the click), so a badge in
           the row stays a button of its own, above that. */}

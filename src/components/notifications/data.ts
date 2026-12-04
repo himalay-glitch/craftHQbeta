@@ -21,7 +21,7 @@ export const NOTICES: Notice[] = [
   { id: "review-43", storyId: 43, from: { kind: "bot", id: "tester" }, text: ["", "Creation flow revision", " passed every check and is ready for your review"], when: "just now", action: "Review" },
   { id: "review-33", storyId: 33, from: { kind: "bot", id: "tester" }, text: ["", "Event Discuss tab: posts, replies and likes", " is ready for your review"], when: "just now", action: "Review" },
   { id: "review-52", storyId: 52, from: { kind: "bot", id: "tester" }, text: ["", "Explore: discovery (search + browse, list + map)", " is ready for your review"], when: "2m ago", action: "Review" },
-  { id: "conflict-26", storyId: 26, from: { kind: "bot", id: "pm" }, text: ["Deepak’s hq-25 merged and changes the same lines as ", "Home feed states: loading, empty, error, offline", ". It’s settled when you create the pull request"], when: "20m ago", action: "Review" },
+  { id: "conflict-26", storyId: 26, from: { kind: "bot", id: "pm" }, text: ["Deepak’s hq-25 merged and changes the same lines as ", "Home feed states: loading, empty, error, offline", ". It’s resolved when you create the pull request"], when: "20m ago", action: "Review" },
   { id: "quiet-54", storyId: 54, from: { kind: "bot", id: "pm" }, text: ["", "Your calendar: see your upcoming plans", " has stalled: no word from its run for 41 min"], when: "31m ago", action: "Open" },
   { id: "stuck-21", storyId: 21, from: { kind: "bot", id: "debugger" }, text: ["", "Test story", " is stuck: its preview couldn’t start"], when: "1h ago", action: "Open" },
   { id: "question-28", storyId: 28, from: { kind: "bot", id: "pm" }, text: ["The PM needs a decision on ", "Create a login screen", ": what it should add"], when: "1h ago", action: "Answer" },

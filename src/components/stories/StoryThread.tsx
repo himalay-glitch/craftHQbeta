@@ -290,7 +290,7 @@ const STAGE_OF: Record<string, ColumnKey> = { Planning: "planning", Approved: "b
 /** The main button's icon, by what it does. */
 function actionIcon(label: string): ReactNode {
   const icon = { "aria-hidden": true, size: 16, strokeWidth: 1.75 } as const;
-  if (/^Settle/.test(label)) return <GitMerge {...icon} />;
+  if (/^Settle|^Resolve conflict/.test(label)) return <GitMerge {...icon} />;
   if (/pull request/i.test(label)) return <GitPullRequest {...icon} />;
   if (/^Approve/.test(label)) return <Check {...icon} />;
   if (/^Try again/.test(label)) return <RotateCcw {...icon} />;

@@ -10,6 +10,9 @@ import { Tip } from "@/components/dashboard/Tip";
 import { Toast } from "@/components/dashboard/Toast";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { anyWorking, buildActivity, DEVICE_NAME, livePreview, mainDetail, PR_DETAIL, restoreActivity, taskFor, type Task } from "./activity";
+import { CodeRows, codeRowsOf, codeSignal } from "./StoryActivity";
+import { DEMO_ID, DEMO_MERGES, DEMO_NOTES, DEMO_QUESTION, JOURNEY, say as words } from "./journey";
+import { JourneyDemo } from "./JourneyDemo";
 import { ActivitySummary } from "./ActivitySummary";
 import chat from "./chat.module.css";
 import { CancelStoryDialog } from "./CancelStoryDialog";
@@ -28,15 +31,14 @@ import { ActivityCorner } from "./ActivityCorner";
 import { StoryRail } from "./StoryRail";
 import { PullRequestBox, type PrState, type SetPrState } from "./PullRequestBox";
 import { StoryDetails, storyCardFor, type StoryBrief } from "./StoryDetails";
-import { StatusGuide } from "./StatusGuide";
 import { StatusPicker, type Turn } from "./StatusPicker";
 import { robotOf, STALL_MINUTES, type RobotRun } from "./estimate";
-import { useStoryMode } from "@/components/mode/mode";
+import { pickMode, setMode, setStoryMode, useStoryMode } from "@/components/mode/mode";
 import { AUTO_BEAT_MS, AUTO_BY, autoMove, gateId, gateOf, type AutoChange, type AutoLine } from "./auto";
-import { addDecision, decisionsFrom, removeDecision, useSavedDecisions } from "./decisions";
+import { addDecision, clearDecisions, decisionsFrom, plainText, removeDecision, useSavedDecisions } from "./decisions";
 import { StoryDecisions } from "./StoryDecisions";
 import { HistoryList } from "./StoryHistory";
-import { openSection, PanelSection } from "./PanelSection";
+import { openForJob, openSection, PanelSection } from "./PanelSection";
 import { PanelTabs, type PanelTab } from "./PanelTabs";
 import { useIsWide } from "./hooks";
 import type { ChatFile } from "./StoryMore";
@@ -181,6 +183,15 @@ const HANDOFF: Partial<Record<NeedKind, { to: string; until: string }>> = {
 
 /** The island for /stories/hq-N: renders only in the browser, so created stories can be read from storage. */
 export function StoryPage({ data }: { data: StoryPageData }) {
+  // The demo story starts fresh on every visit (journey.ts): nothing saved from the last run (cleared before the page
+  // reads it, so nothing flashes), and on Manual, since on Auto the PM would take the steps the demo shows you taking.
+  const demo = data.storyId === DEMO_ID;
+  useState(() => {
+    if (demo) clearDecisions(DEMO_ID);
+  });
+  useEffect(() => {
+    if (demo) resetJourney(DEMO_ID);
+  }, [demo]);
   const story = data.story ?? findCreated(data.storyId);
   if (!story) {
     return (
@@ -194,6 +205,13 @@ export function StoryPage({ data }: { data: StoryPageData }) {
     );
   }
   return <StoryView story={story} data={data} />;
+}
+
+/** The demo story's leftovers from a last run: its saved decisions, its own mode, and Auto. */
+function resetJourney(storyId: number) {
+  clearDecisions(storyId);
+  setStoryMode(storyId, null);
+  setMode("manual");
 }
 
 function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
@@ -262,6 +280,17 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
   const [confirmCancel, setConfirmCancel] = useState(false);
   // Story details: the whole story as it was written, to read (Shubham, 26 Nov).
   const [detailsOpen, setDetailsOpen] = useState(false);
+  // hq-100's demo (journey.ts): which of its steps happened with the page's own controls, which it played itself.
+  const journey = story.id === DEMO_ID;
+  const [seen, setSeen] = useState<{ details?: boolean; readMore?: boolean; preview?: boolean; app?: boolean }>({});
+  const [played, setPlayed] = useState<string[]>([]);
+  const mark = (k: keyof typeof seen) => {
+    if (journey) setSeen((x) => (x[k] ? x : { ...x, [k]: true }));
+  };
+  const openDetails = () => {
+    setDetailsOpen(true);
+    mark("details");
+  };
   // "Add details" in the welcome: the empty box asks for them in its own words until the chat starts.
   const [detailsAsked, setDetailsAsked] = useState(false);
   // The first time this person opens a story that already has a conversation (Shubham, 30 Nov: "on every story"), the
@@ -285,8 +314,6 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
   }, [look.first, story.id]);
   // Where the chat opens when a welcome hands over: read once, as the chat appears.
   const openTo = useRef<"latest" | "start" | null>(null);
-  // "How statuses work", from the Status box (or the Status tab below 1024 px).
-  const [guideOpen, setGuideOpen] = useState(false);
   // The right-hand side's tab (Shubham, 26 Nov), from ?tab= so a link opens the same one; Status when there's none.
   const [tab, setTab] = useState<PanelTab>(() => {
     const t = new URLSearchParams(window.location.search).get("tab");
@@ -391,6 +418,8 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     if (job === "verifying") return { dot: "bg-[var(--tx)]", detail: "Verifying" };
     if (autoGoes) return { dot: "bg-[var(--tx)]", detail: "PM is deciding" };
     if (state.need === "stuck") return { dot: "bg-[#b91c1c]", detail: "Stopped" };
+    // The robots at work on a story that's yours (resolving a conflict, comparing with main): what they're doing first.
+    if (busy?.kind === "working" && isYours(state)) return { dot: "bg-[var(--tx)]", detail: busy.label };
     if (isYours(state)) return { dot: "bg-[#d97706]", turn: "Waiting on you" };
     if (state.need) return { dot: "bg-[var(--tx2)]", turn: `Waiting on ${state.waitingOn}` };
     if (state.status === "approved") return { dot: "bg-[var(--tx2)]", detail: "Queued" };
@@ -414,7 +443,11 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
         ? "Checker is verifying; you can change this when it finishes."
         : handedTo
           ? `It’s with ${handedTo.name}; take it back to change it.`
-          : undefined;
+          : // Any other robot job (bringing in main, sending to GitHub, comparing with main): a move or "Update PR" now
+            // would stop it halfway (2 Dec: "Update PR" pressed while the PM brought in main left the story stuck).
+            busy?.kind === "working"
+            ? "You can change this when the robots finish this round."
+            : undefined;
   // Once the stage moves, the facts follow it, but the story's own checks count stays.
   const moved = buildFacts({ ...story, ...state }, ownerName);
   const facts = !changed
@@ -496,6 +529,12 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     timers.current.splice(0).forEach((t) => window.clearTimeout(t));
     setBusy(null);
     setJob(null);
+    // A main update's steps were among those timers: it's over too, so the next one isn't refused as "already under
+    // way", and the pull request isn't left saying it's being updated.
+    if (updatingMain.current) {
+      updatingMain.current = false;
+      setPrMerge((m) => (m === "updating" || m === "checks" || m === "conflict" ? "ready" : m));
+    }
   };
   const add = (...more: ThreadEntry[]) => {
     const ts = Date.now();
@@ -542,6 +581,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
       const it = activity.find((x) => x.id === id);
       const where = d ?? it?.device ?? "web";
       const app = it?.scope === "app";
+      mark(app ? "app" : "preview");
       const other = activity.find((x) => x.kind === "preview" && x.id !== id && (x.run === "on" || x.run === "starting"));
       if (other) {
         window.clearTimeout(previewTimers.current.get(other.id));
@@ -601,6 +641,27 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     const verifyId = nextId("act");
     const updating = pr === "open";
     const phases = BUILD_PHASES;
+    // The demo story's first rebuild after its pull request exists stops at the screen check, as a build does when its
+    // preview machine is taken back, so Stopped and Try again can be shown (journey.ts).
+    const stops = journey && updating && !entries.some((e) => e.kind === "stage" && e.text.startsWith("Builder stopped"));
+    /** The preview machine was taken back mid-build: nothing more runs, and the story waits on a person to try again. */
+    const stop = () => {
+      stopAgent();
+      patch(buildId, { state: "failed", detail: "Stopped: the preview machine was taken back" });
+      patch(shotsId, { state: "failed", detail: "Stopped with the build" });
+      log({ kind: "preview", title: "Preview · Web", device: "web", state: "failed", detail: "Couldn’t start: the machine was reclaimed" });
+      add({ kind: "stage", id: nextId("stage"), at: "Just now", text: "Builder stopped · the preview machine was taken back before it started" });
+      move({ status: "approved", need: "stuck", waitingOn: "You" });
+      post({
+        report: {
+          outcome: "The build stopped. The preview machine was taken back before Builder could look at the screens.",
+          means: `Nothing is lost: your change is in the story, and pull request #${prNo} still has the version before it.`,
+          next: "Try again for a new build from the story as it is now.",
+        },
+        run: phases.slice(0, 3),
+      });
+      say("The build stopped: the preview couldn’t start.");
+    };
     const of = phases.length;
     // Where each phase starts, after the pick-up.
     const starts = phases.map((_, i) => phases.slice(0, i).reduce((t, p) => t + p.ms, 0));
@@ -611,6 +672,12 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     const enter = (i: number) => setBusy({ kind: "working", label: LIVE_WORDS[phases[i].key], phase: phases[i].key, step: i + 1, of, since });
 
     stopPreviews("Stopped for the new build");
+    // What failed in the last build (a preview that couldn't start, screens it stopped checking) isn't this build's:
+    // it goes, so Preview doesn't say "Couldn’t start" while Builder is building again.
+    setActivity((a) => a.filter((x) => !(x.state === "failed" && (x.kind === "screenshots" || (x.kind === "preview" && x.scope !== "app")))));
+    // An open pull request keeps the version before this build until someone updates it from the review.
+    const openPr = updating ? activity.find((x) => x.kind === "pr")?.id : undefined;
+    if (openPr) patch(openPr, { state: "done", detail: "Keeps the version before this until it’s updated" });
     notesDuringJob.current = 0;
     // Approving puts it in Building, queued; a rebuild that's already there doesn't move.
     const from = columnLabel(state.status);
@@ -636,6 +703,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
       "ui-check": () => {
         patch(buildId, { progress: { done: 2, total: 4 }, detail: PHASE_LABEL["ui-check"] });
         log({ id: shotsId, kind: "screenshots", title: "Screenshots · Web", device: "web", state: "working", detail: "Looking at the screens" });
+        if (stops) later(1800, stop);
       },
       review: () => {
         patch(shotsId, { state: "done", detail: "3 screens checked", count: 3 });
@@ -658,9 +726,12 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     later(end, () => {
       patch(verifyId, { state: "done", detail: "Passed · does what the story asks" });
       add({ kind: "stage", id: nextId("stage"), at: "Just now", text: "Verified by Checker · it does what the story asks" });
-      // A pull request that's already open gets the new build too, and waits for the story to be reviewed again.
-      if (updating) log({ kind: "pr", title: `Pull request #${prNo}`, state: "done", detail: "Updated with the new build · review it again" });
+      // A pull request that's already open keeps the version before this one until someone updates it from the review,
+      // as the report says (until 2 Dec this line said it was updated already).
+      if (updating) log({ kind: "pr", title: `Pull request #${prNo}`, state: "done", detail: "Has the version before this · update it from the review" });
       log({ kind: "preview", title: "Preview · Web", device: "web", run: "off", state: "done", detail: "Ready to try" });
+      // Where the branch stands against main, from the first build on, as a built story's page always shows it.
+      if (!activity.some((x) => x.kind === "main")) log({ kind: "main", title: "Latest main", ...mainDetail({ ...main, checked: "just now" }) });
       // The whole app has this story in it now.
       setActivity((a) => a.map((x) => (x.kind === "preview" && x.scope === "app" ? { ...x, withStory: true } : x)));
       // Notes written during the round are read now; they never redirected the build under way. That reply follows the
@@ -719,6 +790,27 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     later(1100, () => {
       log({ id: specId, kind: "spec", title: "Specification page", state: "working", detail: fresh ? "Writing" : from === "note" ? "Updating with your note" : "Updating with your answers" });
     });
+    // The demo story stops at its one open choice before the plan is done (journey.ts): the specification page waits on
+    // the answer, and the engineering page, written from it, comes after.
+    if (fresh && journey && !entries.some((e) => e.kind === "question")) {
+      const askAt = 4200;
+      later(askAt, () => {
+        patch(specId, { state: "waiting", detail: "Waiting on your answers" });
+        post(
+          {
+            text: ["I’ve read it, and the plan is nearly written. One choice first: how early the reminder comes. What I found is below, with the option I’d pick."],
+            run: [{ key: "plan", ms: askAt }],
+          },
+          () => {
+            setBusy(null);
+            add({ ...DEMO_QUESTION, id: nextId("question"), at: "Just now" });
+            move({ status: "planning", need: "decision", waitingOn: "You" });
+            say("A decision before the plan: how early the reminder comes.");
+          },
+        );
+      });
+      return;
+    }
     later(3800, () => {
       patch(specId, { state: "done", detail: fresh ? "Draft ready for your OK" : from === "note" ? "Edited with your note" : "Updated with your answers" });
     });
@@ -821,6 +913,20 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     });
   };
 
+  /** Demo (journey.ts): another story merges into main while this one is in review. Nothing is asked yet: it's compared
+   *  when the pull request is created, as hq-26's is. */
+  const mainMerges = (id: number, clashes: number) => {
+    const now: MainState = { behind: [id], checked: "just now", clashes, onPush: true };
+    setMain(now);
+    const mainId = rowOf("main");
+    if (mainId) patch(mainId, mainDetail(now));
+    else log({ kind: "main", title: "Latest main", ...mainDetail(now) });
+    // The whole app is main's, so it has the other story in it too.
+    setActivity((a) => a.map((x) => (x.kind === "preview" && x.scope === "app" ? { ...x, alsoIn: [id] } : x)));
+    add({ kind: "stage", id: nextId("stage"), at: "Just now", text: `hq-${id} merged into main · compared with this story when you create the pull request` });
+    say(`hq-${id} merged into main. It’s compared with this story when you create the pull request.`);
+  };
+
   /** GitHub refused the update (CraftHQ can't write to it): reconnecting sends what's waiting, straight away. */
   const sendToGitHub = () => {
     const prId = rowOf("pr");
@@ -875,14 +981,15 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
       if (mainId) patch(mainId, { state: "working", detail });
     };
     setPushConflict(false);
-    add({ kind: "stage", id: nextId("stage"), at: "Just now", text: `Settling the conflicts with ${who}, ${run ? `by ${AUTO_BY}` : "asked by you"} · main is merged in, not rebased` });
+    add({ kind: "stage", id: nextId("stage"), at: "Just now", text: `Resolving the conflict with ${who}, ${run ? `by ${AUTO_BY}` : "asked by you"} · main is merged in, not rebased` });
     step(`Developer is bringing in ${who}`, `Bringing in ${who} · merging main in, not rebasing`);
     later(1800, () => step(`Developer is keeping both sides of ${n} conflicts`, `${n} conflicts with ${who} · keeping both sides`));
-    later(4000, () => step("Tester is running the checks again", "Conflicts settled · checks running"));
+    later(3200, () => step("Developer is rebuilding it with both changes", `${n} conflicts resolved · rebuilding`));
+    later(4600, () => step("Tester is running the checks again", "Rebuilt · checks running"));
     later(6000, () => {
       setMain({ behind: [], checked: "just now", settled: n || undefined });
       if (mainId) patch(mainId, { state: "done", detail: `Up to date · ${n} conflicts, both sides kept` });
-      add({ kind: "stage", id: nextId("stage"), at: "Just now", text: `Brought in ${who} · ${n} conflicts settled, both sides kept · all checks passed` });
+      add({ kind: "stage", id: nextId("stage"), at: "Just now", text: `Brought in ${who} · ${n} conflicts resolved, both sides kept · rebuilt, all checks passed` });
       setBusy({ kind: "working", label: "Creating the pull request", since });
     });
     // A beat later, so the page has the settled state when the pull request is created.
@@ -985,8 +1092,8 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
 
   /** A job from a message: in the log and the chat while it works, then done, with the agent's reply. */
   const runTask = (task: Task, built: boolean) => {
-    // What was asked for shows where it lands: its box opens if it was folded.
-    openSection(task.kind === "spec" || task.kind === "engineering" ? "pages" : "preview");
+    // What was asked for shows where it lands: its box opens while the job runs, and folds again once it's done.
+    openForJob(task.kind === "spec" || task.kind === "engineering" ? "pages" : "preview");
     // The whole app, asked for in a message ("show me the whole app"): the final preview. Once the build is done it's
     // started on its own line, as its Start button does; before that the reply says when it comes.
     const wholeApp = task.kind === "preview" && task.scope === "app" ? activity.find((x) => x.kind === "preview" && x.scope === "app") : undefined;
@@ -1316,13 +1423,14 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
   const viewerFirst = data.viewer.name.split(" ")[0];
   // Who last confirmed its state, until someone does here: the thread's last line about the pull request.
   const prLine = [...entries].reverse().find((e) => e.kind === "stage" && /pull request/i.test(e.text));
-  const prBy = prLine?.kind === "stage" ? prLine.text.match(/by (you|[A-Z][a-z]+)/)?.[1] : undefined;
+  const prBy = prLine?.kind === "stage" ? prLine.text.match(new RegExp(`by (you|${AUTO_BY}|[A-Z][a-z]+)`))?.[1] : undefined;
   const prConfirmedInThread = prLine ? { at: prLine.at, by: prBy === "you" ? viewerFirst : prBy } : undefined;
-  /** Now, as the live product writes it ("30 Nov 2026, 12:49 pm IST"), by the viewer. Only called from handlers. */
-  const confirmNow = () =>
+  /** Now, as the live product writes it ("30 Nov 2026, 12:49 pm IST"), by the viewer unless someone else confirmed it
+   *  (Deepak, merging on GitHub). Only called from handlers. */
+  const confirmNow = (by = viewerFirst) =>
     setPrConfirm({
       at: new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true, timeZoneName: "short" }).format(new Date()),
-      by: viewerFirst,
+      by,
     });
   /** The state, set by hand. Merged and Closed without merging end the story; Open or Draft on an ended one reopens it. */
   const setPrState = (to: SetPrState) => {
@@ -1363,6 +1471,19 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     else confirmNow();
   };
 
+  /** Demo: the one person with GitHub access merges the pull request there, and CraftHQ hears of it. Robots never merge,
+   *  and it isn't the viewer's action, so there's no toast and no Undo. */
+  const mergedOnGitHub = () => {
+    setPr("merged");
+    setPrDraft(false);
+    move({ status: "done" });
+    add({ kind: "stage", id: nextId("stage"), at: "Just now", text: `Pull request #${prNo} merged on GitHub by ${mergerName} · Done` });
+    log({ kind: "pr", title: `Pull request #${prNo}`, state: "done", detail: "Merged into main" });
+    log({ kind: "stage", title: `Merged by ${mergerFirst}`, state: "info", detail: "", move: { from: columnLabel(state.status), to: "Done" } });
+    confirmNow(mergerFirst);
+    say(`${mergerFirst} merged pull request #${prNo}. The story is done.`);
+  };
+
   /** Confirmed: the build stops and is thrown away. No Undo: the build can't come back. */
   /** The confirm closes: focus goes back to the ⋯ button it was opened from (DESIGN.md §7.9). */
   const closeConfirm = () => {
@@ -1392,7 +1513,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
           label: "Stopped",
           tone: "stuck",
           title: "The preview couldn’t start",
-          meta: "Approve it again for a new build from the story as it is now, or write a note.",
+          meta: "Try again for a new build from the story as it is now, or write a note.",
           primary: { label: "Try again", onClick: act.restart },
         }
       : state.status === "pull_request" && prMerge === "blocked"
@@ -1407,9 +1528,9 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
         ? {
             label: "Conflict with main",
             title: `${refsOf(main.behind)} changed the same lines`,
-            meta: `${mergedFirst} was merged into main while this story was in review, and it changes ${main.clashes ?? 0} places this story changes too. Nothing was sent to GitHub. Both changes can stay: Developer keeps both, Tester runs every check again, then the pull request is created and goes to ${mergerFirst} to merge.`,
+            meta: `${mergedFirst} was merged into main while this story was in review, and it changes ${main.clashes ?? 0} places this story changes too. Nothing was sent to GitHub. Both changes can stay: Developer keeps both and rebuilds it, Tester runs every check again, then the pull request is created and goes to ${mergerFirst} to merge.`,
             move: { from: "In review", to: "Pull request" },
-            primary: { label: "Settle and create pull request", onClick: () => settleThenPr() },
+            primary: { label: "Resolve conflict and rebuild", onClick: () => settleThenPr() },
             secondary: { label: "Not now", onClick: () => setPushConflict(false) },
           }
       : !isYours(state)
@@ -1750,7 +1871,14 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     ? { kind: "working" }
     : state.need === "stuck"
       ? { kind: "stuck" }
-      : isYours(state)
+      : // GitHub refused the update: stuck, as the card and the Pull request box say, never "waiting for Deepak to merge".
+        state.status === "pull_request" && prMerge === "blocked" && !busy
+        ? { kind: "stuck" }
+        : // The robots at work (resolving a conflict, comparing with main): nothing is yours to do until they finish,
+          // and the chat holds no card then (2 Dec: Status said "Your turn: try the preview" while they settled one).
+          busy?.kind === "working"
+          ? { kind: "working" }
+          : isYours(state)
         ? { kind: "you" }
         : state.need && state.waitingOn
           ? { kind: "other", name: state.waitingOn.split(" ")[0] }
@@ -1848,6 +1976,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
   /** A decision's "Read more in the plan": the Pages box (opened, if it was folded) or the Output tab, wherever the
    *  pages are at this width. */
   const openOutput = () => {
+    mark("readMore");
     changeTab("output");
     if (window.matchMedia("(min-width: 1024px)").matches) {
       openSection("pages");
@@ -1881,6 +2010,8 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
       status={state.status}
       need={state.need}
       turn={turn}
+      // The conflict card in the chat is your turn now, not trying the preview (2 Dec: the two said different things).
+      todo={pushConflict && state.status === "in_review" ? "resolve the conflict with main" : undefined}
       detail={pickerDetail}
       robotRun={robotRun}
       dot={status.dot}
@@ -1892,7 +2023,6 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
       questions={openQuestions.length}
       merger={mergerFirst === "you" ? "You" : mergerFirst}
       onMove={changeStatus}
-      onGuide={() => setGuideOpen(true)}
       boxed={boxed}
     />
   );
@@ -1917,6 +2047,8 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
           onState={setPrState}
           onPush={pushPr}
           boxed={boxed}
+          code={codeRowsOf(activity).length ? <CodeRows items={activity} yours={yours} restartInChat={state.need === "stuck"} preview={preview} onSoon={(m) => showToast(m)} /> : undefined}
+          going={codeSignal(activity)}
         />
       }
       boxed={boxed}
@@ -1965,7 +2097,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     // the chat's decision.
     <StatusMenu
       links={[
-        { label: "Story details", icon: FileText, onSelect: () => setDetailsOpen(true) },
+        { label: "Story details", icon: FileText, onSelect: () => openDetails() },
         { label: smart ? "Previous that needs you" : "Previous story", icon: ChevronLeft, hint: prev ? storyRef(prev.id) : undefined, disabled: !prev, onSelect: () => prev && window.location.assign(`/stories/${storyRef(prev.id)}`) },
         { label: smart ? "Next that needs you" : "Next story", icon: ChevronRight, hint: next ? storyRef(next.id) : undefined, disabled: !next, onSelect: () => next && window.location.assign(`/stories/${storyRef(next.id)}`) },
         { label: "Copy link", icon: LinkIcon, onSelect: copyLink },
@@ -1978,6 +2110,117 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     />
   );
 
+
+  // ---- hq-100's demo: the whole story, start to end (journey.ts) ----
+  // Each step is done when it has happened, however it happened: played from the strip, or done with the page's own
+  // button. What has happened is read from the chat's status lines (they're only ever added to) and the page's state.
+  // A step whose moment has passed (a note during a build that's over) counts as done too, so the strip never waits on
+  // something that can't come.
+  const stageLines = entries.flatMap((e) => (e.kind === "stage" ? [e.text] : []));
+  const firstSaid = (re: RegExp) => stageLines.findIndex((t) => re.test(t));
+  const lineSaid = (re: RegExp) => firstSaid(re) >= 0;
+  /** `b` was said after `a` was. */
+  const saidAfter = (a: RegExp, b: RegExp) => {
+    const i = firstSaid(a);
+    return i >= 0 && stageLines.some((t, j) => j > i && b.test(t));
+  };
+  const { conflict: dm1, upkeep: dm2, refused: dm3 } = DEMO_MERGES;
+  const merged1 = new RegExp(`^hq-${dm1.id} merged into main`);
+  const demoQuestion = entries.find((e): e is Extract<ThreadEntry, { kind: "question" }> => e.kind === "question" && e.number === DEMO_QUESTION.number);
+  const planned = state.status !== "new" && state.status !== "planning";
+  const prMade = pr !== "none";
+  // The change's pull request update: after the build that stopped (an update before it, from the Pull request box,
+  // isn't this chapter's, so it can't skip Try again, Auto and Manual).
+  const prUpdated = saidAfter(/^Builder stopped/, /^Pull request updated by /);
+  const ended = state.status === "done" || state.status === "cancelled";
+  const reviewed = lineSaid(merged1) || prMade;
+  const storyPreview = activity.find((x) => x.kind === "preview" && x.scope !== "app" && x.state === "done");
+  const appPreview = activity.find((x) => x.kind === "preview" && x.scope === "app");
+  const lastReport = [...entries].reverse().find((e): e is Extract<ThreadEntry, { kind: "message" }> => e.kind === "message" && e.author.kind === "agent" && Boolean(e.report));
+  const asked = (text: string) => entries.some((e) => e.kind === "message" && e.author.kind === "person" && e.text?.join("") === text);
+  const note = (text: string, andRebuild = false) => send({ text: [text], files: [], rebuild: andRebuild });
+  const journeyDone: Record<string, boolean> = {
+    details: Boolean(seen.details) || state.status !== "new" || lineSaid(/^PM passed your note to Asker/),
+    plan: state.status !== "new" || lineSaid(/^PM passed your note to Asker/),
+    readmore: Boolean(seen.readMore) || Boolean(demoQuestion?.answer) || planned,
+    answer: Boolean(demoQuestion?.answer) || planned,
+    spec: activity.some((x) => x.kind === "spec" && x.detail === "Edited with your note") || planned,
+    handoff: lineSaid(/^Sent to /) || planned,
+    takeback: (lineSaid(/^Sent to /) && !handedTo) || planned,
+    approve: planned,
+    note: lineSaid(/^PM passes your note to Builder/) || lineSaid(/^Verified by Checker/),
+    preview: Boolean(seen.preview) || reviewed,
+    shots: activity.some((x) => x.kind === "screenshots" && x.device === "mobile" && x.state === "done") || reviewed,
+    whole: Boolean(seen.app) || reviewed,
+    save: savedDecisions.length > 0 || reviewed,
+    main1: reviewed,
+    createpr: pushConflict || lineSaid(/^Compared with main before/) || prMade,
+    settle: prMade,
+    changes: saidAfter(/^Pull request created by/, /^Approved again by /) || ended,
+    retry: (lineSaid(/^Builder stopped/) && state.need !== "stuck") || prUpdated || ended,
+    auto: auto || prUpdated || ended,
+    // On Auto the PM takes it by itself once the build is checked; if the build was already checked when Auto came on,
+    // the card offers "Let the PM go ahead", which this plays. On Manual it's the card's own button.
+    autopr: prUpdated || ended,
+    manual: (!auto && prUpdated) || lineSaid(new RegExp(`^hq-${dm2.id} merged`)) || ended,
+    main2: lineSaid(new RegExp(`^hq-${dm2.id} merged`)) || ended,
+    ask: asked(DEMO_NOTES.aboutMain) || lineSaid(new RegExp(`^Brought in hq-${dm3.id}`)) || ended,
+    refused: prMerge === "blocked" || lineSaid(/GitHub refused the update/) || ended,
+    reconnect: lineSaid(/^GitHub reconnected/) || ended,
+    merged: state.status === "done",
+  };
+  const journeyView = JOURNEY.map((w) => ({
+    key: w.key,
+    chapter: w.chapter,
+    label: words(w.label, prNo),
+    look: words(w.look, prNo),
+    done: played.includes(w.key) || Boolean(journeyDone[w.key]),
+  }));
+  const journeyIdx = journeyView.findIndex((v) => !v.done);
+  const journeyAt = journeyIdx === -1 ? journeyView.length : journeyIdx;
+  const journeyStep = JOURNEY[journeyAt];
+  // The robots are at work: the next step waits for them, unless it's one played while they work.
+  const robotsAtWork = Boolean(busy) || Boolean(job) || autoGoes;
+  const journeyWait =
+    journeyStep && robotsAtWork && !journeyStep.during ? (journeyStep.key === "autopr" && auto ? "Watch: the PM takes this step itself." : "Watch the chat and the right side.") : undefined;
+  // What each step does when it's played: the same as the page's own button. Made only when Play is pressed.
+  const playJourney = () => {
+    if (!journeyStep) return;
+    const run: Record<string, () => void> = {
+      details: openDetails,
+      plan: () => welcomeStep("plan"),
+      readmore: openOutput,
+      answer: () => demoQuestion && answer(demoQuestion.id, DEMO_QUESTION.recommended?.option ?? 0),
+      spec: () => note(DEMO_NOTES.spec),
+      handoff: () => act.handoff("S"),
+      takeback: act.takeBack,
+      approve: act.approve,
+      note: () => note(DEMO_NOTES.duringBuild),
+      preview: () => storyPreview && preview.start(storyPreview.id),
+      shots: () => note(DEMO_NOTES.screenshots),
+      whole: () => appPreview && preview.start(appPreview.id),
+      save: () => lastReport && saveDecision(lastReport.id, plainText(lastReport.text, lastReport.report), "the agent"),
+      main1: () => mainMerges(dm1.id, dm1.clashes),
+      createpr: act.createPr,
+      settle: () => settleThenPr(),
+      changes: () => note(DEMO_NOTES.change, true),
+      retry: act.restart,
+      auto: () => pickMode("auto"),
+      autopr: () => (autoLine?.go ? autoLine.go() : act.createPr()),
+      manual: () => pickMode("manual"),
+      main2: () => updateFromMain({ behind: [dm2.id], clashes: dm2.clashes }),
+      ask: () => note(DEMO_NOTES.aboutMain),
+      refused: () => updateFromMain({ behind: [dm3.id], clashes: 0, refused: true }),
+      reconnect: sendToGitHub,
+      merged: mergedOnGitHub,
+    };
+    setPlayed((p) => [...p, journeyStep.key]);
+    run[journeyStep.key]?.();
+  };
+  const restartJourney = () => {
+    resetJourney(story.id);
+    window.location.reload();
+  };
 
   return (
     <Tooltip.Provider delayDuration={400} skipDelayDuration={200}>
@@ -2027,7 +2270,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
                 <button
                   type="button"
                   aria-haspopup="dialog"
-                  onClick={() => setDetailsOpen(true)}
+                  onClick={() => openDetails()}
                   // A soft highlight behind the title on hover, no underline (Shubham, 27 Nov).
                   className={`${TAP} -mx-1.5 min-w-0 rounded-[8px] px-1.5 text-left transition-colors duration-[120ms] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary lg:truncate`}
                 >
@@ -2080,6 +2323,12 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
                 <MainDemo steps={demoSteps} at={demoAt} wait={demoWait} />
               </div>
             )}
+            {/* hq-100's demo: the whole story, start to end, in a slim strip at the top of the chat. */}
+            {journey && (
+              <div className={`mb-1 flex-none md:pt-3 ${BOX_COLUMN}`}>
+                <JourneyDemo steps={journeyView} at={journeyAt} wait={journeyWait} onPlay={playJourney} onRestart={restartJourney} />
+              </div>
+            )}
             {/* A teammate changed this story: one banner, until you've seen it. */}
             {banner && (
               <div className={`mb-1 flex-none ${COLUMN}`}>
@@ -2119,7 +2368,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
                       viewerFirst={viewerFirst}
                       mine={ownerInitials === data.viewer.initials}
                       onStep={welcomeStep}
-                      onReadStory={() => setDetailsOpen(true)}
+                      onReadStory={() => openDetails()}
                     />
                   ) : (
                     <StoryVisitWelcome
@@ -2137,7 +2386,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
                       question={openQuestion ? { text: openQuestion.question, count: openQuestions.length, fallback: openQuestion.fallback } : undefined}
                       waiting={ask}
                       onOpen={openFromVisit}
-                      onReadStory={() => setDetailsOpen(true)}
+                      onReadStory={() => openDetails()}
                     />
                   )}
                 </motion.div>
@@ -2156,7 +2405,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
                   onReadMore={openOutput}
                   highlight={highlight}
                   storyCard={storyCard}
-                  onReadStory={() => setDetailsOpen(true)}
+                  onReadStory={() => openDetails()}
                   // On Auto the PM is about to take the step: an open question isn't offered for the moment it takes.
                   docked={docked || autoGoes}
                   auto={autoLine}
@@ -2304,7 +2553,6 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
         storyLabel={ref}
         consequence="Builder stops and this build is thrown away."
       />
-      <StatusGuide open={guideOpen} onClose={() => setGuideOpen(false)} merger={mergerName === "you" ? "You" : mergerName} />
       {/* A first visit, as a new person sees it (Shubham, 26 Nov): on hq-28, the first story in Planning, once a session. */}
       {!look.tourHeld && <StoryTour storyId={story.id} storyRef={ref} wide={wide} need={state.need} onStart={() => changeTab("status")} />}
       <StoryDetails

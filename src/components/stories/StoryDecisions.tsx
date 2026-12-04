@@ -1,4 +1,4 @@
-import { useId, useState, type SubmitEvent } from "react";
+import { useEffect, useId, useState, type SubmitEvent } from "react";
 import { ChevronRight, Quote, Signpost, Stamp } from "lucide-react";
 import type { Decision } from "@/types/stories";
 import { Collapse } from "./Collapse";
@@ -42,8 +42,27 @@ interface StoryDecisionsProps {
   boxed?: boolean;
 }
 
+/** How long a decision just made keeps the box open, so you see it land, before the box folds (a moment later). */
+const FRESH_MS = 3000;
+
 export function StoryDecisions({ decisions, open, onSee, inChat, onChange, boxed }: StoryDecisionsProps) {
   const [all, setAll] = useState(false);
+  // A decision made while you're here (an answer, an approval, a message saved, a change): the newest one changes.
+  const newest = decisions.find((d) => !d.replacedBy)?.id;
+  const [seen, setSeen] = useState(newest);
+  const [fresh, setFresh] = useState<string | undefined>(undefined);
+  if (newest !== seen) {
+    setSeen(newest);
+    setFresh(newest);
+  }
+  useEffect(() => {
+    if (!fresh) return;
+    const t = window.setTimeout(() => setFresh(undefined), FRESH_MS);
+    return () => window.clearTimeout(t);
+  }, [fresh]);
+  // What's going on in Decisions (Shubham, 2 Dec: "we don't have the Decisions window open for 1st or 2 decisions"): a
+  // question waiting on an answer, then the decision it became, for a moment. The box is open for both, and folds after.
+  const going = open.length > 0 ? "Waiting on you" : fresh ? "Just decided" : undefined;
   const current = decisions.filter((d) => !d.replacedBy).length;
   const shown = all ? decisions : decisions.filter((d) => !d.replacedBy).slice(0, SHOWN);
   const hidden = decisions.length - shown.length;
@@ -54,6 +73,7 @@ export function StoryDecisions({ decisions, open, onSee, inChat, onChange, boxed
       title="Decisions"
       count={current > 0 ? current : undefined}
       boxed={boxed}
+      going={going}
       extra={
         // A question still waiting: one tap to it, wherever it is.
         open.length > 0 && (

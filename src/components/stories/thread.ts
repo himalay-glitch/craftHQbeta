@@ -151,7 +151,7 @@ export function buildThread(s: StoryItem, people: Person[], viewer: Viewer, made
       id: id("stuck"),
       at: "Nov 12",
       author: AGENT,
-      report: { outcome: "The preview couldn’t start, so the build is paused.", next: "Restart it, or add a note if something has changed." },
+      report: { outcome: "The preview couldn’t start, so the build stopped.", next: "Nothing is lost. Try again for a new build, or write a note if something has changed." },
     });
     return { entries: e, facts: buildFacts(s, ownerName) };
   }

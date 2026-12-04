@@ -500,3 +500,41 @@ export function Outputs({ items, yours, restartInChat, preview, onSoon, status, 
     </>
   );
 }
+
+// ---- The code's lines, in the Pull request box ----
+
+/** What happens to the code: the pull request's own line, where the branch stands against main, the build and its
+ *  checks. Until 30 Nov a Code part listed them; the Pull request box took its place, and from then they showed
+ *  nowhere, so the chat said "Brought in hq-34 · 3 conflicts resolved" or "GitHub refused the update" while the right
+ *  side said nothing (Shubham, 2 Dec: the chat and the right side have to tell the same story). In the parts' order. */
+const CODE: ActivityKind[] = ["pr", "main", "build", "checks"];
+export const codeRowsOf = (items: ActivityItem[]) => orderOutputs([...activeOf(items), ...madeOf(items)]).filter((it) => CODE.includes(it.kind));
+
+/** What's going on in the code, in a few words for the box's title row (it opens while this says something). */
+export function codeSignal(items: ActivityItem[]): string | undefined {
+  const rows = codeRowsOf(items);
+  if (rows.some((it) => it.state === "failed")) return "Stopped";
+  if (rows.some((it) => it.state === "working")) return "In progress";
+  if (rows.some((it) => it.state === "waiting")) return rows.some((it) => it.kind === "build" && it.state === "waiting") ? "Stalled" : "Waiting";
+  return undefined;
+}
+
+export function CodeRows({ items, yours, restartInChat, preview, onSoon }: ActivityProps) {
+  const rows = codeRowsOf(items);
+  if (!rows.length) return null;
+  // While something is under way here, what's finished fades back, as in the other parts.
+  const dim = rows.some((it) => it.state === "working");
+  return (
+    <div className="-mx-2 flex flex-col">
+      {rows.map((it) =>
+        it.state === "done" ? (
+          <div key={it.id} className={dim ? chat.dim : undefined}>
+            <OutputRow item={it} proof={isProof(it, yours)} preview={preview} onSoon={onSoon} />
+          </div>
+        ) : (
+          <LiveRow key={it.id} item={it} yours={yours} restartInChat={restartInChat} preview={preview} onSoon={onSoon} />
+        ),
+      )}
+    </div>
+  );
+}

@@ -332,9 +332,44 @@ function Scene({ scene }: { scene: SceneKey }) {
         </>
       );
 
-    // The pull request, with the person who merges: main, the branch drawn out of it and back towards it with its two
-    // changes on it, and the merge still open (a dashed ring). Merged: the seal lands where it joins.
+    // The pull request, waiting for the person who merges (Shubham, 2 Dec: "change the animation for pull request"): the
+    // pull request as a card, its title and state, its checks ticking in one after the other, its Merge button; then a
+    // dotted line hands it over to a person, and a speech bubble with three dots says they still have to do it. It
+    // plays once and holds, since a person, not a robot, has it now.
     case "pr":
+      return (
+        <>
+          <g className={css.prCard}>
+            <rect x="6" y="8" width="78" height="70" rx="8" {...PANEL} />
+            <Stroke d="M15 20h30" o={0.55} />
+            <rect x="52" y="15" width="24" height="10" rx="5" fill="currentColor" fillOpacity={0.16} />
+            <path {...LINE} d="M6 30h78" strokeOpacity={0.14} strokeWidth={1.5} />
+            <Stroke d="M26 40h32" w={3} o={0.3} />
+            <Stroke d="M26 51h24" w={3} o={0.3} />
+          </g>
+          {[40, 51].map((y, i) => (
+            <g key={y}>
+              <circle className={css[`prCheck${i}`]} cx="17" cy={y} r="3.8" fill="currentColor" />
+              <path className={css[`prTick${i}`]} pathLength={1} {...WHITE_TICK} d={`M15.1 ${y}l1.4 1.4 2.9-3`} strokeWidth={1.6} />
+            </g>
+          ))}
+          <rect className={css.prButton} x="15" y="59" width="32" height="10" rx="5" fill="currentColor" fillOpacity={0.85} />
+          <path className={css.prLink} {...LINE} d="M51 64h14c9 0 15-2.6 21-6.6" strokeWidth={1.6} strokeOpacity={0.45} strokeDasharray="2.5 3.5" />
+          <g className={css.prPerson}>
+            <circle cx="103" cy="52" r="11" fill="white" stroke="currentColor" strokeOpacity={0.5} strokeWidth={1.5} />
+            <circle cx="103" cy="48.5" r="3.8" fill="currentColor" fillOpacity={0.55} />
+            <path d="M96.1 60.6c1.4-3.9 4-6 6.9-6s5.5 2.1 6.9 6a11 11 0 0 1-13.8 0z" fill="currentColor" fillOpacity={0.55} />
+          </g>
+          <g className={css.prBubble}>
+            <rect x="92" y="23" width="22" height="13" rx="6.5" {...PANEL} />
+            {[97.5, 103, 108.5].map((x, i) => (
+              <circle key={x} className={css[`prDot${i}`]} cx={x} cy="29.5" r="1.6" fill="currentColor" fillOpacity={0.7} />
+            ))}
+          </g>
+        </>
+      );
+
+    // Merged: main, the branch drawn out of it and back with its two changes on it, and the seal landing where it joins.
     case "merged":
       return (
         <>
@@ -343,20 +378,11 @@ function Scene({ scene }: { scene: SceneKey }) {
           <circle cx="26" cy="60" r="4" fill="currentColor" />
           <circle className={css.mergeC0} cx="50" cy="33" r="4" fill="white" stroke="currentColor" strokeWidth={2} />
           <circle className={css.mergeC1} cx="68" cy="33" r="4" fill="white" stroke="currentColor" strokeWidth={2} />
-          {scene === "merged" ? (
-            <>
-              <circle className={css.mergePulse} cx="90" cy="60" r="11" fill="none" stroke="currentColor" strokeWidth={1.5} />
-              <g className={css.mergeTarget}>
-                <circle cx="90" cy="60" r="11" fill="currentColor" />
-                <path className={css.mergeTick} pathLength={1} {...WHITE_TICK} d="M85 60l3.4 3.4 6.6-7" strokeWidth={2.2} />
-              </g>
-            </>
-          ) : (
-            <>
-              <circle className={css.mergePulse} cx="90" cy="60" r="6.5" fill="none" stroke="currentColor" strokeWidth={1.5} />
-              <circle className={css.mergeTarget} cx="90" cy="60" r="6.5" fill="white" stroke="currentColor" strokeWidth={2} strokeDasharray="3 3" />
-            </>
-          )}
+          <circle className={css.mergePulse} cx="90" cy="60" r="11" fill="none" stroke="currentColor" strokeWidth={1.5} />
+          <g className={css.mergeTarget}>
+            <circle cx="90" cy="60" r="11" fill="currentColor" />
+            <path className={css.mergeTick} pathLength={1} {...WHITE_TICK} d="M85 60l3.4 3.4 6.6-7" strokeWidth={2.2} />
+          </g>
         </>
       );
 

@@ -41,6 +41,15 @@ export function addDecision(storyId: number, d: Decision) {
   write({ ...all, [storyId]: [...(all[storyId] ?? []), d] });
 }
 
+/** The demo story only (journey.ts): it starts fresh on every visit, so what was saved on the last run goes. */
+export function clearDecisions(storyId: number) {
+  const all = read();
+  if (!all[storyId]?.length) return;
+  const rest = { ...all };
+  delete rest[storyId];
+  write(rest);
+}
+
 /** Undo only: a decision just saved, taken back. Decisions are otherwise never removed. */
 export function removeDecision(storyId: number, id: string) {
   const all = read();
@@ -69,6 +78,9 @@ const MOVES: { re: RegExp; text: string }[] = [
   { re: /^Pull request created by ([^·]+?)(?:\s·|$)/, text: "Work accepted · pull request created" },
   { re: /^Pull request updated by ([^·]+?)(?:\s·|$)/, text: "Pull request updated with the new build" },
   { re: /^Marked Done by ([^·]+?)(?:\s·|$)/, text: "Marked Done · nothing to merge" },
+  // Merged on GitHub by the one person with access, or confirmed here: as much a person's decision as closing it.
+  { re: /^Pull request #\d+ merged on GitHub by ([^·]+?)(?:\s·|$)/, text: "Pull request merged into main" },
+  { re: /^Pull request #\d+ marked as merged by ([^·]+?)(?:\s·|$)/, text: "Pull request merged into main" },
   { re: /closed without merging, by (.+)$/, text: "Pull request closed without merging" },
   { re: /^Moved (?:back )?to Planning by (.+)$/, text: "Sent back to Planning" },
   { re: /^Cancelled by ([^·]+?)(?:\s·|$)/, text: "Story cancelled" },

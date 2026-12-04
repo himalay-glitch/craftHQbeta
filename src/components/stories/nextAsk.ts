@@ -66,8 +66,6 @@ function forStage(i: NextAskInput, entries: ThreadEntry[]): string[] {
       return ["What changed since the last build?"];
     case "pull_request":
       return [i.merger === "you" ? `What should I check before I merge #${i.prNo}?` : `What’s left before ${i.merger} can merge #${i.prNo}?`];
-    case "done":
-      return ["Sum up what this story shipped, in three lines"];
     default:
       return [];
   }
@@ -75,6 +73,8 @@ function forStage(i: NextAskInput, entries: ThreadEntry[]): string[] {
 
 /** The one suggestion for the message box, or null. Never one the viewer has already sent on this story. */
 export function nextAsk(i: NextAskInput): string | null {
+  // A finished story's notes get no answer (the box says so), so it suggests nothing to ask.
+  if (i.status === "done" || i.status === "cancelled") return null;
   const { entries } = i;
   const mine = (e: ThreadEntry) => e.kind === "message" && e.author.kind === "person" && e.author.initials === i.viewerInitials;
   const sent = new Set(entries.flatMap((e) => (mine(e) && e.kind === "message" ? [words(e.text).trim().toLowerCase()] : [])));

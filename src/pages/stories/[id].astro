@@ -10,6 +10,7 @@ import StoryPageSkeleton from "@/components/stories/StoryPageSkeleton.astro";
 import { storyRef } from "@/components/dashboard/format";
 import { buildThread } from "@/components/stories/thread";
 import type { StoryPageData } from "@/types/stories";
+import { DEMO_ID } from "@/components/stories/journey";
 import { storiesData } from "./_sample-data";
 import { threads } from "./_threads";
 
@@ -17,11 +18,15 @@ const match = Astro.params.id?.match(/^hq-(\d+)$/);
 if (!match) return Astro.redirect("/stories");
 
 const storyId = Number(match[1]);
-const story = storiesData.stories.find((s) => s.id === storyId) ?? null;
+// The demo story (journey.ts) starts fresh on every visit: written just now, with no conversation kept, so it opens on
+// the PM's welcome, as a story nothing has happened on does.
+const demo = storyId === DEMO_ID;
+const found = storiesData.stories.find((s) => s.id === storyId) ?? null;
+const story = found && demo ? { ...found, createdAt: Date.now() } : found;
 const data: StoryPageData = {
   story,
   storyId,
-  thread: story ? (threads[storyId] ?? buildThread(story, storiesData.people, storiesData.viewer)) : null,
+  thread: story && !demo ? (threads[storyId] ?? buildThread(story, storiesData.people, storiesData.viewer)) : null,
   viewer: storiesData.viewer,
   people: storiesData.people,
   stories: storiesData.stories.map(({ id, title }) => ({ id, title })),

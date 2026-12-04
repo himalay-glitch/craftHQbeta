@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { BTN_SECONDARY } from "./controls";
 import { SelectField } from "@/components/settings/ui";
 import { PanelSection } from "./PanelSection";
@@ -49,9 +49,14 @@ interface PullRequestBoxProps {
   onPush: () => void;
   /** From 1024 px: a white box of its own that folds, like the other parts. */
   boxed?: boolean;
+  /** The code's lines under the live product's parts: the pull request's own state, latest main, the build and its
+   *  checks (StoryActivity's CodeRows), so what the chat says about them is here too (2 Dec). */
+  code?: ReactNode;
+  /** What's going on in those lines ("In progress", "Stopped"): it opens the box, as anything going on does. */
+  going?: string;
 }
 
-export function PullRequestBox({ repo, state, number, confirmed, built, locked, onState, onPush, boxed }: PullRequestBoxProps) {
+export function PullRequestBox({ repo, state, number, confirmed, built, locked, onState, onPush, boxed, code, going }: PullRequestBoxProps) {
   const selectId = useId();
   const has = state !== "none";
   // A draft or an open pull request is updated; after it's merged or closed, the next one is created.
@@ -59,7 +64,8 @@ export function PullRequestBox({ repo, state, number, confirmed, built, locked, 
 
   return (
     // A draft or open pull request is what's going on: it waits for a person to merge it, so the box opens (30 Nov).
-    <PanelSection id="pr" title="Pull request" boxed={boxed} going={live ? "Waiting to be merged" : undefined} summary={has ? `#${number} · ${CHIP[state].label}` : "None yet"}>
+    // So does the code being built, checked or brought up to date with main, or stuck (2 Dec).
+    <PanelSection id="pr" title="Pull request" boxed={boxed} going={going ?? (live ? "Waiting to be merged" : undefined)} summary={has ? `#${number} · ${CHIP[state].label}` : "None yet"}>
       <div className="mt-2 flex flex-col gap-2.5">
         {has && (
           <>
@@ -98,6 +104,7 @@ export function PullRequestBox({ repo, state, number, confirmed, built, locked, 
         ) : (
           <p className={NOTE}>No pull request yet. It comes after the build.</p>
         )}
+        {code && <div className="border-t border-[var(--line)] pt-1.5">{code}</div>}
       </div>
     </PanelSection>
   );

@@ -641,6 +641,70 @@
   100% { stroke-dashoffset: 0; opacity: 1; }
 }
 .mergeTick { stroke-dasharray: 1.02 1; animation: mergeTick 1.6s linear 1 both; }
+/* The pull request, waiting for the person who merges: the card, its two checks, its button, the hand-over, the
+   person, their bubble and its dots, one after the other over 2.2 s; then it holds. */
+@keyframes prCard {
+  0% { opacity: 0; transform: translateY(3px); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  16%, 100% { opacity: 1; transform: translateY(0); }
+}
+.prCard { animation: prCard 2.2s linear 1 both; }
+@keyframes prCheck0 {
+  0%, 16% { opacity: 0; transform: scale(0.3); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  27%, 100% { opacity: 1; transform: scale(1); }
+}
+.prCheck0 { transform-box: fill-box; transform-origin: center; animation: prCheck0 2.2s linear 1 both; }
+@keyframes prTick0 {
+  0%, 22% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  22.5% { opacity: 1; }
+  33%, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.prTick0 { stroke-dasharray: 1.02 1; animation: prTick0 2.2s linear 1 both; }
+@keyframes prCheck1 {
+  0%, 28% { opacity: 0; transform: scale(0.3); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  39%, 100% { opacity: 1; transform: scale(1); }
+}
+.prCheck1 { transform-box: fill-box; transform-origin: center; animation: prCheck1 2.2s linear 1 both; }
+@keyframes prTick1 {
+  0%, 34% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  34.5% { opacity: 1; }
+  45%, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+.prTick1 { stroke-dasharray: 1.02 1; animation: prTick1 2.2s linear 1 both; }
+@keyframes prButton {
+  0%, 44% { opacity: 0; transform: scale(0.9); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  56%, 100% { opacity: 1; transform: scale(1); }
+}
+.prButton { transform-box: fill-box; transform-origin: center; animation: prButton 2.2s linear 1 both; }
+@keyframes prLink {
+  0%, 54% { opacity: 0; transform: translateX(-5px); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  68%, 100% { opacity: 1; transform: translateX(0); }
+}
+.prLink { animation: prLink 2.2s linear 1 both; }
+@keyframes prPerson {
+  0%, 64% { opacity: 0; transform: scale(0.8); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  78%, 100% { opacity: 1; transform: scale(1); }
+}
+.prPerson { transform-box: fill-box; transform-origin: center; animation: prPerson 2.2s linear 1 both; }
+@keyframes prBubble {
+  0%, 76% { opacity: 0; transform: scale(0.85); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  86%, 100% { opacity: 1; transform: scale(1); }
+}
+.prBubble { transform-box: fill-box; transform-origin: 30% 100%; animation: prBubble 2.2s linear 1 both; }
+@keyframes prDot0 {
+  0%, 82% { opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  88%, 100% { opacity: 1; }
+}
+.prDot0 { animation: prDot0 2.2s linear 1 both; }
+@keyframes prDot1 {
+  0%, 87% { opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  93%, 100% { opacity: 1; }
+}
+.prDot1 { animation: prDot1 2.2s linear 1 both; }
+@keyframes prDot2 {
+  0%, 92% { opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  98%, 100% { opacity: 1; }
+}
+.prDot2 { animation: prDot2 2.2s linear 1 both; }
 @keyframes doneRing {
   0% { stroke-dashoffset: 1; opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
   0.5% { opacity: 1; }
@@ -828,6 +892,18 @@
   .tryPointer,
   .tryButton,
   .tryRipple,
+  .prCard,
+  .prCheck0,
+  .prTick0,
+  .prCheck1,
+  .prTick1,
+  .prButton,
+  .prLink,
+  .prPerson,
+  .prBubble,
+  .prDot0,
+  .prDot1,
+  .prDot2,
   .mergeMain,
   .mergeBranch,
   .mergeC0,

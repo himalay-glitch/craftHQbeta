@@ -9,7 +9,7 @@ import { Files } from "./StoryThread";
 // The whole story as it was written, to read (Shubham, 26 Nov: descriptions can run to a pasted spec, and the chat
 // shows a long one as a card). Read-only: a change goes through the chat as a note, because once the plan is approved
 // a changed story is an instruction to rebuild.
-/** The reading modal (History, How statuses work): form size, its body scrolling inside; full screen on phones. */
+/** The reading modal (History): form size, its body scrolling inside; full screen on phones. */
 export const DIALOG =
   "m-auto max-h-[min(760px,calc(100dvh-64px))] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-0 bg-white p-0 text-[var(--tx)] ring-1 ring-black/[0.08] open:flex backdrop:bg-scrim " +
   "opacity-0 scale-98 transition-all transition-discrete duration-200 ease-out " +
