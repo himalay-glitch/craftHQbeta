@@ -108,7 +108,8 @@ export function ThemeToggle() {
         aria-label="Dark mode"
         aria-pressed={dark}
         onClick={() => apply(dark ? "light" : "dark")}
-        className={ICON_BTN}
+        // Phones have no room for it in the top bar; Light | Dark | System is in the account menu there.
+        className={`${ICON_BTN} max-sm:hidden`}
       >
         {/* Both icons are in the HTML and CSS shows the right one, so it's right before hydration too. */}
         <Moon aria-hidden="true" size={18} strokeWidth={1.75} className="[html[data-theme=dark]_&]:hidden" />

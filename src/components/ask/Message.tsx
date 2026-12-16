@@ -74,10 +74,10 @@ function Actions({ text, always }: { text: string; always: boolean }) {
     return () => window.clearTimeout(t);
   }, [copied]);
   const BTN =
-    "inline-flex size-7 items-center justify-center rounded-full text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-hover hover:text-[var(--tx)]";
+    "inline-flex size-7 items-center justify-center rounded-full pointer-coarse:size-11 text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-hover hover:text-[var(--tx)]";
   return (
     <div
-      className={`mt-2 -ml-1.5 flex items-center gap-0.5 transition-opacity duration-[120ms] focus-within:opacity-100 ${always ? "opacity-100" : "opacity-0 group-hover/msg:opacity-100"}`}
+      className={`mt-2 -ml-1.5 flex items-center gap-0.5 transition-opacity duration-[120ms] focus-within:opacity-100 ${always ? "opacity-100" : "opacity-0 group-hover/msg:opacity-100 pointer-coarse:opacity-100"}`}
     >
       <button
         type="button"

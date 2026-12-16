@@ -31,7 +31,7 @@ export function TopBar({ viewer, search, current, project }: TopBarProps) {
       {/* White, like the sidebar (Shubham, 26 Nov): one white frame around the tinted page. Below 1024 px, where pages are
           white too, a hairline keeps it apart from the page. */}
       <header className="sticky top-0 z-40 h-[var(--bar-h)] bg-[var(--frame)] max-lg:border-b max-lg:border-[var(--line)]">
-        <div className="flex h-full items-center gap-2 px-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
+        <div className="flex h-full items-center gap-2 px-3 sm:px-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
           <div className="flex min-w-0 items-center gap-1">
             <DropdownMenu.Root modal={false}>
               <DropdownMenu.Trigger aria-label="Menu" className={`${ICON_BTN} -ml-1.5 lg:hidden`}>
@@ -51,7 +51,7 @@ export function TopBar({ viewer, search, current, project }: TopBarProps) {
               </DropdownMenu.Portal>
             </DropdownMenu.Root>
 
-            <a href="/dashboard" className="flex-none rounded-[4px]">
+            <a href="/dashboard" className="flex-none rounded-[4px] pointer-coarse:py-2.5">
               {/* The CHQ mark: black glass with a red glass slash on the Q (design/blender/crafthq_logo_chq_v001.blend),
                   shrunk ahead of time for each screen density so its edges stay crisp. */}
               <img
@@ -65,7 +65,7 @@ export function TopBar({ viewer, search, current, project }: TopBarProps) {
             </a>
             {project && (
               <>
-                <span aria-hidden="true" className="mx-2.5 h-4 w-px flex-none bg-border-strong" />
+                <span aria-hidden="true" className="mx-2 h-4 w-px flex-none bg-border-strong sm:mx-2.5" />
                 <span className="min-w-0 truncate text-[14px] leading-5 font-medium text-[var(--tx)]">{project}</span>
               </>
             )}
@@ -75,7 +75,7 @@ export function TopBar({ viewer, search, current, project }: TopBarProps) {
             <SearchBox items={search} />
           </div>
 
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex items-center justify-end gap-1 sm:gap-2">
             {/* Manual | Auto: how your stories run (Shubham, 30 Nov). */}
             <ModeSwitch />
             <ThemeToggle />

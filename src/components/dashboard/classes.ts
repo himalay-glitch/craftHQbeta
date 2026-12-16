@@ -18,7 +18,7 @@ export const BTN_SECONDARY =
 /** 32 px round icon button; always paired with an aria-label and a tooltip. */
 export const ICON_BTN =
   "inline-flex size-8 flex-none items-center justify-center rounded-full text-[var(--tx2)] transition-colors " +
-  "duration-[120ms] hover:bg-hover hover:text-[var(--tx)]";
+  "duration-[120ms] hover:bg-hover hover:text-[var(--tx)] pointer-coarse:size-11";
 
 export const MENU_CONTENT = `${styles.tokens} ${styles.menu} z-50 min-w-[220px] rounded-[8px] bg-overlay py-1 ring-1 ring-[var(--ring)]`;
 

@@ -29,7 +29,7 @@ const recognitionCtor = (): RecognitionCtor | undefined => {
 const noSubscribe = () => () => {};
 
 const PILL =
-  "inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--card-line)] bg-card px-3 text-[13px] leading-[18px] " +
+  "inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--card-line)] bg-card px-3 text-[13px] leading-[18px] pointer-coarse:h-11 " +
   "text-[var(--tx)] transition-colors duration-[120ms] hover:bg-[var(--fill-2)]";
 
 /**
@@ -187,7 +187,7 @@ export function Composer({
           aria-pressed={listening}
           aria-label={!canDictate ? "Voice isn’t supported in this browser" : listening ? "Stop listening" : "Speak your message"}
           title={!canDictate ? "Voice isn’t supported in this browser" : listening ? "Stop listening" : "Speak your message"}
-          className={`relative inline-flex size-9 items-center justify-center rounded-full transition-colors duration-[120ms] disabled:cursor-default disabled:opacity-40 ${
+          className={`relative inline-flex size-9 items-center justify-center rounded-full pointer-coarse:size-11 transition-colors duration-[120ms] disabled:cursor-default disabled:opacity-40 ${
             listening ? "bg-danger-tint text-danger-ink" : "text-[var(--tx2)] enabled:hover:bg-[var(--fill-3)]"
           }`}
         >
@@ -200,7 +200,7 @@ export function Composer({
             onClick={onStop}
             aria-label="Stop"
             title="Stop (Esc)"
-            className="inline-flex size-9 items-center justify-center rounded-full bg-[var(--tx)] text-[var(--card)] transition-transform duration-[120ms] active:scale-95"
+            className="inline-flex size-9 items-center justify-center rounded-full pointer-coarse:size-11 bg-[var(--tx)] text-[var(--card)] transition-transform duration-[120ms] active:scale-95"
           >
             <Square aria-hidden="true" size={12} strokeWidth={2.5} className="fill-current" />
           </button>
@@ -209,7 +209,7 @@ export function Composer({
             type="submit"
             aria-label="Send"
             disabled={!value.trim() && files.length === 0}
-            className="inline-flex size-9 items-center justify-center rounded-full bg-[var(--cta)] text-white transition-[background-color,transform] duration-[120ms] hover:bg-[var(--cta-h)] active:scale-95 disabled:bg-[var(--line-mid)]"
+            className="inline-flex size-9 items-center justify-center rounded-full pointer-coarse:size-11 bg-[var(--cta)] text-white transition-[background-color,transform] duration-[120ms] hover:bg-[var(--cta-h)] active:scale-95 disabled:bg-[var(--line-mid)]"
           >
             <ArrowUp aria-hidden="true" size={17} strokeWidth={2.25} />
           </button>

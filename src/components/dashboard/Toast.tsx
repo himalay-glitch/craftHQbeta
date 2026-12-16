@@ -63,7 +63,7 @@ export function Toast({ toast, onDismiss, offsetRight }: { toast: ToastMessage |
               type="button"
               aria-label="Dismiss"
               onClick={onDismiss}
-              className="inline-flex size-7 flex-none items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+              className="inline-flex size-7 flex-none pointer-coarse:size-11 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
             >
               <X aria-hidden="true" size={16} strokeWidth={1.75} />
             </button>

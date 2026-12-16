@@ -75,7 +75,7 @@ function Handoff({ to, task, story, done }: { to: BotId; task: string; story?: n
       {story !== undefined && (
         <a
           href={`/stories/hq-${story}`}
-          className="ml-auto flex-none rounded-full px-2 py-0.5 font-medium text-[var(--cta-text)] transition-colors hover:bg-[var(--row-h)]"
+          className="ml-auto flex-none rounded-full px-2 py-0.5 pointer-coarse:px-3 pointer-coarse:py-2.5 font-medium text-[var(--cta-text)] transition-colors hover:bg-[var(--row-h)]"
         >
           Watch
         </a>
@@ -156,14 +156,14 @@ function Approval({
               setSaid("yes");
               onAsk(yes.ask);
             }}
-            className="h-8 rounded-full bg-[var(--cta)] px-3.5 text-[13px] leading-[18px] font-medium text-white transition-colors duration-[120ms] hover:bg-[var(--cta-h)]"
+            className="h-8 rounded-full bg-[var(--cta)] px-3.5 pointer-coarse:h-11 pointer-coarse:px-4 text-[13px] leading-[18px] font-medium text-white transition-colors duration-[120ms] hover:bg-[var(--cta-h)]"
           >
             {yes.label}
           </button>
           <button
             type="button"
             onClick={() => setSaid("no")}
-            className="h-8 rounded-full border border-[var(--card-line)] bg-card px-3.5 text-[13px] leading-[18px] text-[var(--tx)] transition-colors duration-[120ms] hover:bg-[var(--ctl-bg-h)]"
+            className="h-8 rounded-full border border-[var(--card-line)] bg-card px-3.5 pointer-coarse:h-11 pointer-coarse:px-4 text-[13px] leading-[18px] text-[var(--tx)] transition-colors duration-[120ms] hover:bg-[var(--ctl-bg-h)]"
           >
             {no}
           </button>
@@ -359,13 +359,14 @@ function Team() {
 
 function Suggest({ items, onAsk }: { items: string[]; onAsk: (q: string) => void }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap gap-1.5 pointer-coarse:gap-2">
       {items.map((q) => (
         <button
           key={q}
           type="button"
           onClick={() => onAsk(q)}
-          className="h-8 rounded-full border border-[var(--card-line)] bg-card px-3 text-[13px] leading-[18px] text-[var(--tx)] transition-colors duration-[120ms] hover:border-[var(--ctl)] hover:bg-[var(--ctl-bg-h)]"
+          // On touch, 36 px tall with a hit area 4 px beyond it on each side: 44 px to tap.
+          className="relative h-8 rounded-full border border-[var(--card-line)] bg-card px-3 pointer-coarse:h-9 pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-[''] text-[13px] leading-[18px] text-[var(--tx)] transition-colors duration-[120ms] hover:border-[var(--ctl)] hover:bg-[var(--ctl-bg-h)]"
         >
           {q}
         </button>

@@ -12,7 +12,7 @@ export function AvatarMenu({ viewer }: { viewer: Viewer }) {
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger
         aria-label={`Account: ${viewer.name}`}
-        className="inline-flex size-8 flex-none items-center justify-center rounded-full transition-colors duration-[120ms] hover:bg-hover data-[state=open]:bg-hover"
+        className="inline-flex size-8 flex-none items-center justify-center rounded-full transition-colors pointer-coarse:size-11 duration-[120ms] hover:bg-hover data-[state=open]:bg-hover"
       >
         <PersonAvatar initials={viewer.initials} size={28} />
       </DropdownMenu.Trigger>
