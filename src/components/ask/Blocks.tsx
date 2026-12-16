@@ -9,7 +9,7 @@ import styles from "./ask.module.css";
 // The pieces an answer is made of. Quiet by default: hairline cards, 15/24 text, colour only from status
 // pills and the bots themselves.
 
-const CARD = "overflow-hidden rounded-[14px] border border-[var(--card-line)] bg-white";
+const CARD = "overflow-hidden rounded-[14px] border border-[var(--card-line)] bg-card";
 
 function Stories({ items }: { items: StoryRef[] }) {
   return (
@@ -43,7 +43,7 @@ function Stats({ items }: { items: { label: string; value: number }[] }) {
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {items.map((s) => (
-        <div key={s.label} className="rounded-[12px] bg-[#F6F6F7] px-3 py-2.5">
+        <div key={s.label} className="rounded-[12px] bg-[var(--fill-2)] px-3 py-2.5">
           <div className="text-[22px] leading-7 font-medium tracking-[-0.01em] text-[var(--tx)] tabular-nums">{s.value}</div>
           <div className="text-[12px] leading-4 text-[var(--tx2)]">{s.label}</div>
         </div>
@@ -75,7 +75,7 @@ function Handoff({ to, task, story, done }: { to: BotId; task: string; story?: n
       {story !== undefined && (
         <a
           href={`/stories/hq-${story}`}
-          className="ml-auto flex-none rounded-full px-2 py-0.5 font-medium text-[var(--cta)] transition-colors hover:bg-[var(--row-h)]"
+          className="ml-auto flex-none rounded-full px-2 py-0.5 font-medium text-[var(--cta-text)] transition-colors hover:bg-[var(--row-h)]"
         >
           Watch
         </a>
@@ -163,7 +163,7 @@ function Approval({
           <button
             type="button"
             onClick={() => setSaid("no")}
-            className="h-8 rounded-full border border-[var(--card-line)] bg-white px-3.5 text-[13px] leading-[18px] text-[var(--tx)] transition-colors duration-[120ms] hover:bg-[var(--ctl-bg-h)]"
+            className="h-8 rounded-full border border-[var(--card-line)] bg-card px-3.5 text-[13px] leading-[18px] text-[var(--tx)] transition-colors duration-[120ms] hover:bg-[var(--ctl-bg-h)]"
           >
             {no}
           </button>
@@ -175,16 +175,16 @@ function Approval({
 
 /** A tiny wireframe per direction, in the Designer's violet. */
 export function Wireframe({ layout, colour }: { layout: "list" | "cards" | "split"; colour: string }) {
-  const soft = `color-mix(in oklab, ${colour} 18%, white)`;
-  const mid = `color-mix(in oklab, ${colour} 45%, white)`;
+  const soft = `color-mix(in oklab, ${colour} 18%, var(--card))`;
+  const mid = `color-mix(in oklab, ${colour} 45%, var(--card))`;
   return (
     <svg viewBox="0 0 160 110" className="block h-auto w-full" aria-hidden="true">
-      <rect width="160" height="110" rx="8" fill="#FAFAFB" />
+      <rect width="160" height="110" rx="8" fill="var(--fill-1)" />
       <rect x="10" y="10" width="60" height="7" rx="3.5" fill={mid} />
       {layout === "list" &&
         [26, 42, 58, 74, 90].map((y) => (
           <g key={y}>
-            <rect x="10" y={y} width="140" height="11" rx="3" fill="white" stroke="#ECECEE" />
+            <rect x="10" y={y} width="140" height="11" rx="3" fill="var(--card)" stroke="var(--line-soft)" />
             <rect x="15" y={y + 3.5} width="40" height="4" rx="2" fill={soft} />
             <rect x="128" y={y + 2.5} width="16" height="6" rx="3" fill={mid} />
           </g>
@@ -197,18 +197,18 @@ export function Wireframe({ layout, colour }: { layout: "list" | "cards" | "spli
           [84, 66],
         ].map(([x, y]) => (
           <g key={`${x}${y}`}>
-            <rect x={x} y={y} width="66" height="34" rx="5" fill="white" stroke="#ECECEE" />
+            <rect x={x} y={y} width="66" height="34" rx="5" fill="var(--card)" stroke="var(--line-soft)" />
             <rect x={x + 6} y={y + 7} width="12" height="12" rx="4" fill={soft} />
             <rect x={x + 6} y={y + 23} width="38" height="4" rx="2" fill={mid} />
           </g>
         ))}
       {layout === "split" && (
         <>
-          <rect x="10" y="26" width="44" height="74" rx="5" fill="white" stroke="#ECECEE" />
+          <rect x="10" y="26" width="44" height="74" rx="5" fill="var(--card)" stroke="var(--line-soft)" />
           {[34, 46, 58, 70].map((y, i) => (
             <rect key={y} x="16" y={y} width="32" height="6" rx="3" fill={i === 1 ? mid : soft} />
           ))}
-          <rect x="62" y="26" width="88" height="74" rx="5" fill="white" stroke="#ECECEE" />
+          <rect x="62" y="26" width="88" height="74" rx="5" fill="var(--card)" stroke="var(--line-soft)" />
           <rect x="70" y="35" width="44" height="5" rx="2.5" fill={mid} />
           <rect x="70" y="48" width="72" height="9" rx="3" fill={soft} />
           <rect x="70" y="62" width="72" height="9" rx="3" fill={soft} />
@@ -240,7 +240,7 @@ function Designs({
             onPick(o.id, o.label);
           }}
           aria-pressed={picked === o.id}
-          className={`group rounded-[14px] border bg-white p-1.5 text-left transition-[transform,box-shadow,border-color] duration-[160ms] enabled:hover:-translate-y-0.5 enabled:hover:shadow-[0_6px_16px_rgb(0_0_0/0.08)] motion-reduce:enabled:hover:translate-y-0 ${
+          className={`group rounded-[14px] border bg-card p-1.5 text-left transition-[transform,box-shadow,border-color] duration-[160ms] enabled:hover:-translate-y-0.5 enabled:hover:shadow-[0_6px_16px_rgb(0_0_0/0.08)] motion-reduce:enabled:hover:translate-y-0 [html[data-theme=dark]_&]:enabled:hover:border-[var(--card-line-h)] ${
             picked === o.id ? "border-[var(--cta)] ring-2 ring-[var(--cta)]/15" : "border-[var(--card-line)]"
           } ${picked !== null && picked !== o.id ? "opacity-50" : ""}`}
         >
@@ -250,7 +250,7 @@ function Designs({
               <span className="font-medium">{o.id}</span>
               <span className="text-[var(--tx2)]"> · {o.label}</span>
             </span>
-            <span className="text-[12px] text-[var(--cta)] opacity-0 transition-opacity group-enabled:group-hover:opacity-100">
+            <span className="text-[12px] text-[var(--cta-text)] opacity-0 transition-opacity group-enabled:group-hover:opacity-100">
               {picked === o.id ? "" : "Use"}
             </span>
           </span>
@@ -285,7 +285,7 @@ function Steps({ story, steps }: { story: { id: number; title: string }; steps: 
         <span className="min-w-0 flex-1 truncate text-[14px] leading-5 text-[var(--tx)]">{story.title}</span>
         {done ? <StatusPill status="in_review" /> : <StatusPill status="building" elapsed={elapsed} />}
       </div>
-      <div className="mt-3 h-1 overflow-hidden rounded-full bg-[#F0F0F2]">
+      <div className="mt-3 h-1 overflow-hidden rounded-full bg-[var(--fill-6)]">
         <div
           className={`h-full rounded-full transition-[width] duration-700 ease-out ${done ? "" : styles.sheen}`}
           style={{ width: `${done ? 100 : ((at + 0.5) / steps.length) * 100}%`, backgroundColor: done ? "var(--success)" : TEAM.developer.colour }}
@@ -365,7 +365,7 @@ function Suggest({ items, onAsk }: { items: string[]; onAsk: (q: string) => void
           key={q}
           type="button"
           onClick={() => onAsk(q)}
-          className="h-8 rounded-full border border-[var(--card-line)] bg-white px-3 text-[13px] leading-[18px] text-[var(--tx)] transition-colors duration-[120ms] hover:border-[var(--ctl)] hover:bg-[var(--ctl-bg-h)]"
+          className="h-8 rounded-full border border-[var(--card-line)] bg-card px-3 text-[13px] leading-[18px] text-[var(--tx)] transition-colors duration-[120ms] hover:border-[var(--ctl)] hover:bg-[var(--ctl-bg-h)]"
         >
           {q}
         </button>

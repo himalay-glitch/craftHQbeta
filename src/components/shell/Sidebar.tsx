@@ -1,19 +1,13 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Grid2x2Plus, PanelLeft } from "lucide-react";
-import { BotAvatar } from "@/components/ask/BotAvatar";
 import { ConnectAccountsModal } from "@/components/connect-accounts";
-import { TEAM, TEAM_ORDER } from "@/components/ask/team";
 import { TOOLTIP } from "@/components/dashboard/classes";
-import type { BotId } from "@/types/ask";
 import { NAV, currentPath, isCurrent, type NavItem } from "./nav";
 
 // DESIGN.md §4.3: a 56 px rail of icons with their names on hover; `[` or the PanelLeft button opens it to the
 // labelled sidebar, and the choice is remembered. The width lives on <html data-sidebar>, set before paint by
 // AppLayout's inline script, so the page never jumps on load; every width-dependent style keys off that attribute.
 const SIDEBAR_KEY = "crafthq.sidebar";
-// The agents (PM, Developer, Designer, Tester, Debugger) are hidden for now (Himalay, 16 Dec): you talk to the PM in
-// Chats, and it brings in the others. Set to true to show their faces under the links again.
-const SHOW_AGENTS = false;
 const EVENT = "crafthq:sidebar";
 
 const isExpanded = () => document.documentElement.dataset.sidebar === "expanded";
@@ -65,7 +59,7 @@ function Item({ item, current }: { item: NavItem; current: boolean }) {
         href={item.href}
         aria-label={item.label}
         aria-current={current ? "page" : undefined}
-        className={`${ITEM} ${current ? "bg-black/[0.06] font-medium" : "hover:bg-black/[0.04]"}`}
+        className={`${ITEM} ${current ? "bg-pressed font-medium" : "hover:bg-hover"}`}
       >
         <Icon
           aria-hidden="true"
@@ -83,43 +77,7 @@ function Item({ item, current }: { item: NavItem; current: boolean }) {
 }
 
 /**
- * A bot under the links: its face (24 px), a green dot while it's working, its name and what it's on in the hover
- * label. It opens that bot's page (/ask/developer …): its workbench and what it's doing. You still talk to the PM there.
- */
-function BotItem({ id, current }: { id: BotId; current: boolean }) {
-  const bot = TEAM[id];
-  const working = !/^(free|listening|talking)/i.test(bot.now);
-  return (
-    <li className="relative">
-      <a
-        href={id === "pm" ? "/dashboard" : `/ask/${id}`}
-        aria-label={`${bot.name}, ${bot.now}`}
-        aria-current={current ? "page" : undefined}
-        className={`${ITEM} ${current ? "bg-black/[0.06] font-medium" : "hover:bg-black/[0.04]"}`}
-      >
-        <span className="relative flex-none">
-          <BotAvatar id={id} size={24} />
-          {working && (
-            <span
-              aria-hidden="true"
-              className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-[#22A06B] ring-2 ring-white motion-safe:animate-pulse"
-            />
-          )}
-        </span>
-        <span aria-hidden="true" className={LABEL}>
-          {bot.name}
-        </span>
-      </a>
-      <RailName>
-        {bot.name} <span className="opacity-70">· {bot.now}</span>
-      </RailName>
-    </li>
-  );
-}
-
-/**
- * The main links under the top bar, on its grey, from 1024 px (narrower screens keep the top bar's menu), then
- * the agents. A 56 px rail by default; 176 px with labels when opened. Connectors, Settings and the toggle sit at
+ * The main links under the top bar, on its grey, from 1024 px (narrower screens keep the top bar's menu). A 56 px rail by default; 176 px with labels when opened. Connectors, Settings and the toggle sit at
  * the bottom. Connectors (Shubham's idea) opens the connect-accounts modal: the services CraftHQ works through
  * (GitHub, Claude), which are connected, and a way to connect the rest. It lives in this island because islands
  * don't share state.
@@ -143,9 +101,9 @@ export function Sidebar({ current }: { current: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Chats heads the list (Himalay, 16 Dec): the PM chat is the dashboard, and the agents below are hidden for now.
+  // Chats heads the list (Himalay, 16 Dec): the PM chat is the dashboard.
   const list = (foot: boolean) =>
-    NAV.filter((item) => !!item.foot === foot && item.href !== "/ask").map((item) => (
+    NAV.filter((item) => !!item.foot === foot).map((item) => (
       <Item key={item.href} item={item} current={isCurrent(path, item.href)} />
     ));
 
@@ -153,27 +111,10 @@ export function Sidebar({ current }: { current: string }) {
   return (
     <nav
       aria-label="Main"
-      className="sticky top-[var(--bar-h)] z-20 hidden h-[calc(100dvh-var(--bar-h))] w-[var(--sidebar-w)] flex-none flex-col justify-between self-start bg-white px-2 py-3 transition-[width] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none lg:flex"
+      className="sticky top-[var(--bar-h)] z-20 hidden h-[calc(100dvh-var(--bar-h))] w-[var(--sidebar-w)] flex-none flex-col justify-between self-start bg-[var(--frame)] px-2 py-3 transition-[width] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none lg:flex"
     >
       <div className="flex min-h-0 flex-col">
         <ul className="flex list-none flex-col gap-0.5">{list(false)}</ul>
-        {SHOW_AGENTS && (
-          <>
-            {/* The agents: a short rule in the rail; an "Agents" label when the sidebar is open. */}
-            <div aria-hidden="true" className="mx-auto my-3 h-px w-6 bg-black/10 [html[data-sidebar=expanded]_&]:hidden" />
-            <p
-              aria-hidden="true"
-              className="hidden px-2 pt-4 pb-1 text-[12px] leading-4 text-[var(--tx2)] [html[data-sidebar=expanded]_&]:block"
-            >
-              Agents
-            </p>
-            <ul aria-label="Agents" className="flex list-none flex-col gap-0.5">
-              {TEAM_ORDER.map((id) => (
-                <BotItem key={id} id={id} current={path === (id === "pm" ? "/dashboard" : `/ask/${id}`)} />
-              ))}
-            </ul>
-          </>
-        )}
       </div>
       <ul className="flex list-none flex-col gap-0.5">
         <li className="relative">
@@ -182,7 +123,7 @@ export function Sidebar({ current }: { current: string }) {
             aria-label="Connectors"
             aria-haspopup="dialog"
             onClick={() => setConnectors(true)}
-            className={`${ITEM} w-full hover:bg-black/[0.04]`}
+            className={`${ITEM} w-full hover:bg-hover`}
           >
             <Grid2x2Plus
               aria-hidden="true"
@@ -203,7 +144,7 @@ export function Sidebar({ current }: { current: string }) {
             aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"}
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
-            className={`${ITEM} w-full text-[var(--tx2)] hover:bg-black/[0.04] hover:text-[var(--tx)]`}
+            className={`${ITEM} w-full text-[var(--tx2)] hover:bg-hover hover:text-[var(--tx)]`}
           >
             <PanelLeft aria-hidden="true" size={16} strokeWidth={1.75} className="flex-none" />
             <span aria-hidden="true" className={LABEL}>

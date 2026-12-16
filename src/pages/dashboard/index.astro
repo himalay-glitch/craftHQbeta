@@ -2,16 +2,13 @@
 import AppLayout from "@/layouts/AppLayout.astro";
 import { PMHome } from "@/components/dashboard/PMHome";
 import { askData, askSearch, askViewer } from "@/components/ask/askData";
-import { dashboardData } from "./_sample-data";
 
 // The dashboard is the PM chat (Himalay, 16 Dec): ask the PM what's happening, and it brings in the right agent.
-// The stories go along for the story panel, which still opens here from ?story=hq-21.
 ---
 
 <AppLayout title="Chats · CraftHQ" viewer={askViewer} search={askSearch}>
-  <!-- Demo: a story opens on its own page, not in a panel here (Shubham, 23 Nov). Links to one (/dashboard?story=hq-21,
-       copied before, or the chat's) go straight to it, before the chat draws. A click on one in the chat goes there
-       too, ahead of the chat's own handler, which would open the panel. -->
+  <!-- A story opens on its own page (Shubham, 23 Nov). Links to one (/dashboard?story=hq-21, copied before, or the
+       chat's) go straight to it, before the chat draws. -->
   <script is:inline>
     {
       const page = (search) => {
@@ -37,5 +34,5 @@ import { dashboardData } from "./_sample-data";
       );
     }
   </script>
-  <PMHome client:load data={askData} stories={dashboardData.stories} />
+  <PMHome client:load data={askData} />
 </AppLayout>

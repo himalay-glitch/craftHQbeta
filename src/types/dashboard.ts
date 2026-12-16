@@ -120,5 +120,3 @@ export interface DashboardData {
   nextStoryId: number;
 }
 
-/** Forces one of the page's states for review: `/dashboard?state=loading`. */
-export type DashboardStateOverride = "loading" | "empty" | "error" | null;

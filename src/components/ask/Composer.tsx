@@ -29,8 +29,8 @@ const recognitionCtor = (): RecognitionCtor | undefined => {
 const noSubscribe = () => () => {};
 
 const PILL =
-  "inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--card-line)] bg-white px-3 text-[13px] leading-[18px] " +
-  "text-[var(--tx)] transition-colors duration-[120ms] hover:bg-[#F6F6F7]";
+  "inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--card-line)] bg-card px-3 text-[13px] leading-[18px] " +
+  "text-[var(--tx)] transition-colors duration-[120ms] hover:bg-[var(--fill-2)]";
 
 /**
  * The composer (after the reference): a prompt line, then Attach, voice and Send. Everything here goes to the PM,
@@ -123,12 +123,12 @@ export function Composer({
         e.preventDefault();
         send();
       }}
-      className="relative mx-auto max-w-[720px] rounded-[20px] border border-[var(--card-line)] bg-white p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_rgb(0_0_0/0.05)] transition-[border-color,box-shadow] focus-within:border-[var(--ctl)] focus-within:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_rgb(0_0_0/0.08)]"
+      className="relative mx-auto max-w-[720px] rounded-[20px] border border-[var(--card-line)] bg-card p-3 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_rgb(0_0_0/0.05)] transition-[border-color,box-shadow] focus-within:border-[var(--ctl)] focus-within:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_rgb(0_0_0/0.08)]"
     >
       {files.length > 0 && (
         <ul className="mb-2.5 flex list-none flex-wrap gap-1.5 px-1">
           {files.map((f) => (
-            <li key={f.name} className="inline-flex max-w-[260px] items-center gap-1.5 rounded-[10px] bg-[#F4F4F5] py-1.5 pr-1 pl-2.5 text-[12px] leading-4">
+            <li key={f.name} className="inline-flex max-w-[260px] items-center gap-1.5 rounded-[10px] bg-[var(--fill-3)] py-1.5 pr-1 pl-2.5 text-[12px] leading-4">
               <FileText aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none text-[var(--tx2)]" />
               <span className="truncate text-[var(--tx)]">{f.name}</span>
               <span className="flex-none text-[var(--tx2)] tabular-nums">{formatSize(f.size)}</span>
@@ -136,7 +136,7 @@ export function Composer({
                 type="button"
                 aria-label={`Remove ${f.name}`}
                 onClick={() => setFiles((fs) => fs.filter((x) => x.name !== f.name))}
-                className="inline-flex size-5 flex-none items-center justify-center rounded-full text-[var(--tx2)] hover:bg-black/5 hover:text-[var(--tx)]"
+                className="inline-flex size-5 flex-none items-center justify-center rounded-full text-[var(--tx2)] hover:bg-hover hover:text-[var(--tx)]"
               >
                 <X aria-hidden="true" size={12} strokeWidth={2} />
               </button>
@@ -188,7 +188,7 @@ export function Composer({
           aria-label={!canDictate ? "Voice isn’t supported in this browser" : listening ? "Stop listening" : "Speak your message"}
           title={!canDictate ? "Voice isn’t supported in this browser" : listening ? "Stop listening" : "Speak your message"}
           className={`relative inline-flex size-9 items-center justify-center rounded-full transition-colors duration-[120ms] disabled:cursor-default disabled:opacity-40 ${
-            listening ? "bg-danger-tint text-danger-ink" : "text-[var(--tx2)] enabled:hover:bg-[#F4F4F5]"
+            listening ? "bg-danger-tint text-danger-ink" : "text-[var(--tx2)] enabled:hover:bg-[var(--fill-3)]"
           }`}
         >
           <Mic aria-hidden="true" size={16} strokeWidth={1.75} />
@@ -200,7 +200,7 @@ export function Composer({
             onClick={onStop}
             aria-label="Stop"
             title="Stop (Esc)"
-            className="inline-flex size-9 items-center justify-center rounded-full bg-[var(--tx)] text-white transition-transform duration-[120ms] active:scale-95"
+            className="inline-flex size-9 items-center justify-center rounded-full bg-[var(--tx)] text-[var(--card)] transition-transform duration-[120ms] active:scale-95"
           >
             <Square aria-hidden="true" size={12} strokeWidth={2.5} className="fill-current" />
           </button>
@@ -209,7 +209,7 @@ export function Composer({
             type="submit"
             aria-label="Send"
             disabled={!value.trim() && files.length === 0}
-            className="inline-flex size-9 items-center justify-center rounded-full bg-[var(--cta)] text-white transition-[background-color,transform] duration-[120ms] hover:bg-[var(--cta-h)] active:scale-95 disabled:bg-[#E4E4E7]"
+            className="inline-flex size-9 items-center justify-center rounded-full bg-[var(--cta)] text-white transition-[background-color,transform] duration-[120ms] hover:bg-[var(--cta-h)] active:scale-95 disabled:bg-[var(--line-mid)]"
           >
             <ArrowUp aria-hidden="true" size={17} strokeWidth={2.25} />
           </button>

@@ -1,11 +1,22 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { BotId } from "@/types/ask";
 import { TEAM, currentId, type FormerBotId } from "./team";
 
 /**
  * A bot's face in a soft circle of its own colour. The posters are composited on white, so they sit on the
  * tint with `mix-blend-mode: multiply`. Until a bot's render exists, a plush-looking blob in its colour stands in.
+ *
+ * Dark (DESIGN-SYSTEM.md §3.1): multiply on a night grey would black the bot out. A bot with a transparent render
+ * (design/renders/bots_v011/loops/pm_idle) stands on its own there; the rest sit on their pastel plate. Both versions
+ * are in the HTML and CSS picks one by theme, so nothing flashes at hydration; the dark ones are lazy, so light pages
+ * never download them.
  */
+const ALPHA = new Set<BotId>(["pm"]);
+const LIGHT_ONLY = "[html[data-theme=dark]_&]:hidden";
+const DARK_ONLY = "hidden [html[data-theme=dark]_&]:block";
+/** Dark, for a bot without a transparent render yet: its pastel coin, so multiply has something light to land on. */
+const PLATE =
+  "[html[data-theme=dark]_&]:overflow-hidden! [html[data-theme=dark]_&]:rounded-full [html[data-theme=dark]_&]:bg-[var(--plate)]";
 const REDUCED = "(prefers-reduced-motion: reduce)";
 const ONE_X = "(max-resolution: 1.49dppx)";
 const useReducedMotion = () =>
@@ -39,11 +50,17 @@ export function BotAvatar({
   const reduced = useReducedMotion();
   // The loop is composited on white like the stills, so it melts into what's behind it the same way (multiply).
   // Each screen gets a clip about twice its size (288 px, or 144 px on 1x screens), so it stays crisp.
+  const alpha = bare && ALPHA.has(bot.id);
+  const plate = bare && !alpha ? PLATE : "";
   if (animate && bot.video && !reduced) {
     return (
-      <span aria-hidden="true" className={`relative inline-flex flex-none items-center justify-center ${className}`} style={{ width: size, height: size }}>
+      <span
+        aria-hidden="true"
+        className={`relative inline-flex flex-none items-center justify-center ${className} ${plate}`}
+        style={{ width: size, height: size, "--plate": bot.tint } as CSSProperties}
+      >
         <video
-          className="size-[104%] max-w-none object-contain mix-blend-multiply"
+          className={`size-[104%] max-w-none object-contain mix-blend-multiply ${alpha ? LIGHT_ONLY : ""}`}
           poster={`${bot.poster}-384.webp`}
           autoPlay
           muted
@@ -57,6 +74,19 @@ export function BotAvatar({
           <source src={`${bot.video}.webm`} type="video/webm" />
           <source src={`${bot.video}.mp4`} type="video/mp4" />
         </video>
+        {alpha && (
+          // The same loop with its own transparency, as an animated WebP (the only looping format with alpha every browser plays).
+          <img
+            src={`${bot.video}-alpha.webp`}
+            srcSet={`${bot.video}-alpha-1x.webp 1x, ${bot.video}-alpha.webp 2x`}
+            width={size}
+            height={size}
+            alt=""
+            loading="lazy"
+            draggable={false}
+            className={`size-[104%] max-w-none object-contain ${DARK_ONLY}`}
+          />
+        )}
       </span>
     );
   }
@@ -65,6 +95,7 @@ export function BotAvatar({
 
 function Still({ id, size, bare, className }: { id: BotId; size: number; bare: boolean; className: string }) {
   const bot = TEAM[id];
+  const alpha = bare && ALPHA.has(id);
   const [missing, setMissing] = useState(false);
   const img = useRef<HTMLImageElement>(null);
   // An image that failed before hydration never fires onError in React, so check once after mount too.
@@ -75,8 +106,8 @@ function Still({ id, size, bare, className }: { id: BotId; size: number; bare: b
   return (
     <span
       aria-hidden="true"
-      className={`relative inline-flex flex-none items-center justify-center overflow-hidden rounded-full ${className}`}
-      style={{ width: size, height: size, background: bare ? "transparent" : bot.tint }}
+      className={`relative inline-flex flex-none items-center justify-center overflow-hidden rounded-full ${className} ${bare && !alpha ? PLATE : ""}`}
+      style={{ width: size, height: size, background: bare ? undefined : bot.tint, "--plate": bot.tint } as CSSProperties}
     >
       {missing ? (
         <span
@@ -99,8 +130,21 @@ function Still({ id, size, bare, className }: { id: BotId; size: number; bare: b
           height={size * 2}
           alt=""
           onError={() => setMissing(true)}
-          className="size-[104%] max-w-none object-contain mix-blend-multiply"
+          className={`size-[104%] max-w-none object-contain mix-blend-multiply ${alpha ? LIGHT_ONLY : ""}`}
           draggable={false}
+        />
+      )}
+      {alpha && !missing && (
+        <img
+          src={`${bot.poster}-alpha-256.webp`}
+          srcSet={`${bot.poster}-alpha-128.webp 128w, ${bot.poster}-alpha-256.webp 256w, ${bot.poster}-alpha-384.webp 384w`}
+          sizes={`${Math.round(size * 1.04)}px`}
+          width={size * 2}
+          height={size * 2}
+          alt=""
+          loading="lazy"
+          draggable={false}
+          className={`size-[104%] max-w-none object-contain ${DARK_ONLY}`}
         />
       )}
     </span>

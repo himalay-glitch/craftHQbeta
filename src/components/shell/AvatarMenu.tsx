@@ -4,14 +4,15 @@ import type { Viewer } from "@/types/dashboard";
 import { MENU_CONTENT, MENU_ITEM, MENU_SEPARATOR } from "@/components/dashboard/classes";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { ModeMenuRows } from "@/components/mode";
+import { ThemeSwitch } from "./ThemeSwitch";
 
-/** Account menu, as in the prototype: who you are, the workspace's state, Settings and Sign out. */
+/** Account menu, as in the prototype: who you are, the workspace's state, the theme, Settings and Sign out. */
 export function AvatarMenu({ viewer }: { viewer: Viewer }) {
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger
         aria-label={`Account: ${viewer.name}`}
-        className="inline-flex size-8 flex-none items-center justify-center rounded-full transition-colors duration-[120ms] hover:bg-black/5 data-[state=open]:bg-black/5"
+        className="inline-flex size-8 flex-none items-center justify-center rounded-full transition-colors duration-[120ms] hover:bg-hover data-[state=open]:bg-hover"
       >
         <PersonAvatar initials={viewer.initials} size={28} />
       </DropdownMenu.Trigger>
@@ -25,6 +26,8 @@ export function AvatarMenu({ viewer }: { viewer: Viewer }) {
             <span aria-hidden="true" className="mt-1 size-1.5 flex-none rounded-full bg-[var(--tx2)]" />
             {viewer.workspace}
           </p>
+          <DropdownMenu.Separator className={MENU_SEPARATOR} />
+          <ThemeSwitch />
           <DropdownMenu.Separator className={MENU_SEPARATOR} />
           {/* Manual | Auto, below 768 px, where the top bar has no room for it (Shubham, 30 Nov). */}
           <ModeMenuRows />

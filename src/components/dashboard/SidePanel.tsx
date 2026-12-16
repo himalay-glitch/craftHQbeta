@@ -70,7 +70,7 @@ export function SidePanel({ title, titleId, eyebrow, actions, footer, isWide, on
         animate={{ opacity: 1, x: 0 }}
         exit={reduced ? { opacity: 0 } : { opacity: 0, x: 24, transition: { duration: 0.15, ease: [0.4, 0, 1, 1] } }}
         transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-        className="fixed top-[var(--bar-h)] right-0 bottom-0 z-30 flex w-full flex-col border-l border-[var(--card-line)] bg-white shadow-[var(--shadow-panel)] lg:w-[var(--panel-w)]"
+        className="fixed top-[var(--bar-h)] right-0 bottom-0 z-30 flex w-full flex-col border-l border-[var(--card-line)] bg-card shadow-[var(--shadow-panel)] lg:w-[var(--panel-w)]"
       >
         <div className="flex h-12 flex-none items-center justify-between gap-2 pr-3 pl-6">
           <span className="text-[13px] leading-[18px] text-[var(--tx2)] tabular-nums">{eyebrow}</span>

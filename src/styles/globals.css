@@ -1,5 +1,5 @@
 /*
- * CraftHQ's tokens (DESIGN.md §3). A shared file: change it only together with DESIGN.md, in its own PR.
+ * CraftHQ's tokens (DESIGN-SYSTEM.md §3). A shared file: change it only together with DESIGN-SYSTEM.md, in its own PR.
  *
  * Two layers, in Tailwind 4's own model:
  *   1. Primitives in :root: the full colour scales. Tailwind makes no classes from them, so components can't
@@ -14,7 +14,7 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
-/* ---- 1. Primitives (DESIGN.md §3.1) ---- */
+/* ---- 1. Primitives (DESIGN-SYSTEM.md §3.1) ---- */
 :root {
   /* Neutrals: every step is a grey the app already shows. */
   --neutral-0: #ffffff;
@@ -100,7 +100,7 @@
   --agent-debugger: #e93f3e;
   --agent-debugger-tint: #fde6e6;
 
-  /* The wash behind cards (DESIGN.md §3.4) and the Auto light (§4.9): brand atmosphere, never a status */
+  /* The wash behind cards (DESIGN-SYSTEM.md §3.4) and the Auto light (§4.9): brand atmosphere, never a status */
   --wash-base: #f0f0f3;
   --wash-manual-cool: #f2f2f4;
   --wash-manual-warm: #ececef;
@@ -109,12 +109,23 @@
   --auto-light-blue: #7aa0ff;
   --auto-light-orange: #ff9a62;
 
+  /* Night greys for the dark theme (DESIGN-SYSTEM.md §3.1, Dark mode). Numbered like the neutrals: higher is darker.
+     Faintly cool, never pure black. The hues in dark reuse the scales above (their lighter steps). */
+  --night-950: #0e0f11;
+  --night-900: #121316;
+  --night-850: #18191c;
+  --night-800: #1f2024;
+  --night-750: #26272b;
+  --night-400: #868990;
+  --night-300: #b0b3ba;
+  --night-50: #ecedef;
+
   /* ---- Values that don't change with the theme ---- */
   --danger: var(--red-700);
   /* self-hosted by @fontsource-variable/inter (imported in BaseLayout.astro) */
   --font-inter: "Inter Variable";
   --font: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  /* Not used in the app (DESIGN.md §3.2); kept for reference */
+  /* Not used in the app (DESIGN-SYSTEM.md §3.2); kept for reference */
   --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   /* Primary CTA: CraftHQ blue (4.55:1 with white) */
@@ -122,7 +133,7 @@
   --cta-hover: var(--blue-600);
   --cta-active: var(--blue-700);
 
-  /* Motion (DESIGN.md §3.7). Tailwind has no duration theme, so classes read them: duration-(--duration-instant). */
+  /* Motion (DESIGN-SYSTEM.md §3.7). Tailwind has no duration theme, so classes read them: duration-(--duration-instant). */
   --duration-instant: 120ms;
   --duration-fast: 150ms;
   --duration-base: 200ms;
@@ -130,14 +141,14 @@
   --duration-playful: 450ms;
   --duration-highlight: 600ms;
 
-  /* Easing (DESIGN.md §3.7). Declared here so CSS files can use them too; the classes (ease-out) read these. */
+  /* Easing (DESIGN-SYSTEM.md §3.7). Declared here so CSS files can use them too; the classes (ease-out) read these. */
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-plush: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-ambient: cubic-bezier(0.45, 0, 0.55, 1);
 
-  /* Layers (DESIGN.md §3.5). Classes read them: z-(--z-modal). */
+  /* Layers (DESIGN-SYSTEM.md §3.5). Classes read them: z-(--z-modal). */
   --z-sticky: 10;
   --z-shell: 20;
   --z-panel: 30;
@@ -148,20 +159,12 @@
   --z-tooltip: 80;
 }
 
-/* Left over from the old site; not a designed dark theme (DESIGN.md §3.1). Don't use it. */
-html[data-theme="dark"] {
-  --bg: #1b1a19;
-  --card: #262424;
-  --border: #383534;
-  --text: #f5f3f1;
-  --muted: #aba6a3;
-  --faint: #7c7774;
-  --danger-ink: #f87171;
-  --focus: #6b97ec;
-}
-
-/* ---- 2a. Semantic colours for the light theme (DESIGN.md §3.1) ---- */
+/* ---- 2a. Semantic colours for the light theme (DESIGN-SYSTEM.md §3.1) ----
+   Light is the base: the dark theme (2a-dark, below) overrides only what changes, and everything else, such as the
+   Claude button and the chart colours, is the same in both. */
+:root,
 html[data-theme="light"] {
+  color-scheme: light;
   --bg: var(--neutral-25);
   --card: var(--neutral-0);
   --text: var(--neutral-900);
@@ -186,6 +189,14 @@ html[data-theme="light"] {
   --selected-hover: color-mix(in srgb, var(--blue-500) 12%, transparent);
   --focus: var(--blue-500);
   --focus-ring: color-mix(in srgb, var(--blue-500) 16%, transparent);
+  /* Blue text (links, story ids). The same blue as the primary hover in light; a lighter one in dark. */
+  --link: var(--blue-600);
+
+  /* Menus, popovers and modals: white like a card in light, one step lighter than a card in dark */
+  --overlay: var(--neutral-0);
+  /* The rings that stand in for shadows (DESIGN-SYSTEM.md §3.5) */
+  --ring: rgb(0 0 0 / 0.08);
+  --ring-drag: rgb(0 0 0 / 0.12);
 
   --inverse: var(--neutral-900);
   --on-inverse: var(--neutral-0);
@@ -208,7 +219,7 @@ html[data-theme="light"] {
   --brand-claude: #c4522c;
   --brand-claude-hover: #af4928;
 
-  /* The three robots of v0.3. Deprecated: new code uses the agent tokens (DESIGN.md §3.1). Kept, unchanged,
+  /* The three robots of v0.3. Deprecated: new code uses the agent tokens (DESIGN-SYSTEM.md §3.1). Kept, unchanged,
      until nothing uses them. */
   --bot-asker: #0b8fc9;
   --bot-asker-bg: #e1f0ff;
@@ -217,7 +228,7 @@ html[data-theme="light"] {
   --bot-checker: #6250d6;
   --bot-checker-bg: #ece6ff;
 
-  /* Categorical colours for projects, labels and chart series, in this order (DESIGN.md §3.1) */
+  /* Categorical colours for projects, labels and chart series, in this order (DESIGN-SYSTEM.md §3.1) */
   --cat-1: #2f6fed;
   --cat-2: #eb6834;
   --cat-3: #1baf7a;
@@ -226,6 +237,70 @@ html[data-theme="light"] {
   --cat-6: #008300;
   --cat-7: #6250d6;
   --cat-8: #e34948;
+}
+
+/* ---- 2a-dark. The dark theme (DESIGN-SYSTEM.md §3.1, Dark mode) ----
+   Layers get lighter as they rise: the wash (night-950), the canvas (900), cards and sheets (850), menus (800).
+   Rings at white 8 to 16% separate them, since shadows don't show on dark. Text is off-white in three tiers, and the
+   hues move to their lighter steps for text and marks. The primary fill stays blue-500, so white on it keeps 4.55:1. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--night-900);
+  --card: var(--night-850);
+  --overlay: var(--night-800);
+  --text: var(--night-50);
+  --muted: var(--night-300);
+  --faint: var(--night-400);
+  --danger-ink: var(--red-300);
+
+  --border: rgb(255 255 255 / 0.08);
+  --border-card: rgb(255 255 255 / 0.1);
+  --border-strong: rgb(255 255 255 / 0.18);
+  --border-control: rgb(255 255 255 / 0.2);
+  --border-control-hover: rgb(255 255 255 / 0.3);
+  --ring: rgb(255 255 255 / 0.1);
+  --ring-drag: rgb(255 255 255 / 0.16);
+
+  --field-bg: rgb(255 255 255 / 0.06);
+  --field-bg-hover: rgb(255 255 255 / 0.09);
+  --field-bg-focus: var(--night-900);
+  --hover: rgb(255 255 255 / 0.05);
+  --pressed: rgb(255 255 255 / 0.08);
+  --selected: color-mix(in srgb, var(--blue-400) 16%, transparent);
+  --selected-hover: color-mix(in srgb, var(--blue-400) 22%, transparent);
+  --link: var(--blue-300);
+  --focus: var(--blue-400);
+  --focus-ring: color-mix(in srgb, var(--blue-400) 28%, transparent);
+
+  /* Tooltips and toasts stay a dark surface, one step up, so code cards keep their green and red */
+  --inverse: var(--night-750);
+  --on-inverse: var(--night-50);
+  --scrim: rgb(0 0 0 / 0.6);
+
+  --success: var(--green-500);
+  --success-ink: var(--green-300);
+  --success-tint: color-mix(in srgb, var(--green-500) 15%, transparent);
+  --warning: var(--amber-400);
+  --warning-ink: var(--amber-300);
+  --warning-tint: color-mix(in srgb, var(--amber-500) 15%, transparent);
+  --danger-tint: color-mix(in srgb, var(--red-500) 16%, transparent);
+
+  /* Agents keep their coats; their tints become the coat mixed into a card */
+  --agent-pm-tint: color-mix(in srgb, var(--agent-pm) 18%, var(--night-850));
+  --agent-developer-tint: color-mix(in srgb, var(--agent-developer) 18%, var(--night-850));
+  --agent-designer-tint: color-mix(in srgb, var(--agent-designer) 18%, var(--night-850));
+  --agent-tester-tint: color-mix(in srgb, var(--agent-tester) 18%, var(--night-850));
+  --agent-debugger-tint: color-mix(in srgb, var(--agent-debugger) 18%, var(--night-850));
+  --bot-asker-bg: color-mix(in srgb, var(--bot-asker) 18%, var(--night-850));
+  --bot-builder-bg: color-mix(in srgb, var(--bot-builder) 18%, var(--night-850));
+  --bot-checker-bg: color-mix(in srgb, var(--bot-checker) 18%, var(--night-850));
+
+  /* The wash: a barely lighter top left on Manual; Auto's blue and orange at a tenth of their strength */
+  --wash-base: var(--night-950);
+  --wash-manual-cool: var(--night-900);
+  --wash-manual-warm: var(--night-950);
+  --wash-auto-cool: color-mix(in srgb, var(--auto-light-blue) 10%, var(--night-950));
+  --wash-auto-warm: color-mix(in srgb, var(--auto-light-orange) 8%, var(--night-950));
 }
 
 /* ---- 2b. Semantic tokens as classes ---- */
@@ -243,6 +318,7 @@ html[data-theme="light"] {
   --color-on-inverse-danger: var(--on-inverse-danger);
   --color-wash-base: var(--wash-base);
   --color-scrim: var(--scrim);
+  --color-overlay: var(--overlay);
 
   /* Edges */
   --color-border: var(--border);
@@ -259,12 +335,12 @@ html[data-theme="light"] {
   --color-selected: var(--selected);
   --color-selected-hover: var(--selected-hover);
 
-  /* Action: CraftHQ blue. It used to point at the old red --accent (DESIGN.md §14, v0.2). */
+  /* Action: CraftHQ blue. It used to point at the old red --accent (DESIGN-SYSTEM.md §14, v0.2). */
   --color-primary: var(--cta);
   --color-primary-hover: var(--cta-hover);
   --color-primary-active: var(--cta-active);
-  /* Blue text (links) and, from v0.3, the primary hover. Same value as primary-hover. */
-  --color-primary-strong: var(--cta-hover);
+  /* Blue text (links). In light it's the primary hover's blue, as since v0.3; in dark a lighter one (--link). */
+  --color-primary-strong: var(--link);
   --color-focus: var(--focus);
 
   /* Status tones: mark (icons, dots, bars), ink (text), tint (backgrounds) */
@@ -282,7 +358,7 @@ html[data-theme="light"] {
   --color-brand-claude: var(--brand-claude);
   --color-brand-claude-hover: var(--brand-claude-hover);
 
-  /* Agent identity (DESIGN.md §3.1, §7.13) */
+  /* Agent identity (DESIGN-SYSTEM.md §3.1, §7.13) */
   --color-agent-pm: var(--agent-pm);
   --color-agent-pm-tint: var(--agent-pm-tint);
   --color-agent-developer: var(--agent-developer);
@@ -310,12 +386,12 @@ html[data-theme="light"] {
   --color-cat-7: var(--cat-7);
   --color-cat-8: var(--cat-8);
 
-  /* Type families (DESIGN.md §3.2) */
+  /* Type families (DESIGN-SYSTEM.md §3.2) */
   --font-sans: var(--font);
   --font-serif: var(--serif);
   --font-mono: var(--mono);
 
-  /* Type roles (DESIGN.md §3.2): one class sets the size, the line height and, where the role has one, the
+  /* Type roles (DESIGN-SYSTEM.md §3.2): one class sets the size, the line height and, where the role has one, the
      weight and tracking. A weight class after it (font-medium) still wins. */
   --text-caption: 12px;
   --text-caption--line-height: 16px;
@@ -346,33 +422,33 @@ html[data-theme="light"] {
   --tracking-title: -0.01em;
   --tracking-display: -0.02em;
 
-  /* Radius (DESIGN.md §3.5). Tailwind's own sm to 2xl and full stay as they are. */
+  /* Radius (DESIGN-SYSTEM.md §3.5). Tailwind's own sm to 2xl and full stay as they are. */
   --radius-card: 24px;
   --radius-sheet: 40px;
   --radius-agent: 30%;
   /* Deprecated name for rounded-agent */
   --radius-robot: 30%;
 
-  /* Elevation is a ring and a surface, never a drop shadow (DESIGN.md §3.5) */
+  /* Elevation is a ring and a surface, never a drop shadow (DESIGN-SYSTEM.md §3.5) */
   --shadow-card: 0 0 0 1px var(--border-card);
-  --shadow-floating: 0 0 0 1px rgb(0 0 0 / 0.08);
-  --shadow-modal: 0 0 0 1px rgb(0 0 0 / 0.08);
-  --shadow-drag: 0 0 0 1px rgb(0 0 0 / 0.12);
-  /* The filled-field focus ring (DESIGN.md §7.3) */
+  --shadow-floating: 0 0 0 1px var(--ring);
+  --shadow-modal: 0 0 0 1px var(--ring);
+  --shadow-drag: 0 0 0 1px var(--ring-drag);
+  /* The filled-field focus ring (DESIGN-SYSTEM.md §7.3) */
   --shadow-focus: 0 0 0 1.5px var(--focus), 0 0 0 4px var(--focus-ring);
   /* Deprecated names from v0.3, now rings like the rest */
   --shadow-raised: 0 0 0 1px var(--border-card);
-  --shadow-popover: 0 0 0 1px rgb(0 0 0 / 0.08);
-  --shadow-overlay: 0 0 0 1px rgb(0 0 0 / 0.08);
+  --shadow-popover: 0 0 0 1px var(--ring);
+  --shadow-overlay: 0 0 0 1px var(--ring);
 
-  /* Easing (DESIGN.md §3.7): the classes read the variables in :root */
+  /* Easing (DESIGN-SYSTEM.md §3.7): the classes read the variables in :root */
   --ease-out: var(--ease-out);
   --ease-in: var(--ease-in);
   --ease-in-out: var(--ease-in-out);
   --ease-plush: var(--ease-plush);
   --ease-ambient: var(--ease-ambient);
 
-  /* Layout (DESIGN.md §3.4): max-w-reading, max-w-form, max-w-content; h-bar, w-rail, w-rail-open, w-panel */
+  /* Layout (DESIGN-SYSTEM.md §3.4): max-w-reading, max-w-form, max-w-content; h-bar, w-rail, w-rail-open, w-panel */
   --container-reading: 720px;
   --container-form: 672px;
   --container-content: 1344px;

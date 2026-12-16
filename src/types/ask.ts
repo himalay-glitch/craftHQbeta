@@ -73,7 +73,7 @@ export interface SavedChat {
   messages: ChatMessage[];
   /** A removed chat's marker (keeps example chats from coming back). */
   deleted?: boolean;
-  /** Who the chat is with: the PM (Ask PM, the default) or one bot's own chat. */
+  /** Who the chat is with. Always the PM now; chats saved on an agent's own page (gone) carry its id and stay hidden. */
   bot?: BotId;
 }
 
@@ -84,15 +84,6 @@ export interface Turn {
   blocks: Block[];
   /** The bot working while you wait ("Designer is sketching…"); its handoff ticks when this message lands. */
   wait?: BotId;
-  /** Where a bot stands once this message lands, for the Team tab. */
-  status?: { bot: BotId; now: string; working: boolean };
-}
-
-/** A bot's line in the Team tab. `since` is when it started, for "4m". */
-export interface Activity {
-  now: string;
-  working: boolean;
-  since: number;
 }
 
 /** What the page hands the chat: the project's stories, already shaped for answers. */

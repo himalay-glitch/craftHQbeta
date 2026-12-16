@@ -32,7 +32,7 @@ Commands: `npm ci` to install, `npm run dev` (http://localhost:4321), `npm run l
 
 ## Design system
 
-All UI follows `DESIGN.md`. Read the sections that apply before building or changing any screen or component. When the code and `DESIGN.md` disagree, `DESIGN.md` wins: fix the code if it's in your own area (if it isn't, tell its owner), or change the document first in its own shared-file PR.
+All UI follows `DESIGN-SYSTEM.md`, the one file that holds the whole design system (it was `DESIGN.md` until 16 Dec 2026; code comments that cite `DESIGN.md §n` mean the same section there). Read the sections that apply before building or changing any screen or component, and run `npm run lint`, which includes the token check (`scripts/check-tokens.mjs`). When the code and `DESIGN-SYSTEM.md` disagree, `DESIGN-SYSTEM.md` wins: fix the code if it's in your own area (if it isn't, tell its owner), or change the document first in its own shared-file PR.
 
 ## Who owns what
 
@@ -45,7 +45,7 @@ Only the owner edits an area. Importing code from the other person's area is fin
 | Connect-accounts modal | shubhampatil-lab | `src/components/connect-accounts/`, `src/pages/api/connections/`, `src/types/connections.ts`, `public/connect-accounts/` |
 | Login page (existing) | himalay-glitch | `src/pages/login.astro`, `src/components/LoginForm.tsx`, `src/components/RebusBot.tsx`, `src/components/icons.tsx`, `src/pages/api/auth/`, `src/types/auth.ts`, `public/images/bots/`, `public/videos/bots/` |
 | Design sources and docs | himalay-glitch | `design/`, `docs/` |
-| Shared: changed only in a separate, announced PR | both | `package.json`, `package-lock.json`, `astro.config.mjs` (integrations, adapter, routing and redirects), `src/layouts/BaseLayout.astro`, `src/styles/globals.css`, `src/components/ui/` (shared components, `DESIGN.md` §15 decision 5), `tsconfig.json`, `eslint.config.mjs`, `.gitignore`, `.env.example`, `.githooks/`, `CLAUDE.md`, `DESIGN.md`, and any file in `public/` outside the folders above |
+| Shared: changed only in a separate, announced PR | both | `package.json`, `package-lock.json`, `astro.config.mjs` (integrations, adapter, routing and redirects), `src/layouts/BaseLayout.astro`, `src/styles/globals.css`, `src/components/ui/` (shared components, `DESIGN-SYSTEM.md` §15 decision 5), `tsconfig.json`, `eslint.config.mjs`, `.gitignore`, `.env.example`, `.githooks/`, `scripts/`, `CLAUDE.md`, `DESIGN-SYSTEM.md`, and any file in `public/` outside the folders above |
 
 One exception: a PR that needs a new environment variable may add its placeholder line to `.env.example`.
 

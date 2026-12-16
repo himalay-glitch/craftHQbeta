@@ -47,7 +47,7 @@ export function FilterPill<T extends string>({
 
   return (
     <DropdownMenu.Root modal={false}>
-      <DropdownMenu.Trigger className={`${PILL} ${isDefault ? "bg-white" : "bg-[var(--ctl-bg-on)]"}`}>
+      <DropdownMenu.Trigger className={`${PILL} ${isDefault ? "bg-card" : "bg-[var(--ctl-bg-on)]"}`}>
         <span>{text}</span>
         <ChevronDown aria-hidden="true" size={16} strokeWidth={1.5} className="text-[var(--tx2)]" />
       </DropdownMenu.Trigger>

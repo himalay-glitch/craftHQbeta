@@ -27,6 +27,8 @@
   --skeleton: #f3f3f3;
   --cta: #2f6fed;
   --cta-h: #2459d6;
+  /* The blue as text (links, ‘Watch’): the same blue in light; the lighter link blue in dark, where #2f6fed is 4.2:1. */
+  --cta-text: #2f6fed;
   --green: #2f755d;
   --red: #b3261e;
   --red-bg: #fdecec;
@@ -35,10 +37,65 @@
   --shadow-card-h: 0 4px 12px rgb(0 0 0 / 0.08);
   --shadow-menu: 0 8px 24px rgb(0 0 0 / 0.12), 0 0 0 1px #e3e3e3;
   --shadow-panel: -8px 0 24px rgb(0 0 0 / 0.08);
+  /* Greys typed by hand in the chat (src/components/ask), named so the dark theme can swap them; light values unchanged. */
+  /* The frame: top bar, sidebar and the canvas behind the sheet. */
+  --frame: #ffffff;
+  --fill-1: #fafafb;
+  --fill-2: #f6f6f7;
+  --fill-3: #f4f4f5;
+  --fill-4: #f2f2f4;
+  --fill-5: #f1f1f3;
+  --fill-6: #f0f0f2;
+  --line-soft: #ececee;
+  --line-mid: #e4e4e7;
+  /* The floor under Ask PM's and the dashboard's wash. */
+  --wash-floor: #f4f4f6;
   --bar-h: 48px;
   /* DESIGN.md §4.3: a 56 px rail of icons; opened (`[` or the toggle, remembered) it shows labels. */
   --sidebar-w: 56px;
   --panel-w: 480px;
+}
+/* Dark (DESIGN-SYSTEM.md §3.1): the same names, pointed at the global dark tokens. Fills are white mixed into the card so
+   they stay opaque; shadows become a 1 px ring plus a deep, soft drop, since black shadows vanish on night greys. */
+:global(html[data-theme="dark"]) .tokens {
+  --page: var(--bg);
+  --bar: var(--night-950);
+  --tx: var(--text);
+  --ink: var(--text);
+  --tx2: var(--muted);
+  --line: var(--border);
+  --card-line: var(--border-card);
+  --card-line-h: var(--border-strong);
+  --ctl: var(--border-control);
+  --ctl-h: var(--border-control-hover);
+  --ctl-bg-h: color-mix(in srgb, white 5%, var(--card));
+  --ctl-bg-on: color-mix(in srgb, white 8%, var(--card));
+  --row-h: color-mix(in srgb, white 4%, var(--card));
+  --row-sel: color-mix(in srgb, var(--blue-400) 16%, var(--card));
+  --row-sel-h: color-mix(in srgb, var(--blue-400) 22%, var(--card));
+  --av-bg: var(--night-750);
+  --menu-h: color-mix(in srgb, white 7%, var(--overlay));
+  --skeleton: var(--night-800);
+  --cta: var(--blue-500);
+  --cta-h: color-mix(in srgb, var(--blue-500) 88%, white);
+  --cta-text: var(--link);
+  --green: var(--success-ink);
+  --red: var(--danger-ink);
+  --red-bg: var(--danger-tint);
+  --frame: var(--bg);
+  --fill-1: color-mix(in srgb, white 3%, var(--card));
+  --fill-2: color-mix(in srgb, white 4%, var(--card));
+  --fill-3: color-mix(in srgb, white 5%, var(--card));
+  --fill-4: color-mix(in srgb, white 6%, var(--card));
+  --fill-5: color-mix(in srgb, white 6.5%, var(--card));
+  --fill-6: color-mix(in srgb, white 7%, var(--card));
+  --line-soft: var(--border);
+  --line-mid: var(--border-card);
+  --wash-floor: var(--wash-base);
+  --shadow-card: 0 0 0 1px var(--ring);
+  --shadow-card-h: 0 0 0 1px var(--ring-drag), 0 4px 12px rgb(0 0 0 / 0.4);
+  --shadow-menu: 0 0 0 1px var(--ring-drag), 0 8px 24px rgb(0 0 0 / 0.5);
+  --shadow-panel: -1px 0 0 var(--ring), -8px 0 24px rgb(0 0 0 / 0.4);
 }
 :global(html[data-sidebar="expanded"]) .tokens {
   --sidebar-w: 176px;
@@ -127,7 +184,7 @@
 }
 
 /* Ask PM's wash, as on the story page (Shubham, 26 Nov: trying it behind the dashboard too). Cool at the page's top-left
-   corner, warm at the window's bottom right, over #F4F4F6 (Shubham, 26 Nov: white was tried and the grey kept; the
+   corner, warm at the window's bottom right, over --wash-floor (Shubham, 26 Nov: white was tried and the grey kept; the
    sidebar went white instead, so the page stands apart from it). Pinned to the window (`fixed`), so it holds still while the
    dashboard scrolls over it, as it sits on the story page, with no edge where the glow would stop. Phones stay white. */
 @media (min-width: 768px) {
@@ -136,6 +193,6 @@
       /* The two colours follow Manual | Auto (src/components/mode/mode.css); without it, they're these. */
       radial-gradient(60% 55% at var(--sidebar-w, 0px) var(--bar-h), var(--wash-cool, #e9eefa) 0%, transparent 70%) fixed,
       radial-gradient(55% 60% at 100% 100%, var(--wash-warm, #fbe3d6) 0%, transparent 72%) fixed,
-      #f4f4f6;
+      var(--wash-floor);
   }
 }

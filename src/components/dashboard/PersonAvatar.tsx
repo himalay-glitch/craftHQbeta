@@ -1,11 +1,12 @@
 // Soft tint plus dark initials. The colour is fixed per person (from their initials), never random.
+// Dark (DESIGN-SYSTEM.md §3.1): the hue mixed into a night grey, with light initials, so faces don't glow.
 const TINTS = [
-  "bg-[#E3ECFD] text-[#1F57C3]",
-  "bg-[#DDF3EA] text-[#1F6B4F]",
-  "bg-[#FCEFD6] text-[#7A4A00]",
-  "bg-[#EEE7FD] text-[#5B3FC4]",
-  "bg-[#FCE4EC] text-[#A6264F]",
-  "bg-[#DDF2F4] text-[#17646B]",
+  "bg-[#E3ECFD] text-[#1F57C3] [html[data-theme=dark]_&]:bg-[color-mix(in_srgb,#1F57C3_30%,var(--night-850))] [html[data-theme=dark]_&]:text-[color-mix(in_srgb,#1F57C3_45%,white)]",
+  "bg-[#DDF3EA] text-[#1F6B4F] [html[data-theme=dark]_&]:bg-[color-mix(in_srgb,#1F6B4F_30%,var(--night-850))] [html[data-theme=dark]_&]:text-[color-mix(in_srgb,#1F6B4F_45%,white)]",
+  "bg-[#FCEFD6] text-[#7A4A00] [html[data-theme=dark]_&]:bg-[color-mix(in_srgb,#7A4A00_30%,var(--night-850))] [html[data-theme=dark]_&]:text-[color-mix(in_srgb,#7A4A00_45%,white)]",
+  "bg-[#EEE7FD] text-[#5B3FC4] [html[data-theme=dark]_&]:bg-[color-mix(in_srgb,#5B3FC4_30%,var(--night-850))] [html[data-theme=dark]_&]:text-[color-mix(in_srgb,#5B3FC4_45%,white)]",
+  "bg-[#FCE4EC] text-[#A6264F] [html[data-theme=dark]_&]:bg-[color-mix(in_srgb,#A6264F_30%,var(--night-850))] [html[data-theme=dark]_&]:text-[color-mix(in_srgb,#A6264F_45%,white)]",
+  "bg-[#DDF2F4] text-[#17646B] [html[data-theme=dark]_&]:bg-[color-mix(in_srgb,#17646B_30%,var(--night-850))] [html[data-theme=dark]_&]:text-[color-mix(in_srgb,#17646B_45%,white)]",
 ];
 
 function tintFor(key: string) {
@@ -25,7 +26,7 @@ export function PersonAvatar({ initials, size = 20, online }: { initials: string
       className={`relative inline-flex flex-none items-center justify-center rounded-full font-semibold tracking-[0.02em] ${SIZE[size]} ${tintFor(initials)}`}
     >
       {initials}
-      {online && <span className={`absolute -right-0.5 -bottom-0.5 rounded-full bg-success ring-2 ring-white ${size === 32 ? "size-2.5" : "size-2"}`} />}
+      {online && <span className={`absolute -right-0.5 -bottom-0.5 rounded-full bg-success ring-2 ring-card ${size === 32 ? "size-2.5" : "size-2"}`} />}
     </span>
   );
 }
