@@ -27,6 +27,8 @@ function useHold() {
 
 const turn = (i: number) => `${scene.write} ${scene[`s${i}`]}`;
 const INK = { fill: "none", stroke: "currentColor", strokeLinecap: "round" } as const;
+/** A sheet or a screen is the card's own colour: white in light, the card's night grey in dark (DESIGN-SYSTEM.md §3.1). */
+const PAPER = "var(--card)";
 
 // ---- Pages: a sheet each ----
 
@@ -52,7 +54,7 @@ function Sheet({ engineering, writing, failed }: { engineering: boolean; writing
   return (
     <span aria-hidden="true" className={`relative block aspect-[4/3] overflow-hidden rounded-xl ${failed ? "bg-danger-tint text-danger-ink" : "bg-field text-muted-foreground"}`}>
       <svg viewBox="0 0 120 90" className={`absolute inset-0 size-full ${hold}`}>
-        <rect x="24" y="14" width="72" height="90" rx="7" fill="white" stroke="currentColor" strokeOpacity={0.22} strokeWidth={1.5} />
+        <rect x="24" y="14" width="72" height="90" rx="7" fill={PAPER} stroke="currentColor" strokeOpacity={0.22} strokeWidth={1.5} />
         {engineering ? (
           <text x="35" y="34" fill="currentColor" fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace" fontSize="12" fontWeight="600">
             {"{ }"}
@@ -128,7 +130,7 @@ function Screen({ mobile, starting }: { mobile: boolean; starting: boolean }) {
     <svg viewBox="0 0 240 112" aria-hidden="true" className={`block w-full ${hold}`}>
       {mobile ? (
         <>
-          <rect x="92" y="10" width="56" height="112" rx="12" fill="white" stroke="currentColor" strokeOpacity={0.28} strokeWidth={1.5} />
+          <rect x="92" y="10" width="56" height="112" rx="12" fill={PAPER} stroke="currentColor" strokeOpacity={0.28} strokeWidth={1.5} />
           <path {...INK} d="M112 20h16" strokeWidth={3} strokeOpacity={0.3} />
           <circle cx="120" cy="42" r="7" fill="currentColor" fillOpacity={0.3} />
           <rect x="102" y="58" width="36" height="8" rx="4" fill="currentColor" fillOpacity={0.14} />
@@ -137,7 +139,7 @@ function Screen({ mobile, starting }: { mobile: boolean; starting: boolean }) {
         </>
       ) : (
         <>
-          <rect x="22" y="14" width="196" height="110" rx="10" fill="white" stroke="currentColor" strokeOpacity={0.28} strokeWidth={1.5} />
+          <rect x="22" y="14" width="196" height="110" rx="10" fill={PAPER} stroke="currentColor" strokeOpacity={0.28} strokeWidth={1.5} />
           <path {...INK} d="M22 30h196" strokeOpacity={0.15} strokeWidth={1.5} />
           {[34, 42, 50].map((x) => (
             <circle key={x} cx={x} cy="22" r="2.4" fill="currentColor" fillOpacity={0.35} />
