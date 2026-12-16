@@ -27,8 +27,11 @@ const BASE_ICON_BTN =
   "inline-flex size-8 flex-none items-center justify-center rounded-full text-muted-foreground transition-colors " +
   "duration-(--duration-instant) hover:bg-hover hover:text-foreground";
 
+/** The app shell's control reset, for popovers portalled out of it and pages without it (controls.module.css). */
+export const CONTROL_RESET = styles.reset;
+
 /** A menu's container (§7.6): card, rounded-lg, the floating ring, 4 px padding, 180 to 320 px wide, at most 60vh. */
-export const MENU_CONTENT = `${styles.menu} z-(--z-popover) max-h-[60vh] min-w-45 max-w-80 overflow-y-auto rounded-lg bg-card p-1 shadow-floating`;
+export const MENU_CONTENT = `${styles.menu} ${styles.reset} z-(--z-popover) max-h-[60vh] min-w-45 max-w-80 overflow-y-auto rounded-lg bg-card p-1 shadow-floating`;
 /** A menu row (§7.6): 32 px, rounded-md, 8 px padding, body text, bg-hover when highlighted. */
 const BASE_MENU_ITEM =
   "flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-body text-foreground outline-none select-none data-highlighted:bg-hover";
