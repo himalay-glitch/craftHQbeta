@@ -1,6 +1,6 @@
 # CraftHQ design system
 
-**Version 0.4 · 16 Dec 2026**
+**Version 0.5 · 16 Dec 2026**
 A shared file: change it only in its own pull request, approved by the other owner (see `CLAUDE.md`).
 
 **One file for the whole design system.** The principles, the foundations and every token, the shell, the views, the patterns and the components, the content rules, accessibility, the rules for code and the token check, where the code still differs, and the decisions behind it all are here. Two files make it work: `src/styles/globals.css` defines the tokens this file names (§3), and `scripts/check-tokens.mjs` checks the code against them (§12). Until 16 Dec 2026 this file was called `DESIGN.md`: a code comment that cites `DESIGN.md §3.1` means §3.1 here, and the section numbers haven't changed.
@@ -919,11 +919,7 @@ Rules:
 - Unread items have a 6 px foreground dot and a medium-weight title.
 - "Archive all" offers Undo.
 
-**Toasts:**
-- Inverse surface, `rounded-lg`, at most `w-90`, at `z-(--z-toast)`.
-- They sit at the bottom left of the content sheet, 24 px in, so they never cover the sidebar. On phones they sit at the bottom, full width, above the safe area.
-- `text-sm`, with one action (`font-medium`, underlined on hover) and ✕.
-- They use `role="status"`, and errors use `role="alert"`.
+**Toasts:** their look, place, timing and Undo rules are in §7.14.
 
 ### 6.6 Connections
 
@@ -1056,105 +1052,245 @@ A form that collects something before acting (a reason for cancelling a story) i
 
 ## 7. Components
 
-These are the shared building blocks. They live in `src/components/ui/`, a shared folder: each new component or change goes in its own PR that the other owner approves (§15, decision 5).
+These are the shared building blocks. They live in `src/components/ui/`, a shared folder: each new component or change goes in its own PR that the other owner approves (§15, decision 5). Until a component moves there, each area keeps its own copy, built to the spec below. **In code** says where each one is today.
+
+**How to read a spec.** Every component has the same parts, and leaves out the ones that don't apply:
+- **Use when** and **Don't use when:** where it belongs, and what to use instead.
+- **Anatomy:** its parts, in order.
+- **Spec:** sizes, tokens and spacing. Every value is a token (§3, §12).
+- **States:** only what differs from the defaults in §8.2.
+- **Keyboard:** the keys, following the ARIA Authoring Practices Guide (APG) pattern it names. Radix UI builds these for menus, popovers, tooltips, selects and switches; native elements build the rest (§15, decision 4).
+- **Accessibility:** roles, names and announcements, with the WCAG 2.2 criterion where one applies (§11).
+- **Content:** how to word it (§9).
+- **In code:** where it's built today, and what it becomes in `ui/`.
+
+Every component also follows the global rules: tokens only (§12), a visible focus outline (§11), 44 px targets where the pointer is a finger (§3.3), and no drop shadows (§3.5).
 
 ### 7.1 Button
+
+**Use when:** an action happens on this screen: save, move, connect, send.
+**Don't use when:** it goes somewhere (use a link), it turns a setting on or off straight away (a switch, §7.5), or it picks one of a few modes (a segmented control, §7.11).
 
 | Variant | Look | Use |
 |---|---|---|
 | Primary | `bg-primary` with white text; hover `bg-primary-hover`; pressed `bg-primary-active` | the one main action in a view or modal |
-| Secondary | white, a 1 px `border-border-control` edge, foreground text; hover `border-border-control-hover` and `bg-hover` | most actions |
+| Secondary | `bg-card`, a 1 px `border-border-control` edge, foreground text; hover `border-border-control-hover` and `bg-hover` | most actions |
 | Ghost | transparent with muted text; hover `bg-hover` with foreground text | toolbars, low-emphasis actions |
 | Danger | `bg-danger` with white text; hover `bg-danger-hover` | only the button in an inline confirm (§6.11) |
 | Link | `text-primary-strong`, underlined on hover | navigation inside text |
 | GitHub, Claude | §3.1 Provider connection buttons | connecting those services |
 
-- **Shape:** pills (`rounded-full`), on work and brand surfaces alike (§15, decision 14).
-- **Sizes:** sm 28 px (`h-7 px-3`), md 32 px (`h-8 px-3.5`), lg 40 px (`h-10 px-4`), and 44 px on touch screens. Text is `text-label`, with a 16 px icon and `gap-1.5`.
-- **States:**
-  - hover, over `--duration-instant`
-  - pressed: `translate-y-px`
-  - focus-visible: the focus outline
-  - disabled: `opacity-50` and no hover, with a tooltip or helper text saying why
-  - loading: see §6.8
-- **Rules:**
-  - One primary per view.
-  - The label is a verb plus an object.
-  - A button that opens a menu ends with `ChevronDown`.
-  - Full width only on phones and on brand surfaces.
+**Anatomy:** an optional 16 px leading icon, the label, and a trailing `ChevronDown` when it opens a menu.
 
-**Don't:** put two primary buttons side by side, make secondary buttons blue, use a button to navigate (use a link), or disable a button without explaining why.
+**Spec:**
+- Shape: pills (`rounded-full`), on work and brand surfaces alike (§15, decision 14).
+- Sizes: sm 28 px (`h-7 px-3`), md 32 px (`h-8 px-3.5`), the default, and lg 40 px (`h-10 px-4`). On touch screens a filled or outlined button keeps its look and gains an invisible 44 px tap area (`TAP`).
+- Text: `text-label`, with a 16 px icon at a 1.75 stroke and `gap-1.5`. A button with only an icon is an icon button (§7.2).
+- Buttons in a row sit 8 px apart (`gap-2`). In a footer, Cancel comes before the primary (§6.14).
+
+**States:**
+- Hover changes the fill over `--duration-instant`. Pressed moves the button down 1 px (`active:translate-y-px`).
+- Disabled: `opacity-50`, no hover, and a reason. A disabled button can't be focused or hovered, so the reason goes in a `Tip` on a focusable wrapper around it (the story page's Pull request box does this), or in helper text beside it.
+- Loading: the spinner (§7.17) replaces the leading icon, the width stays the same, and the button is disabled with `aria-busy="true"` (§6.8).
+
+**Keyboard:** Tab reaches it, and Enter or Space presses it (APG Button). `⌘Enter` presses a modal's primary (§8.1).
+
+**Accessibility:** a native `<button>`: `type="button"`, or `type="submit"` in a form. The visible label is its name. A toggle has `aria-pressed`. Text on every variant passes 4.5:1. Disabled controls are exempt (WCAG 1.4.3), which is one more reason a disabled button says why.
+
+**Content:** a verb plus an object, in sentence case: "Move to Planning", "Connect Claude", "Revoke token". Never "OK", "Yes" or "Submit". A danger button repeats the verb of its question: "Revoke this token? … Revoke token".
+
+**In code:** `connect-accounts/Button.tsx` (pills on the demo, still v0.3's 8 px corners on main), `BTN_PRIMARY` and `BTN_SECONDARY` in `stories/controls.ts`, and `dashboard/classes.ts`. They become `ui/Button`, with `variant` and `size` props and a `buttonClasses()` helper for a link that has to look like a button.
+
+**Rules:**
+- One primary per view.
+- A button that opens a menu ends with `ChevronDown`.
+- Full width only on phones and on brand surfaces.
+
+**Don't:** put two primary buttons side by side, make secondary buttons blue, use a button to navigate (use a link), or disable a button without saying why.
 
 ### 7.2 Icon button
 
-A 24, 28 or 32 px circle (`rounded-full`) in the ghost style, with a 16 px icon, and a 44 px hit area on touch screens. An `aria-label` is required, and the tooltip shows the label and the shortcut. Toggle buttons use `aria-pressed` and show `bg-pressed` when on.
+**Use when:** a common action with a well-known icon, where space is tight: More (⋯), Copy link, Close, Search, Attach.
+**Don't use when:** the icon isn't obvious without words (a button with a label), or it's the view's main action (a primary button).
+
+**Anatomy:** one 16 px icon at a 1.75 stroke, centred in a circle.
+
+**Spec:**
+- 24, 28 or 32 px (`size-6`, `size-7`, `size-8`, the default), `rounded-full`, in the ghost style: a muted icon; hover `bg-hover` with the foreground ink.
+- On touch screens it grows to 44 px (`pointer-coarse:size-11`). One placed absolutely over something keeps its size and gains a 44 px tap area instead (`ICON_BTN_FIXED`).
+- On the inverse surface (toasts): the dimmed inverse ink (`text-on-inverse/70`); hover `bg-on-inverse/10` with `text-on-inverse`.
+
+**States:** a toggle (pin, mute, follow) shows `bg-pressed` with the foreground ink while it's on, and has `aria-pressed="true"`.
+
+**Keyboard:** as a button: Tab, then Enter or Space (APG Button).
+
+**Accessibility:** `aria-label` names it, and its `Tip` shows the same name with the shortcut: "Close (Esc)" (§7.8). The icon is `aria-hidden`. 24 px is the smallest target WCAG 2.5.8 allows with a mouse; on touch screens it's 44 px.
+
+**Content:** the name is what it does: "Copy link", "Close", "More actions".
+
+**In code:** `ICON_BTN` and `ICON_BTN_FIXED` in `stories/controls.ts`, `IconButton` in `connect-accounts/Button.tsx` (which still uses `title` on main), and `dashboard/classes.ts`. They become `ui/IconButton`, with `Tip` built in.
+
+**Don't:** leave an icon button without a tooltip, use colour alone to show a toggle is on, or put two icon buttons with the same icon in one view.
 
 ### 7.3 Text field and text area
 
-- **Look:** fields are filled, which is CraftHQ's signature.
-  - `bg-field` with no border, `rounded-lg`, 32 px tall (md) or 28 px (sm), with `px-3`.
-  - Text is `text-body`, or `text-reading` on touch screens (`pointer-coarse:text-reading`) so iOS doesn't zoom in.
-- **Hover:** `bg-field-hover`.
-- **Focus:** a white fill, a 1.5 px `--focus` ring and a 4 px `--focus-ring` halo (`focus:shadow-focus`): the login field's focus, scaled down.
-- **The one outlined field** is the search in the top bar: an outlined pill (`border-border-control`), as built (§15, decision 15). Every other field is filled, including searches inside pages and dialogs.
-- **Label and help text:** the label sits above the field (`text-label`, with a 6 px gap) and help text below it (muted `text-body`). An error replaces the help text. A search may use a visually hidden label.
-- **Placeholder:** an example, never the label. App forms always show labels; only the login page hides them.
-- **Text area:** starts at 3 lines, grows to 12, then scrolls.
-- **Disabled:** `text-faint`, with no hover. **Read-only:** no fill, and the text can still be selected.
-- **Validation:** validate on submit, then live while the person fixes the problem. Don't flag an empty field the moment someone tabs past it.
-- **Contrast:** field edges are soft by design (the fill isn't 3:1). The visible label and the 4.5:1 focus ring identify the field.
+**Use when:** people type a short value (a field) or a few sentences (a text area).
+**Don't use when:** the answer is one of a few known options (a select, radios or a segmented control), or a setting is on or off (a switch or a checkbox).
 
-**Don't:** use outlined fields (outside the top bar), floating labels, a placeholder as the label, or a border colour as the only sign of focus.
+**Anatomy:** the label above; the field; then help text, or the error in its place. A text area can add a counter at its bottom right.
+
+**Spec:**
+- Fields are filled, which is CraftHQ's signature: `bg-field` with no border, `rounded-lg`, 32 px tall (md) or 28 px (sm), with `px-3`.
+- Text is `text-body`, or `text-reading` on touch screens (`pointer-coarse:text-reading`) so iOS doesn't zoom in. Fields are 44 px tall there.
+- The label is `text-label`, 6 px above the field (`gap-1.5`). Help text sits below it in muted `text-body`.
+- A text area starts at 3 lines, grows to 12, then scrolls.
+- **The one outlined field** is the search in the top bar: an outlined pill (`border-border-control`), as built (§15, decision 15). Every other field is filled, including searches inside pages and dialogs.
+
+**States:**
+- Hover: `bg-field-hover`.
+- Focus: a white fill, a 1.5 px `--focus` ring and a 4 px `--focus-ring` halo (`focus:shadow-focus`): the login field's focus, scaled down.
+- Error: the message replaces the help text, in `text-danger-ink` after a 16 px `CircleExclamationPoint`, and the field gets a 1 px danger ring (`ring-1 ring-danger`) until it's fixed (Proposed).
+- Disabled: `text-faint`, with no hover. Read-only: no fill, and the text can still be selected.
+- Validation: validate on submit, then live while the person fixes the problem. Don't flag an empty field the moment someone tabs past it.
+
+**Keyboard:** normal text editing. In a form, Enter in a field submits the form. In a text area, Enter adds a line and `⌘Enter` sends (§8.1). Chat boxes are the exception, as in chat apps: Enter sends, Shift+Enter adds a line, and Enter does nothing while an input method is still composing (`StoryComposer` does all three).
+
+**Accessibility:** every field has a `<label>` (a search may hide its label visually). Help and error text are tied to the field with `aria-describedby`, and an invalid field has `aria-invalid="true"`. An error that appears after submit is announced (`role="alert"`) (WCAG 3.3.1). Use `autocomplete` values, and never block pasting. The fill isn't 3:1 against the page, so the visible label and the 4.5:1 focus ring identify the field (WCAG 1.4.11).
+
+**Content:** the label is a noun ("Story title"). The placeholder is an example ("What should change?"), never the label. Errors say what happened and what to do: "Add a title so the PM knows what to plan." Mark optional fields "(optional)" and not the required ones (§6.14).
+
+**In code:** `FIELD` in `settings/ui.tsx`, the story composer, and the dashboard's own fields. They become `ui/TextField` and `ui/TextArea`.
+
+**Don't:** use outlined fields (outside the top bar), floating labels, a placeholder as the label, or a colour as the only sign of focus or of an error.
 
 ### 7.4 Select, combobox and pickers
 
-- **Select,** for up to about 7 options: a field-style trigger with `ChevronDown` that opens a listbox.
+**Use when:** people choose from a list. A select sets a value in a form, saved with the form. A combobox does the same for long lists or remote data.
+**Don't use when:** there are two or three options that fit on screen (a segmented control or radios), or the choice changes something straight away, like a story's owner: that's a menu with radio items (§7.6), as `OwnerPicker` is.
+
+**Anatomy:** a trigger that looks like a field (`bg-field`, `rounded-lg`, 32 px) showing the current value and `ChevronDown`, then a list in the menu's container (§7.6), with a 16 px check column marking the current value.
+
+**Kinds:**
+- **Select,** for up to about 7 options: the trigger opens a listbox.
 - **Combobox,** for more options or remote data: type to filter, then ↑/↓ and Enter. It shows "No matches", and "Create '…'" where creating is allowed.
-- **Multi-select:** chips sit inside the field and Backspace removes the last one. Show three chips, then "+2".
-- **Date picker:** a popover with quick choices (Today, Tomorrow, Next week, No date) above a month grid. Typed dates are accepted, and the week starts according to the locale.
+- **Multi-select:** chips sit inside the field, and Backspace removes the last one. Show three chips, then "+2".
+- **Date picker:** a popover (§7.7) with quick choices (Today, Tomorrow, Next week, No date) above a month grid. Typed dates are accepted, and the week starts according to the locale.
 - **People picker:** avatar, name and email, with you listed first.
 
-**Don't:** use a select for two or three options that would fit as a segmented control or radio buttons.
+**States:** the trigger behaves like a text field (hover `bg-field-hover`, focus `shadow-focus`, disabled `text-faint`), and keeps its focus ring while the list is open. Options highlight with `bg-hover`. A disabled option stays in the list at `opacity-50`.
+
+**Keyboard:**
+- Select (APG Select-Only Combobox): Enter, Space or ↓ opens it with the current option highlighted. ↑/↓ move, typing jumps to the first match, Enter chooses, and Esc closes without changing anything.
+- Combobox (APG Combobox): typing filters, ↓ moves into the list, Enter chooses, and Esc closes the list. A second Esc clears the text.
+
+**Accessibility:** the trigger has `role="combobox"`, `aria-expanded` and `aria-controls`. Options are `role="option"` with `aria-selected`. A combobox keeps focus in its input and points at the highlighted option with `aria-activedescendant`. The number of results is announced politely ("4 people", WCAG 4.1.3).
+
+**Content:** the trigger shows the value ("Josh Patel"), not a prompt ("Select owner"). An empty one shows a muted placeholder that says what empty means ("No owner").
+
+**In code:** there's no select yet. The top bar's `SearchBox` (shell) is the one combobox, and the pickers are menus (`stories/OwnerPicker`, `stories/StatusMenu`). The first select or combobox in a form goes straight into `ui/` on Radix (§15, decision 4).
+
+**Don't:** use a select for two or three options that would fit as a segmented control or radios, or for a choice that acts straight away (a menu).
 
 ### 7.5 Checkbox, radio and switch
 
-- **Checkbox:** 16 px, `rounded-sm`, with a 1.5 px `--faint` outline (3.3:1). When checked or indeterminate: `bg-primary` with a white `Check` or dash.
-- **Radio:** a 16 px circle. When selected: `bg-primary` with a white 6 px dot.
-- **Switch:** 32 × 18 px with a 14 px thumb. Off is a `--faint` track; on is `bg-primary`.
-- **Labels** sit to the right in `text-sm`, with an 8 px gap. The label is clickable, and the hit area is at least 24 px.
+**Use when:** a checkbox for an on-or-off choice saved with a form, or several independent choices. A radio group for one choice out of two to six, all visible. A switch for a setting that takes effect straight away.
+**Don't use when:** a radio group would need more than about six options (a select). A switch's change waits for a Save button (a checkbox). A checkbox starts an action (a button).
 
-Use a switch for a setting that takes effect straight away, and a checkbox for a choice saved with a form.
+**Spec:**
+- **Checkbox:** 16 px, `rounded-sm`, with a 1.5 px `--faint` outline. When checked or indeterminate: `bg-primary` with a white `Check` or dash.
+- **Radio:** a 16 px circle with the same outline. When selected: `bg-primary` with a white 6 px dot.
+- **Switch:** 32 × 18 px with a 14 px `bg-card` thumb. Off is a `bg-faint` track; on is `bg-primary`, and the thumb slides over `--duration-instant` (no slide with reduced motion).
+- **Labels** sit to the right in `text-body`, 8 px away, and are clickable. A description sits under the label in muted `text-caption`.
+- **Hit area:** at least 24 px; 44 px on touch screens (`TAP_AREA`).
+- **Groups:** a `fieldset` with a `legend` in `text-label`, and 8 px between options.
+
+**States:** the focus outline goes around the box, circle or track. Disabled: `opacity-50`, and the label stays readable.
+
+**Keyboard:**
+- Checkbox: Space toggles it (APG Checkbox).
+- Radio group: Tab moves into the group, onto the selected option. The arrow keys move and select (APG Radio Group).
+- Switch: Space or Enter toggles it (APG Switch).
+
+**Accessibility:** native `<input type="checkbox">` and `<input type="radio">` inside a `<label>`; the switch is Radix's `Switch` (`role="switch"`, `aria-checked`). A switch whose description is a status that changes ("On", "Blocked") announces it (`aria-live="polite"`, as `SwitchRow` does). The 1.5 px `--faint` outline is 3.3:1, above the 3:1 that WCAG 1.4.11 asks for.
+
+**Content:** a label says what's true when it's on: "Sync every hour", not "Don't sync". A switch's label never changes with its state; the switch shows the state.
+
+**In code:** `RADIO` and `SwitchRow` in `settings/ui.tsx`. Checkboxes are native, tinted with `accent-primary`, so the browser draws them close to this spec. They become `ui/Checkbox`, `ui/RadioGroup` and `ui/Switch`.
+
+**Don't:** use a switch inside a form that has a Save button, a checkbox for a choice between two opposite values (radios), or a lone radio.
 
 ### 7.6 Menu (dropdown and context menu)
 
-- **Container:** `bg-card`, `rounded-lg`, `shadow-floating`, 4 px padding, 180–320 px wide, at most 60vh tall (then it scrolls), `z-(--z-popover)`.
-- **Items (32 px):** `rounded-md`, 8 px padding, a muted 16 px icon, the label in `text-body`, and a shortcut hint (Kbd) or `ChevronRight` on the right.
-  - The hover and keyboard highlight is `bg-hover`.
-  - Menus where you pick an option keep a 16 px check column on the left.
+**Use when:** a list of actions or choices for one object or view: the ⋯ menu, "Move to…", an owner, sort and display options.
+**Don't use when:** it's navigation (links, tabs or the rail), it sets a form value (a select, §7.4), or it would hold more than about 12 items (a combobox or a page).
+
+**Anatomy:** the trigger (a button ending in `ChevronDown`, or the ⋯ icon button); the container; optional group labels; the items; hairlines between groups; destructive items last.
+
+**Spec:**
+- **Container:** `bg-card`, `rounded-lg`, `shadow-floating`, 4 px padding, 180 to 320 px wide, at most 60vh tall (then it scrolls), `z-(--z-popover)`, or `z-(--z-modal-popover)` inside a modal. It sets the foreground ink, so items inherit it.
+- **Items (32 px, 44 px on touch screens):** `rounded-md`, 8 px padding, a muted 16 px icon, the label in `text-body`, and a shortcut hint (Kbd) or `ChevronRight` on the right. Menus where you pick an option keep a 16 px check column on the left.
 - **Groups** are split by a hairline with 4 px of space, and can have a muted `text-caption` label.
 - **Destructive items** go last, after a divider, in danger ink with their icon.
-- **Keys:**
-  - ↑/↓ and Home/End move.
-  - Typing a letter jumps to the matching item.
-  - Enter or Space chooses.
-  - → opens a submenu; ← or Esc closes it.
-  - Tab closes the menu and moves on.
-  - A menu opened from the keyboard highlights its first item.
-- **Placement:** below the trigger, aligned to its start, with a 4 px gap. The menu flips when there's no room.
-- **Right-click menus** for an object have the same items as its ⋯ menu. No action exists only in a right-click menu.
+- **Placement:** below the trigger, aligned to its start, with a 4 px gap. It flips when there's no room, and keeps 8 px from the screen's edges.
+
+**States:** the hover and keyboard highlight is `bg-hover`. A disabled item stays at `opacity-50` and can't be chosen. A chosen option shows `Check` in its column.
+
+**Keyboard (APG Menu Button):**
+- On the trigger, Enter, Space or ↓ opens the menu with the first item highlighted. ↑ opens it with the last item highlighted.
+- ↑/↓ and Home/End move, and typing a letter jumps to the matching item.
+- Enter or Space chooses.
+- → opens a submenu; ← or Esc closes it.
+- Esc closes the menu and returns focus to the trigger. Tab stays inside: Radix holds focus in an open menu, so Esc is the way out.
+
+**Accessibility:** Radix's `DropdownMenu` and `ContextMenu` give `role="menu"`, `menuitem`, `menuitemradio` and `menuitemcheckbox`, and the trigger's `aria-haspopup` and `aria-expanded`. An icon-only trigger has its own name ("More actions").
+
+**Content:** items are verbs or choices in sentence case: "Copy link", "Move to Planning". A destructive item says what it removes: "Cancel story".
+
+**In code:** `MENU_CONTENT`, `MENU_ITEM` and `MENU_SEPARATOR` in `stories/controls.ts`; `StatusMenu`; `dashboard/classes.ts` (36 px items, §14). They become `ui/Menu`. The item class sets no text colour, so a muted or destructive item adds its own without a clash: when two text colours meet on one element, the stylesheet's order decides, not the class order.
+
+**Rules:** right-click menus for an object have the same items as its ⋯ menu. No action exists only in a right-click menu.
 
 **Don't:** put more than about 12 items in a menu, nest submenus more than one level, or use a menu as navigation.
 
 ### 7.7 Popover
 
-Interactive content anchored to a trigger, such as the filter builder, the date picker or the people picker. It uses the menu's container, with 12–16 px padding. Focus moves into it. Esc or a click outside closes it, and focus returns to the trigger.
+**Use when:** a small task anchored to its trigger that needs more than a list: saving a message as a decision, the notifications list, filters, the date and people pickers.
+**Don't use when:** it's a list of actions (a menu), it only explains (a tooltip), or the task has more than one step or needs more room than about 420 × 600 px (a modal or the panel).
+
+**Anatomy:** an optional header (a title in `text-heading`, with one action on the right); the content; optional buttons at the bottom right (Cancel, then the primary).
+
+**Spec:** the menu's container (`bg-card`, `rounded-lg`, `shadow-floating`, `z-(--z-popover)`), with 12 to 16 px padding. It's at most 420 px wide, and never wider than the screen less 16 px. It sits 6 to 8 px from its trigger, aligned to the trigger's start, or its end for triggers near the right edge, and keeps 8 px from the screen's edges.
+
+**Behaviour:** focus moves to the first field, or the first control. Esc or a click outside closes it, and focus returns to the trigger. A popover with a form reopens fresh: closing it drops the draft.
+
+**Keyboard:** Tab moves through it, and when focus leaves it, it closes, because a popover isn't modal (Radix `Popover`). Esc closes it and returns focus to the trigger.
+
+**Accessibility:** `role="dialog"`, named by its title (`aria-labelledby`) or an `aria-label`. The trigger has `aria-expanded`. A popover renders in a portal, outside the app shell, so it needs the shell's control reset (`CONTROL_RESET`): without it, a button inside shows the browser's grey border and system font.
+
+**In code:** the save-as-decision form in `StoryThread.tsx`, `notifications/Notifications.tsx` and `ask/ChatsMenu.tsx`, on Radix's `Popover`. `ui/Popover` wraps Radix with the container and the reset.
+
+**Don't:** open a popover from inside another one, put a page's worth of content in one, or open one on hover.
 
 ### 7.8 Tooltip
 
-- **Look:** inverse (`bg-inverse`, `text-on-inverse`, `text-caption`), `rounded-md`, with 4 × 8 px padding, at most 260 px wide, `z-(--z-tooltip)`. It shows the label and the shortcut.
-- **Timing:** it appears after 500 ms on hover, and straight away on keyboard focus.
-- **Build it with `Tip`** (Radix). Never use the `title` attribute as a tooltip: browsers show it late, never on keyboard focus and never on touch.
-- **Limits:** a tooltip is never interactive, never the only place important information lives, and isn't used on touch screens.
+**Use when:** naming an icon button, showing a shortcut, saying why something is disabled, or showing a cut-off value in full.
+**Don't use when:** people need the information to do the task (put it on the page), it would hold a link or a button (a popover), or on touch screens (there's no hover, so the words must be visible).
+
+**Anatomy:** one line, two at most, then the shortcut in brackets: "Close (Esc)", "Send (Enter)", "Search (/)".
+
+**Spec:** inverse (`bg-inverse`, `text-on-inverse`, `text-caption`), `rounded-md`, with 4 × 8 px padding, at most 260 px wide, `z-(--z-tooltip)`. It sits 6 px from its trigger, above it by default; `side` moves it when above would cover what it explains.
+
+**Timing:** it appears after 500 ms on hover, and straight away on keyboard focus. Moving to the next trigger within 300 ms skips the wait. It fades in over `--duration-fast` and out over `--duration-instant`.
+
+**Keyboard:** it opens when its trigger gets keyboard focus, and closes on blur or Esc.
+
+**Accessibility:** the tooltip has `role="tooltip"` and describes its trigger (`aria-describedby`), so a screen reader reads the name, then the tooltip. An icon button still needs its own `aria-label`: the tooltip doesn't name it. The pointer can move onto the tooltip without it closing, and Esc dismisses it without moving focus (WCAG 1.4.13). Never use the `title` attribute: browsers show it late, never on keyboard focus and never on touch (§11).
+
+**Content:** sentence case, with no full stop in a short label. The shortcut uses the key's name: Esc, Enter, Tab, ⌘K.
+
+**In code:** `stories/Tip.tsx` (tokens only, with its own provider so it works in any island; props `label` and `side`) and `dashboard/Tip.tsx` (needs a provider above it, §14). One `ui/Tip` replaces both.
+
+**Don't:** repeat words that are already visible, use a tooltip for errors, or make it the only place important information lives.
 
 ### 7.9 Modal (dialog)
 
@@ -1163,12 +1299,13 @@ Interactive content anchored to a trigger, such as the filter builder, the date 
 
 | Size | Class | Use |
 |---|---|---|
+| Small | `max-w-sm` (384 px) | one question with a short answer: the reason for cancelling a story |
 | Form | `max-w-xl` (576 px) | quick create, connect accounts, short forms |
+| Reader and palette | `max-w-2xl` (672 px) | story details; `⌘K` |
 | Wide | `max-w-3xl` (768 px) | two-column content, many services |
-| Palette | `max-w-2xl` (672 px) | `⌘K` |
 
 **Anatomy:**
-- **Surface:** `bg-card`, `rounded-2xl`, `shadow-modal`, over `bg-scrim`, at `z-(--z-modal)`.
+- **Surface:** `bg-card`, `rounded-2xl`, `shadow-modal`, over `bg-scrim`, at `z-(--z-modal)`. Its own menus and popovers use `z-(--z-modal-popover)`.
 - **Header:** the title (`text-subtitle`), an optional muted description, and ✕.
 - **Body:** 24 px padding; it scrolls inside the modal.
 - **Footer:** 16 × 24 px padding, with the buttons on the right: Cancel, then the primary. A hairline sits above the footer only when the body scrolls.
@@ -1178,23 +1315,52 @@ Interactive content anchored to a trigger, such as the filter builder, the date 
 - Focus goes to the first field.
 - Esc closes it, asking first if typed content would be lost. A scrim click closes it only if nothing would be lost.
 - Focus returns to the trigger when it closes, and the page behind doesn't scroll.
-- It's labelled by its title (`aria-labelledby`).
+
+**Keyboard (APG Dialog (Modal)):** Tab and Shift+Tab cycle inside it, Esc closes it, and `⌘Enter` presses the primary (§8.1).
+
+**Accessibility:** it's labelled by its title (`aria-labelledby`), and described by its description when it has one (`aria-describedby`). `showModal()` makes the page behind inert, so screen readers stay inside.
+
+**Content:** the title names the task ("New story", "Connect your accounts"), and the primary finishes it with the same words ("Create story").
 
 **Motion and phones:** motion follows §3.7. On phones, a modal becomes a bottom sheet (full width, `rounded-2xl` top corners, at most 90dvh, with a fixed footer), or goes full screen for long forms.
 
-**Implementation:** build it on the native `<dialog>` element with `showModal()`, which gives focus containment, Esc and the top layer for free, as decision 4 in §15 allows (menus, selects, popovers and tooltips use Radix UI instead). Props: `open` and `onClose`.
+**In code:** the native `<dialog>` with `showModal()`, which gives focus containment, Esc and the top layer for free (§15, decision 4), in `NewStoryDialog`, `CancelStoryDialog`, `StoryDetails`, `ConnectAccountsModal` and `settings/ui.tsx`. The dashboard's dialog uses `rounded-[20px]` (§14). They become `ui/Modal`, with the props `open` and `onClose`.
 
 ### 7.10 Panel and drawer
 
-- **The detail panel** isn't modal (§4.7).
-- **Drawers** are modal: they slide in from an edge, with a scrim and contained focus. They're used for the sidebar and for filters on phones.
+**Use when:** the detail panel shows one item beside the list without leaving it (§4.7). A drawer holds the sidebar, or filters, on small screens.
+**Don't use when:** the task has to be finished before anything else (a modal), or it's a page's worth of settings (a page).
+
+**The detail panel** follows §4.7: 480 px wide (`w-panel`), docked or floating by window width, and not modal, so focus isn't trapped. Esc or ✕ closes it and returns focus to the row that opened it. It's an `aside`, labelled by the item's title.
+
+**Drawers** are modal:
+- **Spec:** they slide in from the edge they belong to (the sidebar from the left, filters from the right), over `bg-scrim`, as a `bg-card` surface with no ring. On phones they're full width less 48 px, so the page still shows (Proposed).
+- **Motion:** in over `--duration-slow` with `--ease-out`, out over `--duration-fast` with `--ease-in` (§3.7). With reduced motion they fade.
+- **Keyboard (APG Dialog (Modal)):** focus moves into the drawer and stays there. Esc or a scrim click closes it, and focus returns to the trigger.
+- **Accessibility:** `aria-modal="true"`, labelled by its title.
+
+**In code:** the story page's right-hand boxes (stories) and `dashboard/SidePanel`. They become `ui/Panel` and `ui/Drawer`.
 
 ### 7.11 Tabs and segmented control
 
-- **View tabs** (header row 2): `text-sm font-medium`, muted, turning foreground for the current tab, which gets a 2 px foreground underline on the row's bottom edge. Extra tabs go under "More". ←/→ move between tabs, and Enter or Space opens one.
-- **Segmented control,** for two to four modes such as Month and Week: a `bg-field` track, `rounded-lg`, with 2 px padding. The chosen segment is `bg-card` with `shadow-raised`.
+**Tabs. Use when:** switching between views of the same thing on one page: List and Board, or the sections of a panel.
+**Don't use when:** the steps are sequential (one form, or steps inside a modal), or the choice changes a setting (a segmented control or radios).
 
-**Don't:** use tabs for sequential steps, or show more than seven tabs.
+- **Spec:** `text-label`, muted, turning foreground for the current tab, which gets a 2 px foreground underline on the row's bottom edge. 24 px between tabs (`gap-6`). Extra tabs go under "More".
+- **Keyboard (APG Tabs):** Tab reaches the current tab. ←/→ move between tabs and Home/End jump to the ends; Enter or Space opens the focused tab.
+- **Accessibility:** `role="tablist"` with a name, `role="tab"` with `aria-selected` and `aria-controls`, and `role="tabpanel"` labelled by its tab. A tab that changes the view also updates the URL (§4.8).
+
+**Segmented control. Use when:** two to four short modes of one thing, applied straight away: Manual or Auto, desktop or phone preview, Month or Week.
+**Don't use when:** there are more than four options or long labels (a select), or the options are independent (checkboxes or icon toggles).
+
+- **Spec:** a `bg-field` track, `rounded-lg`, with 2 px padding. Segments are 28 px tall (`h-7`), `rounded-md`, `px-3`, in `text-label`, and 44 px on touch screens. The chosen segment is `bg-card` with the card hairline (`shadow-card`) and foreground text; the others are muted and turn foreground on hover.
+- **Motion:** the chosen tile may slide between segments over `--duration-base` with `--ease-out`. With reduced motion it jumps.
+- **Keyboard (APG Radio Group) (Proposed):** Tab reaches the chosen segment, and ←/→ move and choose.
+- **Accessibility (Proposed):** `role="radiogroup"` with an `aria-label` ("Preview size"), and segments with `role="radio"` and `aria-checked`, so a screen reader says "1 of 2". `PreviewControl` is built this way.
+
+**In code:** view tabs in `stories/StoriesToolbar`, and in the dashboard, Ask PM and activity panels; segmented controls in `mode/ModeSwitch` and `stories/PreviewControl` (each differs from this spec, §14). They become `ui/Tabs` and `ui/SegmentedControl`.
+
+**Don't:** use tabs for sequential steps, show more than seven tabs, or put more than four segments in a segmented control.
 
 ### 7.12 Status, risk, IDs, labels and counts
 
@@ -1247,49 +1413,140 @@ Its tooltip explains how much review each tier needs.
 
 **Count badge:** `text-caption font-medium tabular-nums`, at least 18 × 18 px, `rounded-full`, muted on `bg-field`. The count of what needs you uses the attention tint and ink.
 
+**Accessibility:** a status is words, so it never relies on its colour (WCAG 1.4.1). An icon standing alone has an `aria-label` with the status and a `Tip`. A count badge is read with its noun ("3 need you"), not as a bare number.
+
+**In code:** `ui/StatusPill` (on the dashboard branches, not on main yet), `stories/StageLabel` and `stories/RowStatus`. One status component in `ui/` replaces them.
+
 **Don't:** colour a status word without its icon, put more than three badges on a row, or make a badge act as a button.
 
 ### 7.13 Avatars
 
+**Use when:** showing who did something or whose turn it is: an agent or a person.
+**Don't use when:** a name alone is clearer, as in a list of names to choose from without their faces.
+
+**Spec:**
 - **Agents** show their plush face: the render, cut out on its own (`Mascot`), or on its coat's tint as a backdrop (`BotAvatar`). The face always goes with the agent's name, nearby or in a tooltip.
-- **People** are circles with two initials (`font-medium`, foreground) on `bg-pressed`, or their photo.
+- **People** are circles with two initials (`font-medium`, foreground) on `bg-pressed`, or their photo. Initials are `text-caption` from 24 px up; at 16 and 20 px a person shows one initial, because nothing is smaller than 12 px (Proposed).
 - **Telling them apart:** an agent is a face and a person is letters, so they're recognisable without colour. v0.3 also made agents rounded squares (`rounded-agent`); whether that stays is open question A (§15).
 - **Sizes:** 16, 20, 24, 28, 32, 40, 64 and 96 px. Story chat uses 32 px faces.
+- **Online:** a calm `bg-success` dot at the bottom right with a 2 px `--card` ring, and no pulse: a person online isn't an agent at work.
 - **At work:** the live line (the agent's face and its running lines) or the stage icon's loop shows it. Nothing else spins.
 - **Facepile:** up to four avatars, then "+N". They overlap by 4 px, with a 2 px `--card` ring.
-- **Names:** an avatar's `alt` or `aria-label` is the name ("Developer").
+
+**Accessibility:** next to the name, an avatar is decorative (`alt=""` or `aria-hidden`). On its own, its `alt` or `aria-label` is the name ("Developer"). "Online" is said in words too, not only by the dot. A facepile is named as a whole ("Josh, Mia and 2 more").
+
+**In code:** `ask/BotAvatar`, `stories/AgentAvatar` and `stories/Mascot` for agents, and `dashboard/PersonAvatar` for people (six hex tints and text under 12 px, §14). They become `ui/Avatar`, for agents and people.
 
 ### 7.14 Toast
 
-See §6.5. The surface is `bg-inverse`, `rounded-lg`, with no ring, at `z-(--z-toast)`.
+**Use when:** confirming the result of your own action, with Undo where it can be undone: "Moved to Planning · Undo".
+**Don't use when:** an agent did something (it updates in place, or goes to Needs you), a state lasts (a banner, §7.15), a form field is wrong (an inline message), or a decision is needed (a modal) (§6.5).
+
+**Anatomy:** the message, one optional action (Undo, Retry or View), and ✕.
+
+**Spec:**
+- `bg-inverse` with `text-on-inverse` in `text-body`, `rounded-lg`, no ring, at least 44 px tall (`min-h-11`), with 8 px of padding top and bottom, 16 px on the left and 8 px on the right (`py-2 pl-4 pr-2`). At most 360 px wide (`max-w-90`).
+- The action is `font-medium` in `text-on-inverse-link`, underlined on hover. ✕ is a 28 px icon button on the inverse surface (§7.2).
+- **Place:** the bottom left of the content sheet, 24 px in, so it never covers the sidebar. On phones: at the bottom, full width less 16 px, above the safe area. `z-(--z-toast)`.
+- **Motion:** in over `--duration-base`, out over `--duration-fast` (§3.7). With reduced motion it only fades.
+
+**Behaviour:**
+- It lasts 5 s, or 8 s for an error, and pauses while hovered or focused. Preferences can make toasts last 10 s or stay until dismissed (WCAG 2.2.1).
+- One toast at a time; the rest queue.
+- A new toast with Undo replaces any earlier one with Undo, shown or waiting: undoing an older step after a newer one would undo both. A teammate's change to the same story removes a waiting Undo too.
+
+**Keyboard:** a toast never takes focus. `⌘Z` (`Ctrl Z`) runs its Undo while it shows, unless focus is in a text field (Proposed).
+
+**Accessibility:** `role="status"`, so it's announced politely, and `role="alert"` for errors (WCAG 4.1.3). ✕ is named "Dismiss".
+
+**Content:** what happened, in the past tense: "Moved to Planning", "Token revoked". The action is one word.
+
+**In code:** `dashboard/Toast.tsx`, with its queue in `stories/toasts.ts` (6 s, centred, up to 560 px wide, `z-[60]` and hex values: §14); `mode/ModeSwitch` draws its own copy. They become `ui/Toast`, with one queue.
+
+**Don't:** show agent events as toasts, put two actions in one, or use a toast for something people must read to carry on.
 
 ### 7.15 Banner and inline alert
 
-- **Banner:** at the top of the content sheet, full width, at least 40 px tall. The tone's tint and icon, the message in foreground `text-sm`, an optional small secondary action, and ✕ if it can be dismissed.
-- **Inline alert:** the same anatomy inside a form or section, `rounded-lg`, with 12 px padding. The login page's error block is the brand-scale version.
+**Banner. Use when:** a state of the page or workspace that lasts until it's resolved: Claude isn't connected; a teammate is changing this story.
+**Don't use when:** it's the result of your own action (a toast), it's about one field or section (an inline alert), or it's good news (a toast).
+
+**Anatomy:** the tone's 16 px icon in its ink, the message, an optional action, and ✕ if it can be dismissed.
+
+**Spec:**
+- At the top of the content sheet, or of the section it's about, full width, at least 40 px tall (`min-h-10`), `rounded-lg`.
+- The tone's tint (`bg-warning-tint` for attention, `bg-danger-tint` for negative, `bg-field` for neutral), with 6 px of padding top and bottom, 12 px on the left and 6 px on the right (`py-1.5 pl-3 pr-1.5`), and 10 px gaps.
+- The message is foreground `text-body`. The action is a 28 px ghost pill in `text-caption font-medium`, and ✕ a 28 px icon button.
+- One banner per page. Negative beats attention, which beats neutral (§6.5).
+
+**Inline alert.** **Use when:** a problem inside a form or section: a sync that failed, a connection that needs attention. **Spec:** the banner's anatomy inside the section, `rounded-lg`, with 8 × 12 px padding (`px-3 py-2`), the tone's tint, and the action after the message. The login page's error block is the brand-scale version.
+
+**Accessibility:** a banner or alert that appears while the page is open is announced once: `role="status"` for attention and neutral, `role="alert"` for negative (WCAG 4.1.3). One that's there when the page loads needs no live role. ✕ is named "Dismiss".
+
+**Content:** what's wrong, what it means, then the action: "Claude isn't connected, so agents can't start work. · Connect Claude" (§6.5).
+
+**In code:** `stories/TeammateBanner` (on tokens), `dashboard/SetupBanner` (a hex tint, 13 px text and 16 px corners, §14), and the `role="alert"` blocks in `connect-accounts/` and `settings/GitHubSettings`. They become `ui/Banner` and `ui/InlineAlert`.
 
 ### 7.16 Card
 
-- **Look:** `bg-card`, `rounded-card` (24 px), with 16 px padding, or 24 px for large cards. On the wash a card has no edge. On white it gets the hairline (`shadow-card`).
-- **Interactive cards:** hover darkens the edge (`border-border-strong`), or adds `bg-hover` on the wash. The whole card is one link, and any other actions inside it are real buttons.
+**Use when:** grouping one object (a story, a decision) or one part of a page (the boxes on the right of a story).
+**Don't use when:** it's a list of similar rows (rows with hairlines, §5.1), or it's only there for emphasis (a banner, or the type).
+
+**Spec:**
+- `bg-card`, `rounded-card` (24 px), with 16 px padding, or 24 px for large cards. A title in `text-heading`.
+- On the wash a card has no edge. On white it gets the hairline (`shadow-card`, or `border-border-card`).
 - **A box inside a card** is `rounded-xl`, on `bg-field` or with a hairline.
 
-**Don't:** put cards inside cards, or give any card a drop shadow.
+**Interactive cards:**
+- Hover darkens the edge (`border-border-strong`), or adds `bg-hover` on the wash.
+- The whole card is one link: the link is on the title, and stretches over the card. Other actions inside it are real buttons, raised above the link (`z-1`, §3.5).
+
+**Keyboard:** Tab reaches the card's link, then its buttons; Enter opens it.
+
+**Accessibility:** the link's name is the card's title, so a screen reader doesn't read the whole card as one link. A list of cards is a list (`ul`).
+
+**In code:** written per screen with `rounded-card`; it stays a set of classes rather than a component.
+
+**Don't:** put cards inside cards, give any card a drop shadow, or put more than one link in a card's title.
 
 ### 7.17 Progress
 
-- **Spinner:** 16 px (12 px in badges, 20 px on its own), with a 1.5 px stroke turning every 0.8 s. It's white inside primary buttons. A spinner appears only inside the control that's waiting, or next to a label ("Connecting…").
-- **Progress bar:** 4 px, `rounded-full`, with a `bg-field` track and a `bg-primary` fill. Determinate only, with a label ("3 of 5").
-- **Status strip:** the story's five stages (Planning, Building, In review, Pull request, Done) as five small steps in the Status box. A finished step is filled, the current one carries the stage's icon (looping while an agent works on it), and a step still to come is muted.
-- **Skeleton:** see §6.8.
+**Use when:** something takes longer than 300 ms and people wait for it: a spinner while a control waits, a bar when the amount is known, the status strip for a story's stages.
+**Don't use when:** an agent's work takes minutes or hours: that's a status, with the stage and the elapsed time (§6.8).
+
+**Spinner:**
+- `LoaderCircle`, 16 px (12 px in badges, 20 px on its own), turning once a second (`animate-spin`). It's white inside primary buttons.
+- It appears only inside the control that's waiting, or next to a label ("Connecting…"). It never runs unlabelled for more than 10 seconds (§6.8).
+- With reduced motion it stands still, and the label says what's happening.
+
+**Progress bar:** 4 px (`h-1`), `rounded-full`, with a `bg-field` track and a `bg-primary` fill (`bg-danger` when it failed). Determinate only, with a label ("3 of 5").
+
+**Status strip:** the story's five stages (Planning, Building, In review, Pull request, Done) as five small steps in the Status box. A finished step is filled, the current one carries the stage's icon (looping while an agent works on it), and a step still to come is muted.
+
+**Skeleton:** see §6.8.
+
+**Accessibility:** a bar has `role="progressbar"`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and a name ("Build"). When the same numbers are written next to it, the bar can be `aria-hidden` instead. A waiting button has `aria-busy="true"`.
+
+**In code:** `LoaderCircle` with `animate-spin` in both areas; the bars in `stories/OutputCards` and `stories/StoryActivity`; the strip in the story page's Status box; `SKELETON` in `stories/controls.ts`. They become `ui/Spinner`, `ui/ProgressBar` and `ui/Skeleton`.
 
 ### 7.18 Keyboard hint (Kbd)
 
-`text-xs font-medium`, at least 18 × 18 px, `px-1`, `rounded-sm`, muted on `bg-field`. It shows ⌘ on a Mac and Ctrl elsewhere.
+**Use when:** showing a shortcut beside its action: in menus, in the shortcut sheet (`?`), and in hints such as "Press C to create a story".
+**Don't use when:** inside a tooltip, where the shortcut is plain text in brackets ("Search (/)", §7.8).
+
+**Spec:** `text-caption font-medium`, at least 18 × 18 px (`h-4.5 min-w-4.5`), `px-1`, `rounded-sm`, muted on `bg-field`. Each key gets its own box, 2 px apart (`gap-0.5`): "⌘" "K". It shows ⌘ on a Mac and Ctrl elsewhere.
+
+**Accessibility:** a `<kbd>`. A symbol also has its name for screen readers, as visually hidden text: ⌘ is "Command".
+
+**In code:** `StoryComposer`, `shell/Sidebar` and `dashboard/DecisionCard` each draw their own. One `ui/Kbd` replaces them.
 
 ### 7.19 Divider
 
-1 px of `border-border`. In toolbars, dividers are vertical and 16 px tall.
+**Use when:** space alone can't separate groups: menu groups, a footer under a scrolling body, groups in a toolbar.
+**Don't use when:** space or a fill already separates them. Use one method at a time (§3.5).
+
+**Spec:** 1 px of `border-border` (`h-px bg-border`, or `border-t border-border`). In menus, 4 px of space above and below (`my-1`). In toolbars, vertical and 16 px tall (`h-4 w-px`), with 8 px on each side.
+
+**Accessibility:** a decorative divider is hidden from screen readers. One between menu groups is `role="separator"` (Radix's `DropdownMenu.Separator`). Use `<hr>` only between sections of text.
 
 ---
 
@@ -1324,7 +1581,7 @@ Rules:
 
 ### 8.2 States every control defines
 
-Default, hover (on pointer devices only), pressed, focus-visible, selected or checked (where it applies), disabled and loading. Hover and press change fills over 100 ms, not borders or shadows (cards are the exception).
+Default, hover (on pointer devices only), pressed, focus-visible, selected or checked (where it applies), disabled and loading. Hover and press change fills over `--duration-instant`, not borders or shadows (cards are the exception).
 
 ### 8.3 Actions revealed on hover
 
@@ -1558,6 +1815,7 @@ Copy this into every UI pull request:
 - [ ] The type roles, sentence case, no em dashes, and the §4.1 vocabulary
 - [ ] At most one primary action per view
 - [ ] Hover, pressed, focus-visible, disabled, loading, empty and error states all exist
+- [ ] Each component matches its spec in §7: anatomy, states, keyboard and accessibility
 - [ ] The keyboard reaches everything, Esc closes, and shortcuts don't fire while typing
 - [ ] Focus is visible, and returns when overlays close
 - [ ] Nothing relies on colour alone, and each tone means what §3.1 says
@@ -1580,7 +1838,7 @@ From the phase 1 design-system audit (16 Dec 2026), which scanned the 203 code f
 
 | Area | Owner | Token check | State |
 |---|---|---|---|
-| Connectors modal (`connect-accounts/`) | shubhampatil-lab | 5 on main (Tailwind's own durations); 0 on the demo | reaches main with the next Connectors PR |
+| Connectors modal (`connect-accounts/`) | shubhampatil-lab | 5 on main (Tailwind's own durations); 0 on the demo | reaches main with the next Connectors PR; on main its `Button` is still v0.3 (8 px corners, a filled secondary, `title` tooltips) |
 | Stories, the story page, settings, docs, notifications, Manual and Auto, messages | shubhampatil-lab | 0 on the demo | on tokens, 44 px touch targets, no overflow at 390, 768, 1024 and 1440 px; enforced once they're on main |
 | Dashboard (`dashboard/`) | himalay-glitch | 545 on the demo | the rows below |
 | Ask PM (`ask/`) | himalay-glitch | 408 on the demo | the rows below |
@@ -1594,7 +1852,9 @@ From the phase 1 design-system audit (16 Dec 2026), which scanned the 203 code f
 | `dashboard/Indicator` | green for "agents at work"; hex fills | ink and motion for work, the tones in §7.12 | himalay-glitch |
 | dashboard | 13 px labels (67 uses), 15 px table text, 46 px rows | open question B (§15) | himalay-glitch |
 | shell `TopBar` | `z-40`, the popover layer | `z-(--z-shell)` | himalay-glitch |
-| dashboard `Toast` | `z-[60]`, the layer for popovers inside modals | `z-(--z-toast)` | himalay-glitch |
+| dashboard `Toast` | `z-[60]`, the layer for popovers inside modals; 6 s instead of 5 s; centred instead of bottom left; up to 560 px wide; hex and pixel values typed by hand | `z-(--z-toast)` and the rest of §7.14 | himalay-glitch |
+| `dashboard/SetupBanner` | a hex tint (`bg-[#FCEFD6]/70`), 13 px text and 16 px corners | the attention tint, `text-body` and `rounded-lg` (§7.15) | himalay-glitch |
+| dashboard dialog | `rounded-[20px]` | `rounded-2xl` (§7.9) | himalay-glitch |
 | `PersonAvatar`, Ask PM history | text at 9, 10 and 11 px; six hex tints for people | 12 px minimum (§3.2); initials on `bg-pressed` (§7.13) | himalay-glitch |
 | `MENU_ITEM`, `MENU_CONTENT` | 36 px items; `rounded-[8px]`, `ring-black/[0.08]` typed by hand | 32 px items (§7.6), `rounded-lg`, `shadow-floating` | himalay-glitch |
 | Ask PM `BotAvatar` | agents as circles | open question A (§15) | himalay-glitch |
@@ -1603,6 +1863,11 @@ From the phase 1 design-system audit (16 Dec 2026), which scanned the 203 code f
 | shell `TopBar`, on phones | the menu, search and account buttons are 32 px, and the logo link is 24 px tall | 44 px where the pointer is a finger (§3.3) | himalay-glitch |
 | `dashboard/FilterPill` | 28 to 30 px tall on phones (the stories page uses it for Owner) | 44 px on touch screens (§3.3) | himalay-glitch |
 | `dashboard/Tip`, `TOOLTIP`, `SKELETON` | sizes, radius, colour and layer typed by hand (`max-w-[260px]`, `rounded-[6px]`, `bg-[var(--ink)]`, `z-50`); `Tip` needs a provider above it | §7.8; token-only versions are in `stories/Tip.tsx` and `stories/controls.ts` on the demo, ready to move to `ui/` | himalay-glitch |
+| `mode/ModeSwitch` | Manual and Auto are two `aria-pressed` buttons, 36 px tall on touch screens, and it draws its own toast | a radio group (§7.11, Proposed), 44 px on touch screens, and the shared toast (§7.14) | shubhampatil-lab |
+| `stories/PreviewControl` | a pill-shaped track (`rounded-full`), and a `ring-border` edge on the chosen segment | a `rounded-lg` track, and `shadow-card` on the chosen segment (§7.11) | shubhampatil-lab |
+| `notifications/Notifications` | the popover has 24 px corners (`rounded-card`) | the menu's container, `rounded-lg` (§7.7) | shubhampatil-lab |
+| `stories/controls.ts` `MENU_ITEM` | the item class sets `text-foreground`, so a row that adds another text colour depends on the stylesheet's order (the Owner picker's muted row works only because of it) | no colour on the item; `MENU_CONTENT` sets it (§7.6) | shubhampatil-lab |
+| `stories/controls.module.css` | the skeleton pulses over 1.6 s | 1.5 s (§6.8) | shubhampatil-lab |
 | `src/components/ui/` | doesn't exist yet: `Tip` and the button, menu, tooltip and skeleton classes live in `stories/` on the demo, built from tokens only | move them to `ui/` in one shared PR once radix-ui (PR #8) is on main (§15, decision 5) | shared |
 | `globals.css` | the dark block and `--radius` leftovers; `.rebus-chip` uses a hex | retire them when dark mode or the login is next touched | shared |
 | `LoginForm.tsx` | two error messages start lowercase (`sign-in failed`, and `network error`, which also uses an em dash) | use sentence case and no em dash (§9) | login owner |
@@ -1667,3 +1932,4 @@ Open questions, to decide before building what they block:
 | 0.2 | 2026-11-19 | §15 decided: all ten recommendations, plus decision 11 (the app shell belongs to himalay-glitch). Statuses (§7.12), celebrations (§8.6) and shared building blocks (§12) are no longer Proposed. The app moved from Next.js to Astro: paths in §0 and §3, the font in §3.2, and the implementation rules in §12 updated. |
 | 0.3 | 2026-11-20 | §8.8 added: the login intro, the one exception to "page content doesn't animate in" (§3.7). |
 | 0.4 | 2026-12-16 | From the phase 1 design-system audit, decisions 12 to 23 and open questions A to D (§15). §3 rebuilt as two layers in `globals.css`: primitive scales from 25 to 950 (neutral, blue, green, amber, red) and the agents' coats, then semantic tokens as classes. The app's neutrals; new edge, state, action, type-role, radius, ring, motion, layer and layout tokens; h1 to h6 mapped to roles. No drop shadows. One status model with needs, and one meaning per colour (§7.12). Pills (§7.1), filled fields with one exception (§7.3), 8 px menus (§7.6), `Tip` instead of `title` (§7.8), inline confirms (§6.11). Story and agent vocabulary (§4.1, §9.2), no em dashes. The shell as built (§3.4, §4.2, §4.3). The token check (§12). §14 rewritten from the audit. Renamed from `DESIGN.md` to `DESIGN-SYSTEM.md`, so one file holds the whole system; the token check runs in `npm run lint`, warning only until an owner enforces their folders (§12, §14). |
+| 0.5 | 2026-12-16 | §7 rewritten as full component specs: each of the 19 says when to use it and when not to, and gives its anatomy, spec, states, keys (following the ARIA Authoring Practices pattern it names), accessibility (with the WCAG 2.2 criterion), wording and where it's built today. Added from the code as built: a small and a reader size for modals, tooltip wording ("Close (Esc)"), the toast's Undo rules, chat boxes sending on Enter, the control reset for popovers, and menus holding Tab as Radix builds them. Proposed: a danger ring on invalid fields, segmented controls as radio groups, one initial on 16 and 20 px avatars, `⌘Z` for a toast's Undo, and phone drawers 48 px short of full width. Fixed: the deprecated `shadow-raised` in the segmented control, the spinner's speed (once a second, `animate-spin`), §8.2's hover timing (`--duration-instant`), and type classes written as roles. The toast's details moved from §6.5 to §7.14, and §14 lists the deviations found. |
