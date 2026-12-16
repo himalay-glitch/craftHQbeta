@@ -1,0 +1,16 @@
+---
+// /design-system: the design system, drawn from the live tokens (DESIGN-SYSTEM.md §15, decision 22). Left out of the
+// rail. A shared page: it reaches main in its own PR, approved by the other owner.
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { DesignSystem } from "@/components/design-system/DesignSystem";
+
+// The agents' faces are renders in public/images/bots/team/. On a branch without them, the page draws each coat's tint
+// alone rather than asking for pictures that aren't there.
+const faces = existsSync(join(process.cwd(), "public/images/bots/team/pm-128.webp"));
+---
+
+<BaseLayout title="Design system · CraftHQ" description="The colours, type and components CraftHQ uses, drawn from the live tokens.">
+  <DesignSystem client:load faces={faces} />
+</BaseLayout>

@@ -1,0 +1,40 @@
+/* The control reset the app shell gives its pages (AppLayout). This page has no shell, and the site has no preflight
+   (globals.css), so without it a button shows the browser's grey border and system font. Base layer, so every utility
+   class still wins. */
+@layer base {
+  .page :where(button, input, textarea, select) {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+  .page :where(button) {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-align: inherit;
+  }
+  .page :where(input, textarea, select) {
+    background: none;
+    border: 0;
+  }
+  .page :where(input, textarea)::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+}
+
+/* The loading skeleton's pulse (DESIGN-SYSTEM.md §6.8), an ambient loop. */
+.pulse {
+  animation: pulse 1.6s var(--ease-ambient) infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
