@@ -11,6 +11,9 @@ import { NAV, currentPath, isCurrent, type NavItem } from "./nav";
 // labelled sidebar, and the choice is remembered. The width lives on <html data-sidebar>, set before paint by
 // AppLayout's inline script, so the page never jumps on load; every width-dependent style keys off that attribute.
 const SIDEBAR_KEY = "crafthq.sidebar";
+// The agents (PM, Developer, Designer, Tester, Debugger) are hidden for now (Himalay, 16 Dec): you talk to the PM in
+// Chats, and it brings in the others. Set to true to show their faces under the links again.
+const SHOW_AGENTS = false;
 const EVENT = "crafthq:sidebar";
 
 const isExpanded = () => document.documentElement.dataset.sidebar === "expanded";
@@ -89,7 +92,7 @@ function BotItem({ id, current }: { id: BotId; current: boolean }) {
   return (
     <li className="relative">
       <a
-        href={id === "pm" ? "/ask" : `/ask/${id}`}
+        href={id === "pm" ? "/dashboard" : `/ask/${id}`}
         aria-label={`${bot.name}, ${bot.now}`}
         aria-current={current ? "page" : undefined}
         className={`${ITEM} ${current ? "bg-black/[0.06] font-medium" : "hover:bg-black/[0.04]"}`}
@@ -140,8 +143,7 @@ export function Sidebar({ current }: { current: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // No "Ask PM" link here (Shubham, 26 Nov): the PM's face heads the agents below and opens the same page, so the link
-  // only repeated it. The top bar's menu under 1024 px keeps it, since that menu has no agents.
+  // Chats heads the list (Himalay, 16 Dec): the PM chat is the dashboard, and the agents below are hidden for now.
   const list = (foot: boolean) =>
     NAV.filter((item) => !!item.foot === foot && item.href !== "/ask").map((item) => (
       <Item key={item.href} item={item} current={isCurrent(path, item.href)} />
@@ -155,19 +157,23 @@ export function Sidebar({ current }: { current: string }) {
     >
       <div className="flex min-h-0 flex-col">
         <ul className="flex list-none flex-col gap-0.5">{list(false)}</ul>
-        {/* The agents: a short rule in the rail; an "Agents" label when the sidebar is open. */}
-        <div aria-hidden="true" className="mx-auto my-3 h-px w-6 bg-black/10 [html[data-sidebar=expanded]_&]:hidden" />
-        <p
-          aria-hidden="true"
-          className="hidden px-2 pt-4 pb-1 text-[12px] leading-4 text-[var(--tx2)] [html[data-sidebar=expanded]_&]:block"
-        >
-          Agents
-        </p>
-        <ul aria-label="Agents" className="flex list-none flex-col gap-0.5">
-          {TEAM_ORDER.map((id) => (
-            <BotItem key={id} id={id} current={path === (id === "pm" ? "/ask" : `/ask/${id}`)} />
-          ))}
-        </ul>
+        {SHOW_AGENTS && (
+          <>
+            {/* The agents: a short rule in the rail; an "Agents" label when the sidebar is open. */}
+            <div aria-hidden="true" className="mx-auto my-3 h-px w-6 bg-black/10 [html[data-sidebar=expanded]_&]:hidden" />
+            <p
+              aria-hidden="true"
+              className="hidden px-2 pt-4 pb-1 text-[12px] leading-4 text-[var(--tx2)] [html[data-sidebar=expanded]_&]:block"
+            >
+              Agents
+            </p>
+            <ul aria-label="Agents" className="flex list-none flex-col gap-0.5">
+              {TEAM_ORDER.map((id) => (
+                <BotItem key={id} id={id} current={path === (id === "pm" ? "/dashboard" : `/ask/${id}`)} />
+              ))}
+            </ul>
+          </>
+        )}
       </div>
       <ul className="flex list-none flex-col gap-0.5">
         <li className="relative">

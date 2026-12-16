@@ -1,4 +1,4 @@
-import { BookOpen, LayoutDashboard, ListTodo, MessageCircle, type LucideIcon } from "lucide-react";
+import { BookOpen, ListTodo, MessageCircle, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -8,15 +8,13 @@ export interface NavItem {
   foot?: boolean;
 }
 
-// Ask PM first: the one place to ask what's happening. Then the dashboard and the stories. The bots follow in the
-// sidebar itself (Sidebar.tsx). Feature pages are gone from here (Shubham, 26 Nov): they had no page, and a story's
-// specification and engineering pages live on that story's page, in its Activity. Docs, the guides on how to use CraftHQ,
-// has its own page (src/pages/docs.astro) and sits at the bottom with Connectors, out of the way of the daily work at
-// the top but always one click away (Shubham, 26 Nov). Settings isn't here either
-// (Shubham, 26 Nov): it's in the account menu under your avatar, top right, the one place for "you" at every width.
+// Chats first: the PM chat, the one place to ask what's happening. It's the dashboard since 16 Dec (Himalay), so it
+// lives at /dashboard, where sign-in lands, and there's no separate Dashboard link. Then the stories. The bots follow in
+// the sidebar itself (Sidebar.tsx), hidden for now. No Feature pages (Shubham, 26 Nov: a story's specification and
+// engineering pages live on that story's page). Docs sits at the bottom with Connectors, and Settings is in the account
+// menu under your avatar, top right (Shubham, 26 Nov).
 export const NAV: NavItem[] = [
-  { href: "/ask", label: "Ask PM", icon: MessageCircle },
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Chats", icon: MessageCircle },
   { href: "/stories", label: "Stories", icon: ListTodo },
   { href: "/docs", label: "Docs", icon: BookOpen, foot: true },
 ];

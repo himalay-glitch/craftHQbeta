@@ -5,7 +5,7 @@ import { askData, askSearch, askViewer } from "@/components/ask/askData";
 import { FORMER_IDS, TEAM, isFormerId } from "@/components/ask/team";
 import type { BotId } from "@/types/ask";
 
-// One agent's page (demo): /ask/developer, /ask/designer, /ask/tester, /ask/debugger. The PM answers there; its own chat is /ask.
+// One agent's page (demo): /ask/developer, /ask/designer, /ask/tester, /ask/debugger. The PM answers there; its own chat is /dashboard.
 // Rendered on request so `?state=new` (the first-time view: nothing on yet) is known before the page paints.
 export const prerender = false;
 
@@ -16,7 +16,7 @@ if (isFormerId(asked)) return Astro.redirect(`/ask/${FORMER_IDS[asked]}${Astro.u
 const bot = asked as BotId;
 // A bot's page: its welcome and workbench (Shubham, 25 Nov: keep "the bot's first look"). You still only talk to the
 // PM: what you ask here is about this bot, and the PM answers for it or hands it the work.
-if (!BOTS.includes(bot)) return Astro.redirect("/ask");
+if (!BOTS.includes(bot)) return Astro.redirect("/dashboard");
 const fresh = Astro.url.searchParams.get("state") === "new";
 ---
 
