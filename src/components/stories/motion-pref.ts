@@ -1,36 +1,6 @@
-import { useSyncExternalStore } from "react";
+// Whether this viewer paused the working marks. The "Pause animations" button left the Stories toolbar (16 Dec), so
+// nothing pauses them any more except reduced motion, which each picture checks for itself; a choice the old button
+// saved in local storage ("crafthq:pause-animations") is no longer read. The pictures still ask here, so one place
+// can bring a pause back.
 
-// "Pause animations" (WCAG 2.2.2): stops the working marks turning, for this viewer, on every page. One-off moves
-// still play; reduced motion stops both. Kept in local storage, wrapped in try/catch so a blocked storage just
-// means "not paused".
-
-const KEY = "crafthq:pause-animations";
-const subs = new Set<() => void>();
-let cache: boolean | null = null;
-
-function read() {
-  if (cache !== null) return cache;
-  try {
-    cache = window.localStorage.getItem(KEY) === "1";
-  } catch {
-    cache = false;
-  }
-  return cache;
-}
-
-export function setPausedMotion(paused: boolean) {
-  cache = paused;
-  try {
-    window.localStorage.setItem(KEY, paused ? "1" : "0");
-  } catch {
-    // Storage blocked: paused until the page closes.
-  }
-  subs.forEach((f) => f());
-}
-
-function subscribe(onChange: () => void) {
-  subs.add(onChange);
-  return () => subs.delete(onChange);
-}
-
-export const usePausedMotion = () => useSyncExternalStore(subscribe, read, () => false);
+export const usePausedMotion = (): boolean => false;
