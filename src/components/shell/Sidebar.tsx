@@ -107,11 +107,13 @@ export function Sidebar({ current }: { current: string }) {
       <Item key={item.href} item={item} current={isCurrent(path, item.href)} />
     ));
 
-  // z-20 is the sidebar's layer (DESIGN.md §3.5), so the names float over the page beside it.
+  // The sidebar sits on the shell layer (DESIGN-SYSTEM.md §3.5). Pages put their own sticky bars on that layer too and
+  // come later in the document, so while you point at or tab through the rail it rises to the tooltip layer: its names
+  // always float over the page beside it (they were cut off by the story page's message bar).
   return (
     <nav
       aria-label="Main"
-      className="sticky top-[var(--bar-h)] z-20 hidden h-[calc(100dvh-var(--bar-h))] w-[var(--sidebar-w)] flex-none flex-col justify-between self-start bg-[var(--frame)] px-2 py-3 transition-[width] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none lg:flex"
+      className="sticky top-[var(--bar-h)] z-(--z-shell) hidden hover:z-(--z-tooltip) has-focus-visible:z-(--z-tooltip) h-[calc(100dvh-var(--bar-h))] w-[var(--sidebar-w)] flex-none flex-col justify-between self-start bg-[var(--frame)] px-2 py-3 transition-[width] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none lg:flex"
     >
       <div className="flex min-h-0 flex-col">
         <ul className="flex list-none flex-col gap-0.5">{list(false)}</ul>

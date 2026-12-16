@@ -72,7 +72,7 @@ export function ChatsMenu({
       <Popover.Trigger
         aria-label="Your chats"
         title="Your chats"
-        className="inline-flex size-8 flex-none items-center justify-center rounded-lg text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-field hover:text-[var(--tx)] data-[state=open]:bg-field data-[state=open]:text-[var(--tx)]"
+        className="inline-flex size-8 flex-none items-center justify-center rounded-lg text-[var(--tx2)] pointer-coarse:size-11 transition-colors duration-[120ms] hover:bg-field hover:text-[var(--tx)] data-[state=open]:bg-field data-[state=open]:text-[var(--tx)]"
       >
         <History aria-hidden="true" size={16} strokeWidth={1.75} />
       </Popover.Trigger>
@@ -81,7 +81,7 @@ export function ChatsMenu({
           align="end"
           sideOffset={6}
           aria-label="Your chats"
-          className={`${MENU_CONTENT} flex max-h-[min(460px,var(--radix-popover-content-available-height))] w-80 flex-col py-0`}
+          className={`${MENU_CONTENT} flex max-h-[min(460px,var(--radix-popover-content-available-height))] w-80 max-w-[calc(100vw-16px)] flex-col py-0`}
         >
           <label className="m-2 flex h-9 flex-none items-center gap-2 rounded-lg bg-field px-3 focus-within:bg-[var(--field-bg-focus)] focus-within:ring-1 focus-within:ring-[var(--ctl)]">
             <Search aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none text-[var(--tx2)]" />

@@ -46,43 +46,55 @@ const COUNTS: { icon: LucideIcon; mark: string; label: string; ask: string; coun
 /** The empty state: the PM over a soft glow, a greeting, three things to start with. */
 function Welcome({ data, onAsk }: { data: AskData; onAsk: (q: string) => void }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
-      {/* The glow floats with the PM, inside one layer, so the poster's white melts into it (multiply). */}
-      <div className={`relative ${styles.bob}`}>
+    <div className="flex flex-1 flex-col items-center justify-center py-4 text-center max-sm:[@media(max-height:760px)]:py-2 sm:py-10 sm:[@media(max-height:860px)]:py-4 sm:[@media(max-height:760px)]:py-1!">
+      {/* The glow floats with the PM, inside one layer, so the poster's white melts into it (multiply). Phones show it at
+          three quarters, taking back the space below it; the room above keeps its glow from being cut off by the scroll edge.
+          Short screens (an iPad on its side, a laptop) show it at four fifths, so the whole welcome fits without scrolling;
+          short phones show it smaller still, drop the line under the greeting and keep only the starters' titles. */}
+      <div className={`relative ${styles.bob} max-sm:-mb-6 max-sm:scale-75 max-sm:[@media(max-height:760px)]:-my-6 max-sm:[@media(max-height:760px)]:scale-60! sm:[@media(max-height:860px)]:-my-3 sm:[@media(max-height:860px)]:scale-80`}>
         <span
           aria-hidden="true"
-          className="absolute inset-[-40%] rounded-full blur-2xl [html[data-theme=dark]_&]:[background:radial-gradient(circle,color-mix(in_srgb,var(--agent-pm)_26%,transparent)_0%,color-mix(in_srgb,var(--agent-pm)_8%,transparent)_40%,transparent_68%)]!"
-          style={{ background: `radial-gradient(circle, ${TEAM.pm.tint} 0%, rgb(253 226 212 / 0.6) 45%, transparent 70%)` }}
+          className="absolute inset-[-55%] rounded-full max-sm:inset-[-30%] [html[data-theme=dark]_&]:[background:radial-gradient(closest-side,color-mix(in_srgb,var(--agent-pm)_26%,transparent)_0%,color-mix(in_srgb,var(--agent-pm)_8%,transparent)_55%,transparent_100%)]!"
+          style={{ background: `radial-gradient(closest-side, ${TEAM.pm.tint} 0%, rgb(253 226 212 / 0.6) 55%, transparent 100%)` }}
         />
         <BotAvatar id="pm" size={124} bare animate className="overflow-visible!" />
       </div>
-      <h1 className="mt-5 text-[34px] leading-10 font-semibold tracking-[-0.025em] text-[var(--tx)]">Hi {data.firstName}, what’s up?</h1>
-      <p className="mt-2 text-[15px] leading-6 text-[var(--tx2)]">How can I help with {data.project} today?</p>
+      <h1 className="mt-5 max-sm:[@media(max-height:760px)]:mt-1 sm:[@media(max-height:860px)]:mt-3 text-[28px] leading-9 font-semibold tracking-[-0.025em] text-[var(--tx)] sm:text-[34px] sm:leading-10">Hi {data.firstName}, what’s up?</h1>
+      <p className="mt-2 text-[15px] leading-6 text-[var(--tx2)] max-sm:[@media(max-height:760px)]:hidden">How can I help with {data.project} today?</p>
 
-      <div className="mt-9 grid w-full max-w-[640px] grid-cols-1 gap-3 sm:grid-cols-3">
+      {/* Phones: one compact row each (icon, then the words beside it), so all three and the counts fit above the composer. */}
+      <div className="mt-6 max-sm:[@media(max-height:760px)]:mt-4 grid w-full max-w-[640px] grid-cols-1 gap-2 sm:mt-9 sm:grid-cols-3 sm:[@media(max-height:860px)]:mt-6 sm:gap-3">
         {STARTERS.map((s) => (
           <button
             key={s.title}
             type="button"
             onClick={() => onAsk(s.ask)}
-            className="flex flex-col rounded-[18px] bg-card p-4 text-left shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_20px_rgb(0_0_0/0.05)] ring-1 ring-[var(--ring)] transition-[transform,box-shadow,background-color] duration-[160ms] hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgb(0_0_0/0.04),0_12px_28px_rgb(0_0_0/0.08)] motion-reduce:hover:translate-y-0 [html[data-theme=dark]_&]:hover:bg-[var(--ctl-bg-h)] [html[data-theme=dark]_&]:hover:ring-[var(--ring-drag)]"
+            className="flex items-center gap-3 rounded-[16px] bg-card p-3 text-left sm:flex-col sm:items-start sm:gap-0 sm:rounded-[18px] sm:p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_20px_rgb(0_0_0/0.05)] ring-1 ring-[var(--ring)] transition-[transform,box-shadow,background-color] duration-[160ms] hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgb(0_0_0/0.04),0_12px_28px_rgb(0_0_0/0.08)] motion-reduce:hover:translate-y-0 [html[data-theme=dark]_&]:hover:bg-[var(--ctl-bg-h)] [html[data-theme=dark]_&]:hover:ring-[var(--ring-drag)]"
           >
-            <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-[12px] bg-[var(--fill-3)] text-[var(--tx)]">
+            <span aria-hidden="true" className="flex size-10 flex-none items-center justify-center rounded-[12px] bg-[var(--fill-3)] text-[var(--tx)]">
               <s.icon size={20} strokeWidth={1.75} />
             </span>
-            <span className="mt-6 text-[14px] leading-5 font-semibold text-[var(--tx)]">{s.title}</span>
-            <span className="mt-1 text-[13px] leading-[18px] text-pretty text-[var(--tx2)]">{s.text}</span>
+            <span className="flex min-w-0 flex-col">
+              <span className="text-[14px] leading-5 font-semibold text-[var(--tx)] sm:mt-6 sm:[@media(max-height:860px)]:mt-3">{s.title}</span>
+              <span className="mt-0.5 text-[13px] leading-[18px] text-pretty text-[var(--tx2)] max-sm:[@media(max-height:760px)]:hidden sm:mt-1">{s.text}</span>
+            </span>
           </button>
         ))}
       </div>
-      <ul aria-label="Where things stand" className="mt-4 flex list-none flex-wrap justify-center gap-1.5">
+      {/* Phones: one row that scrolls sideways, edge to edge, so no chip wraps out of sight under the composer. The shortest
+          phones (an iPhone SE, or any phone once Safari's bars take their share) leave them out: "What's happening?" covers them. */}
+      <ul
+        aria-label="Where things stand"
+        className="mt-3 flex list-none flex-wrap justify-center sm:mt-4 gap-1.5 pointer-coarse:gap-2 max-sm:-mx-6 max-sm:w-[calc(100%+48px)] max-sm:flex-nowrap max-sm:justify-start max-sm:overflow-x-auto max-sm:px-6 max-sm:py-1 max-sm:[scrollbar-width:none] max-sm:[@media(max-height:700px)]:hidden"
+      >
         {COUNTS.filter((c) => c.count(data) > 0).map((c) => (
-          <li key={c.label}>
+          <li key={c.label} className="flex-none">
             <button
               type="button"
               onClick={() => onAsk(c.ask)}
               title={c.ask}
-              className="inline-flex h-7 items-center gap-1.5 rounded-full bg-card pr-2.5 pl-2 text-[12px] leading-4 text-[var(--tx2)] ring-1 ring-[var(--ring)] transition-[color,box-shadow,background-color] duration-[120ms] hover:text-[var(--tx)] hover:ring-[var(--ring-drag)] [html[data-theme=dark]_&]:hover:bg-[var(--ctl-bg-on)]"
+              // On touch, 36 px tall with a hit area 4 px beyond it on each side: 44 px to tap, rows still apart.
+              className="relative inline-flex h-7 items-center gap-1.5 rounded-full bg-card pr-2.5 pl-2 pointer-coarse:h-9 pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-[''] text-[12px] leading-4 text-[var(--tx2)] ring-1 ring-[var(--ring)] transition-[color,box-shadow,background-color] duration-[120ms] hover:text-[var(--tx)] hover:ring-[var(--ring-drag)] [html[data-theme=dark]_&]:hover:bg-[var(--ctl-bg-on)]"
             >
               <c.icon aria-hidden="true" size={13} strokeWidth={2} className={c.mark} />
               <span className="font-semibold text-[var(--tx)] tabular-nums">{c.count(data)}</span>
@@ -320,15 +332,16 @@ export function AskPM({ data }: { data: AskData }) {
           aria-label="Ask PM"
           className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-[24px] bg-card/85 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_rgb(0_0_0/0.05)] ring-1 ring-[var(--ring)] backdrop-blur-xl"
         >
-          {/* Which chat this is, then New chat and every past chat (the clock), at every width. */}
-          <div className="flex h-14 flex-none items-center gap-2 px-5">
+          {/* Which chat this is, then New chat and every past chat (the clock), at every width. On the welcome it floats over
+              the top of the scroll area, which starts under it, so the PM's glow has room above it instead of a cut edge. */}
+          <div className={`flex h-14 flex-none items-center gap-2 px-5 ${messages.length === 0 ? "absolute inset-x-0 top-0 z-(--z-sticky)" : ""}`}>
             <p className="min-w-0 flex-1 truncate text-[14px] leading-5 font-medium text-[var(--tx)]" title={title}>
               {title}
             </p>
             <button
               type="button"
               onClick={reset}
-              className="inline-flex h-8 flex-none items-center gap-1.5 rounded-lg bg-field px-3 text-[14px] leading-5 font-medium text-[var(--tx)] transition-colors duration-[120ms] hover:bg-field-hover active:translate-y-px"
+              className="inline-flex h-8 flex-none items-center gap-1.5 rounded-lg bg-field px-3 text-[14px] pointer-coarse:h-11 leading-5 font-medium text-[var(--tx)] transition-colors duration-[120ms] hover:bg-field-hover active:translate-y-px"
             >
               <SquarePen aria-hidden="true" size={16} strokeWidth={1.75} />
               New chat
@@ -338,7 +351,7 @@ export function AskPM({ data }: { data: AskData }) {
 
           <div className="relative min-h-0 flex-1">
             <div ref={scroller} onScroll={onScroll} className="h-full overflow-y-auto">
-              <div className="mx-auto flex min-h-full w-full max-w-[720px] flex-col px-6">
+              <div className={`mx-auto flex min-h-full w-full max-w-[720px] flex-col px-6 ${messages.length === 0 ? "pt-14" : ""}`}>
                 {messages.length === 0 ? (
                   <Welcome data={data} onAsk={ask} />
                 ) : (
@@ -365,7 +378,7 @@ export function AskPM({ data }: { data: AskData }) {
               <button
                 type="button"
                 onClick={toLatest}
-                className={`absolute bottom-3 left-1/2 inline-flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full bg-card px-3 text-[13px] leading-[18px] text-[var(--tx)] shadow-[0_2px_8px_rgb(0_0_0/0.12),0_0_0_1px_rgb(0_0_0/0.05)] transition-colors hover:bg-[var(--fill-2)] ${styles.rise}`}
+                className={`absolute bottom-3 left-1/2 inline-flex h-8 -translate-x-1/2 pointer-coarse:h-11 pointer-coarse:px-4 items-center gap-1.5 rounded-full bg-card px-3 text-[13px] leading-[18px] text-[var(--tx)] shadow-[0_2px_8px_rgb(0_0_0/0.12),0_0_0_1px_rgb(0_0_0/0.05)] transition-colors hover:bg-[var(--fill-2)] ${styles.rise}`}
               >
                 <ArrowDown aria-hidden="true" size={14} strokeWidth={2} />
                 Latest

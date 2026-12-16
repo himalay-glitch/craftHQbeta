@@ -114,7 +114,7 @@ export function SearchBox({ items }: { items: SearchItem[] }) {
             onKeyDown={onKeyDown}
             placeholder="Search"
             autoComplete="off"
-            className="h-8 w-full rounded-full border border-[var(--ctl)] bg-card pr-3 pl-9 text-[16px] leading-5 text-[var(--tx)] transition-[border-color,box-shadow] duration-[120ms] hover:border-[var(--ctl-h)] focus:border-[var(--cta)] focus:shadow-[0_0_0_3px_rgb(47_111_237/0.16)] focus:outline-none lg:text-[14px]"
+            className="h-8 w-full rounded-full border border-[var(--ctl)] pointer-coarse:h-10 bg-card pr-3 pl-9 text-[16px] leading-5 text-[var(--tx)] transition-[border-color,box-shadow] duration-[120ms] hover:border-[var(--ctl-h)] focus:border-[var(--cta)] focus:shadow-[0_0_0_3px_rgb(47_111_237/0.16)] focus:outline-none lg:text-[14px]"
           />
           {showList && (
             <div className="absolute top-[calc(100%+4px)] right-0 left-0 z-50 overflow-hidden rounded-[8px] bg-overlay py-1 ring-1 ring-[var(--ring)] lg:left-auto lg:w-[400px]">
@@ -154,7 +154,7 @@ export function SearchBox({ items }: { items: SearchItem[] }) {
               setQuery("");
               setExpanded(false);
             }}
-            className="h-8 flex-none rounded-full px-2 text-[14px] text-[var(--tx2)] lg:hidden"
+            className="h-8 flex-none rounded-full px-2 pointer-coarse:h-11 pointer-coarse:px-3 text-[14px] text-[var(--tx2)] lg:hidden"
           >
             Cancel
           </button>
