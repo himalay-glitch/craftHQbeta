@@ -212,59 +212,59 @@ export function StoryTour({ storyId, storyRef, wide, need, onStart }: StoryTourP
   const pos = cardPosition(step.target ? rect : null, step.place, card);
 
   return (
-    <div className="fixed inset-0 z-[60]">
+    <div className="fixed inset-0 z-(--z-modal-popover)">
       {/* Blocks the page while the tour is open; the lit part is for looking, not clicking. */}
       <div aria-hidden="true" className="absolute inset-0" />
       {rect && step.target ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute rounded-[20px] ring-2 ring-white/70 transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
+          className="pointer-events-none absolute rounded-card ring-2 ring-card/70 transition-all duration-(--duration-slow) ease-out motion-reduce:transition-none"
           style={{
             top: rect.top - PAD,
             left: rect.left - PAD,
             width: rect.width + PAD * 2,
             height: rect.height + PAD * 2,
             // Not a shadow: the backdrop, with a hole where the lit part is (the no-shadow rule doesn't apply).
-            boxShadow: "0 0 0 9999px rgb(17 17 18 / 0.5)",
+            boxShadow: "0 0 0 9999px var(--scrim)",
           }}
         />
       ) : (
-        <div aria-hidden="true" className="absolute inset-0 bg-[rgb(17_17_18/0.5)]" />
+        <div aria-hidden="true" className="absolute inset-0 bg-scrim" />
       )}
       <div
         ref={cardRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="absolute w-[min(340px,calc(100vw-24px))] rounded-[18px] bg-white p-4 ring-1 ring-black/[0.08] transition-[top,left] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none"
+        className="absolute w-[min(340px,calc(100vw-24px))] rounded-2xl bg-card p-4 ring-1 ring-border transition-[top,left] duration-(--duration-slow) ease-out motion-reduce:transition-none"
         style={{ top: pos.top, left: pos.left }}
       >
         {at === 0 ? (
           <div className="mb-3 flex items-center gap-2.5">
             <BotAvatar id="pm" size={32} />
-            <span className="text-xs text-[var(--tx2)]">The PM, for this story</span>
+            <span className="text-xs text-muted-foreground">The PM, for this story</span>
           </div>
         ) : (
-          <p className="m-0 mb-1.5 text-xs text-[var(--tx2)] tabular-nums">
+          <p className="m-0 mb-1.5 text-xs text-muted-foreground tabular-nums">
             {at} of {counted}
           </p>
         )}
-        <h2 id={titleId} className="m-0 text-base font-semibold text-[var(--tx)]">
+        <h2 id={titleId} className="m-0 text-base font-semibold text-foreground">
           {step.title}
         </h2>
-        <p className="m-0 mt-1 text-sm text-pretty text-[var(--tx)]">{step.body}</p>
+        <p className="m-0 mt-1 text-sm text-pretty text-foreground">{step.body}</p>
         <div className="mt-4 flex items-center gap-2">
           {/* Where you are: a dot per step. */}
           {at > 0 && (
             <span aria-hidden="true" className="mr-auto flex items-center gap-1">
               {all.slice(1).map((s, i) => (
-                <span key={s.key} className={`size-1.5 rounded-full ${i + 1 === at ? "bg-[var(--tx)]" : "bg-[var(--ctl)]"}`} />
+                <span key={s.key} className={`size-1.5 rounded-full ${i + 1 === at ? "bg-foreground" : "bg-border-control"}`} />
               ))}
             </span>
           )}
           {at === 0 && <span className="mr-auto" />}
           {!last && (
-            <button type="button" onClick={finish} className="inline-flex h-8 items-center rounded-full px-2.5 text-sm font-medium text-[var(--tx2)] transition-colors duration-[120ms] hover:text-[var(--tx)]">
+            <button type="button" onClick={finish} className="inline-flex h-8 items-center rounded-full px-2.5 text-sm font-medium text-muted-foreground transition-colors duration-(--duration-instant) hover:text-foreground">
               Skip
             </button>
           )}

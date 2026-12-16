@@ -49,7 +49,7 @@ const WHITE_MARK = SERVICE_COPY.github.brandButton?.mark;
 const BTN_GITHUB =
   `${TAP} ` +
   "inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-inverse px-3.5 text-sm font-medium whitespace-nowrap " +
-  "text-on-inverse transition-colors duration-[120ms] hover:bg-inverse/85 active:translate-y-px";
+  "text-on-inverse transition-colors duration-(--duration-instant) hover:bg-inverse/85 active:translate-y-px";
 
 /** How often to look whether GitHub's window has closed, as the Connect accounts modal does. */
 const WINDOW_CHECK_MS = 800;
@@ -291,7 +291,7 @@ function IdentityRow({ notify, nextStep, account }: { notify: Notify; nextStep: 
   ) : link ? (
     <>
       <span className="block">
-        Linked to <span className="font-mono text-[var(--tx)]">@{link.login}</span> (id <span className="font-mono">{link.id}</span>)
+        Linked to <span className="font-mono text-foreground">@{link.login}</span> (id <span className="font-mono">{link.id}</span>)
       </span>
       <span className="block">{link.verified ? "This link alone gives CraftHQ no access to your repositories." : LINK_PURPOSE}</span>
     </>
@@ -420,7 +420,7 @@ function AccountRow({
         pill={<StateChip status="connected" />}
         line={
           <>
-            Connected as <span className="font-mono text-[var(--tx)]">{github?.account}</span>
+            Connected as <span className="font-mono text-foreground">{github?.account}</span>
             {github?.connectedAt && `\u00a0· since ${formatDate(github.connectedAt)}`}
             {github?.repositories !== undefined && `\u00a0· ${plural(github.repositories, "repository", "repositories")}`}
           </>
@@ -491,7 +491,7 @@ function TokenRow({
     <Row
       tile={
         <Tile>
-          <KeyRound aria-hidden="true" size={18} strokeWidth={1.75} className="text-[var(--tx)]" />
+          <KeyRound aria-hidden="true" size={18} strokeWidth={1.75} className="text-foreground" />
         </Tile>
       }
       name="Developer token"
@@ -499,7 +499,7 @@ function TokenRow({
       line={
         saved ? (
           <>
-            <span className="font-mono text-[var(--tx)]">•••• {saved.tokenLast4}</span>
+            <span className="font-mono text-foreground">•••• {saved.tokenLast4}</span>
             {saved.connectedAt && `\u00a0· saved ${formatDate(saved.connectedAt)}`}
             {saved.repositories !== undefined && `\u00a0· reaches ${plural(saved.repositories, "repository", "repositories")}`}
           </>
@@ -577,7 +577,7 @@ function TokenForm({
 
   return (
     <form onSubmit={save} noValidate className="flex flex-col gap-4">
-      <ol className="m-0 flex list-decimal flex-col gap-1 pl-5 text-sm text-[var(--tx)] marker:text-[var(--tx2)]">
+      <ol className="m-0 flex list-decimal flex-col gap-1 pl-5 text-sm text-foreground marker:text-muted-foreground">
         <li>
           <a href={NEW_GITHUB_TOKEN_URL} target="_blank" rel="noreferrer" className={`${LINK} inline-flex items-center gap-0.5`}>
             Create a token on GitHub
@@ -635,14 +635,14 @@ function TokenForm({
 function CheckList({ check }: { check: GitHubTokenCheck }) {
   return (
     <div>
-      <p className="m-0 text-xs font-medium text-[var(--tx2)]">What the check found</p>
+      <p className="m-0 text-xs font-medium text-muted-foreground">What the check found</p>
       {check.checks.length === 0 ? (
-        <p className="m-0 mt-1 text-xs text-[var(--tx2)]">None of your projects has a repository you can reach yet.</p>
+        <p className="m-0 mt-1 text-xs text-muted-foreground">None of your projects has a repository you can reach yet.</p>
       ) : (
         <ul className="m-0 mt-1 flex list-none flex-col p-0">
           {check.checks.map((c) => (
-            <li key={c.repository} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[var(--line)] py-2 last:border-b-0">
-              <span className="min-w-0 flex-1 basis-48 truncate font-mono text-xs text-[var(--tx)]">{c.repository}</span>
+            <li key={c.repository} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-border py-2 last:border-b-0">
+              <span className="min-w-0 flex-1 basis-48 truncate font-mono text-xs text-foreground">{c.repository}</span>
               <CheckResult ok={c.push} yes="Can push a branch" no="Can't push a branch" />
               <CheckResult ok={c.pullRequest} yes="Can open a pull request" no="Can't open a pull request" />
             </li>
@@ -705,7 +705,7 @@ function WhereUsed({ github, loading }: { github: Connection | undefined; loadin
   const used = active ? projects.map((p) => ({ p, repos: reachable(p) })).filter((u) => u.repos.length > 0) : [];
   if (used.length === 0) {
     return (
-      <p className="m-0 text-sm text-pretty text-[var(--tx2)]">
+      <p className="m-0 text-sm text-pretty text-muted-foreground">
         Not used by any project yet.{" "}
         {active
           ? "It will be once a project you're in adds a repository you can reach."
@@ -719,23 +719,23 @@ function WhereUsed({ github, loading }: { github: Connection | undefined; loadin
       {used.map(({ p, repos }) => {
         const applied: GitHubLevel = githubCap && githubCap < p.githubLevel ? githubCap : p.githubLevel;
         return (
-          <li key={p.id} className="flex flex-wrap items-start gap-x-3 gap-y-1 border-b border-[var(--line)] py-3 first:pt-0 last:border-b-0 last:pb-0">
+          <li key={p.id} className="flex flex-wrap items-start gap-x-3 gap-y-1 border-b border-border py-3 first:pt-0 last:border-b-0 last:pb-0">
             <span className="flex h-5 flex-none items-center">
               <span aria-hidden="true" style={{ background: p.colour }} className="size-2 rounded-full" />
             </span>
             <span className="min-w-0 flex-1 basis-48">
               <a
                 href={`/settings?tab=github-access&project=${encodeURIComponent(p.id)}`}
-                className="text-sm font-medium text-[var(--tx)] underline decoration-transparent underline-offset-2 hover:decoration-current"
+                className="text-sm font-medium text-foreground underline decoration-transparent underline-offset-2 hover:decoration-current"
               >
                 {p.name}
               </a>
-              <span className="block font-mono text-xs text-pretty text-[var(--tx2)]">{repos.join(", ")}</span>
+              <span className="block font-mono text-xs text-pretty text-muted-foreground">{repos.join(", ")}</span>
             </span>
-            <span className="text-sm text-[var(--tx)] max-sm:basis-full max-sm:pl-5 sm:text-right">
+            <span className="text-sm text-foreground max-sm:basis-full max-sm:pl-5 sm:text-right">
               {levelLabel(applied)}
               {applied < p.githubLevel && (
-                <span className="block text-xs text-[var(--tx2)]">
+                <span className="block text-xs text-muted-foreground">
                   Held lower by your cap. {p.name} allows Level {p.githubLevel}.
                 </span>
               )}

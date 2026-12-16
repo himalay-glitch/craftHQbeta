@@ -28,14 +28,14 @@ export function TeammateDemo({ who, present, onPresence, onMove, waiting, canPla
   const [open, setOpen] = useState(true);
   const [late, setLate] = useState(false);
   const btn =
-    "h-7 w-full rounded-full border border-[var(--ctl)] bg-white px-3 text-left text-xs text-[var(--tx)] transition-colors duration-[120ms] hover:border-[var(--ctl-h)] hover:bg-[var(--ctl-bg-h)] disabled:opacity-50";
+    "h-7 w-full rounded-full border border-border-control bg-card px-3 text-left text-xs text-foreground transition-colors duration-(--duration-instant) hover:border-border-control-hover hover:bg-hover disabled:opacity-50";
 
   return (
-    <aside aria-label="Demo controls" className="fixed top-1/2 right-4 z-50 w-64 -translate-y-1/2 rounded-xl max-md:top-auto max-md:bottom-4 max-md:translate-y-0 border border-dashed border-[var(--ctl-h)] bg-white/95 p-2 backdrop-blur">
-      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2 rounded-md px-1 py-0.5 text-xs font-medium text-[var(--tx2)]">
+    <aside aria-label="Demo controls" className="fixed top-1/2 right-4 z-(--z-modal) w-64 -translate-y-1/2 rounded-xl max-md:top-auto max-md:bottom-4 max-md:translate-y-0 border border-dashed border-border-control-hover bg-card/95 p-2 backdrop-blur">
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2 rounded-md px-1 py-0.5 text-xs font-medium text-muted-foreground">
         <Users aria-hidden="true" size={14} strokeWidth={1.75} />
         <span className="flex-1 text-left">Demo · a teammate</span>
-        <ChevronDown aria-hidden="true" size={14} strokeWidth={1.75} className={`transition-transform duration-[120ms] ${open ? "" : "-rotate-90"}`} />
+        <ChevronDown aria-hidden="true" size={14} strokeWidth={1.75} className={`transition-transform duration-(--duration-instant) ${open ? "" : "-rotate-90"}`} />
       </button>
       {open && (
         <div className="mt-2 flex flex-col gap-1.5">
@@ -48,12 +48,12 @@ export function TeammateDemo({ who, present, onPresence, onMove, waiting, canPla
           <button type="button" className={btn} disabled={waiting || locked} onClick={() => onMove("approved", late)}>
             {who} approves it again (start again)
           </button>
-          <label className="flex items-center gap-2 px-1 pt-0.5 text-xs text-[var(--tx2)]">
-            <input type="checkbox" checked={late} onChange={(e) => setLate(e.target.checked)} className="accent-[var(--cta)]" />
+          <label className="flex items-center gap-2 px-1 pt-0.5 text-xs text-muted-foreground">
+            <input type="checkbox" checked={late} onChange={(e) => setLate(e.target.checked)} className="accent-primary" />
             Before this page catches up
           </label>
-          {locked && !waiting && <p className="m-0 px-1 text-xs text-[var(--tx2)]">The agent holds a build: nobody can change the status until it ends.</p>}
-          {waiting && <p className="m-0 px-1 text-xs text-[var(--warning-ink)]">{who}’s change is made, but this page doesn’t know yet. Press any button on the story to see the guard.</p>}
+          {locked && !waiting && <p className="m-0 px-1 text-xs text-muted-foreground">The agent holds a build: nobody can change the status until it ends.</p>}
+          {waiting && <p className="m-0 px-1 text-xs text-warning-ink">{who}’s change is made, but this page doesn’t know yet. Press any button on the story to see the guard.</p>}
         </div>
       )}
     </aside>

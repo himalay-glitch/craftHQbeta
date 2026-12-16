@@ -84,7 +84,7 @@ function named(text: string, people: Person[], faces: boolean): ReactNode[] {
     if (i % 2 === 0) return part;
     const person = faces ? people.find((p) => p.name === part || first(p) === part) : undefined;
     return (
-      <span key={i} className={`text-[var(--tx)] ${person ? "inline-flex items-center gap-1 align-middle" : ""}`}>
+      <span key={i} className={`text-foreground ${person ? "inline-flex items-center gap-1 align-middle" : ""}`}>
         {person && <PersonAvatar initials={person.initials} />}
         {part}
       </span>
@@ -98,7 +98,7 @@ export function HappenedMark({ text }: { text: string }) {
   const Icon = kind?.icon ?? ArrowRight;
   return (
     <span aria-hidden="true" className="flex h-4 w-3 flex-none items-center justify-center">
-      <Icon size={12} strokeWidth={2} className={kind?.green ? "text-[var(--green)]" : ""} />
+      <Icon size={12} strokeWidth={2} className={kind?.green ? "text-success-ink" : ""} />
     </span>
   );
 }
@@ -111,8 +111,8 @@ export function NowPill({ text, people }: { text: string; people: Person[] }) {
   const kind = NOW.find((k) => k.when.test(text));
   const Icon = kind?.icon ?? Hourglass;
   return (
-    <span className="-ml-2 inline-flex min-h-6 max-w-[calc(100%+8px)] items-center gap-1.5 rounded-[12px] bg-field py-0.5 pr-2.5 pl-2 text-xs font-medium text-pretty text-[var(--tx)]">
-      <Icon aria-hidden="true" size={12} strokeWidth={2} className={`flex-none ${kind?.green ? "text-[var(--green)]" : "text-[var(--tx2)]"}`} />
+    <span className="-ml-2 inline-flex min-h-6 max-w-[calc(100%+8px)] items-center gap-1.5 rounded-xl bg-field py-0.5 pr-2.5 pl-2 text-xs font-medium text-pretty text-foreground">
+      <Icon aria-hidden="true" size={12} strokeWidth={2} className={`flex-none ${kind?.green ? "text-success-ink" : "text-muted-foreground"}`} />
       <span className="min-w-0">{named(text, people, true)}</span>
     </span>
   );

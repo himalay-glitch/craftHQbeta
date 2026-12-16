@@ -111,7 +111,7 @@ export function SuggestionList({ items, active, label, onHover, onChoose }: Sugg
     <ul
       role="listbox"
       aria-label={label}
-      className="absolute bottom-full left-3 z-20 m-0 mb-2 w-80 max-w-[calc(100%-24px)] list-none rounded-[12px] bg-white p-1 text-[var(--tx)] ring-1 ring-black/[0.08]"
+      className="absolute bottom-full left-3 z-(--z-shell) m-0 mb-2 w-80 max-w-[calc(100%-24px)] list-none rounded-xl bg-card p-1 text-foreground ring-1 ring-border"
     >
       {items.map((s, i) => (
         <li
@@ -123,12 +123,12 @@ export function SuggestionList({ items, active, label, onHover, onChoose }: Sugg
             onChoose(s);
           }}
           onMouseEnter={() => onHover(i)}
-          className={`flex h-9 cursor-pointer items-center gap-2 rounded-[8px] px-2.5 text-sm ${i === active ? "bg-[var(--menu-h)]" : ""}`}
+          className={`flex h-9 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-sm ${i === active ? "bg-hover" : ""}`}
         >
           {s.icon}
-          {s.meta && !s.icon && <span className="w-11 flex-none text-xs text-[var(--tx2)] tabular-nums">{s.meta}</span>}
+          {s.meta && !s.icon && <span className="w-11 flex-none text-xs text-muted-foreground tabular-nums">{s.meta}</span>}
           <span className="min-w-0 flex-1 truncate">{s.label}</span>
-          {s.meta && s.icon && <span className="flex-none text-xs text-[var(--tx2)]">{s.meta}</span>}
+          {s.meta && s.icon && <span className="flex-none text-xs text-muted-foreground">{s.meta}</span>}
         </li>
       ))}
     </ul>

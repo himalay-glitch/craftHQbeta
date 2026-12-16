@@ -269,8 +269,9 @@ export interface StoryPageData {
   thread: StoryThreadData | null;
   viewer: Viewer;
   people: Person[];
-  /** For # links and ‹ › between stories. */
-  stories: { id: number; title: string }[];
+  /** For # links and ‹ › between stories, and whose each one is (initials), so a line about another story can name its
+   *  owner ("Skye’s hq-25 merged into main", 14 Dec). */
+  stories: { id: number; title: string; owner?: string }[];
   /** Every story, in the dashboard's order, with what Previous and Next need to find the ones that need you. */
   queue: StoryNavItem[];
   /** Initials of the one person with GitHub access, who merges pull requests. */

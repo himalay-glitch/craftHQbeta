@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import type { NeedKind, StoryStatus } from "@/types/dashboard";
 import { ICON_BTN } from "./controls";
-import { Tip } from "@/components/dashboard/Tip";
+import { Tip } from "./Tip";
 import chat from "./chat.module.css";
 import { useNow } from "./clock";
 import { isStalled, type RobotRun } from "./estimate";
@@ -67,7 +67,7 @@ export function StatusBadge({ status, detail, dot, turn, need, robotRun }: { sta
   const pill = (
     <span
       key={name}
-      className={`inline-flex h-5 flex-none items-center gap-1 rounded-full px-2 text-xs font-medium ${look.tile} ${WORDS[owner] ?? "text-[var(--tx)]"} ${FADE} ${chat.labelIn}`}
+      className={`inline-flex h-5 flex-none items-center gap-1 rounded-full px-2 text-xs font-medium ${look.tile} ${WORDS[owner] ?? "text-foreground"} ${FADE} ${chat.labelIn}`}
     >
       <StatusIcon owner={owner} status={status} queued={Boolean(robotRun?.queued)} className={`${look.ink} ${FADE}`} />
       <span className="sr-only">Status: </span>
@@ -79,7 +79,7 @@ export function StatusBadge({ status, detail, dot, turn, need, robotRun }: { sta
 }
 
 /** A change of who has it fades, over the box's 600 ms (DESIGN.md §3.7), so the pill and the box turn together. */
-const FADE = "transition-colors duration-[600ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none";
+const FADE = "transition-colors duration-(--duration-highlight) ease-in-out motion-reduce:transition-none";
 
 const ICON: Record<MoveOption["icon"], LucideIcon> = {
   plan: PencilLine,
@@ -95,12 +95,12 @@ const ICON: Record<MoveOption["icon"], LucideIcon> = {
 // DESIGN.md §7.6: a card with a hairline ring (no shadow, Shubham 26 Nov), 4 px inside; one-line 32 px items with a muted
 // 16 px icon; groups split by a hairline with 4 px of space; the destructive item last, in danger ink. It's portalled
 // out of the page, so it uses DESIGN.md's global tokens (foreground, muted), not the page's scoped ones.
-const CONTENT = `${chat.menu} z-50 max-h-[60vh] min-w-[180px] max-w-[320px] overflow-y-auto rounded-xl bg-card p-1 ring-1 ring-black/[0.08] outline-none`;
+const CONTENT = `${chat.menu} z-(--z-popover) max-h-[60vh] min-w-45 max-w-80 overflow-y-auto rounded-lg bg-card p-1 shadow-floating outline-none`;
 const ITEM =
-  "flex h-8 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm whitespace-nowrap outline-none select-none " +
+  "flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-body whitespace-nowrap outline-none select-none " +
   "data-highlighted:bg-hover data-disabled:cursor-default data-disabled:opacity-40";
 const SEPARATOR = "-mx-1 my-1 h-px bg-border";
-const NOTE = "max-w-[280px] px-2 pt-1.5 pb-1 text-xs";
+const NOTE = "max-w-70 px-2 pt-1.5 pb-1 text-xs";
 
 /** A plain action at the top of ⋯: going to the previous or next story, copying the link. */
 export interface MenuLink {
@@ -151,7 +151,7 @@ export function StatusMenu({ links = [], moves, locked, onMove, onCatchUp, story
   return (
     <DropdownMenu.Root modal={false} onOpenChange={(open) => !open && setRefusal(null)}>
       <Tip label="More">
-        <DropdownMenu.Trigger id={MORE_BUTTON_ID} aria-label={`More actions for ${storyLabel}`} className={`${ICON_BTN} data-[state=open]:bg-black/5 data-[state=open]:text-foreground`}>
+        <DropdownMenu.Trigger id={MORE_BUTTON_ID} aria-label={`More actions for ${storyLabel}`} className={`${ICON_BTN} data-[state=open]:bg-hover data-[state=open]:text-foreground`}>
           <Ellipsis aria-hidden="true" size={16} strokeWidth={1.75} />
         </DropdownMenu.Trigger>
       </Tip>

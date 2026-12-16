@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Activity as ActivityIcon } from "lucide-react";
 import type { NeedKind } from "@/types/dashboard";
 import type { ActivityItem } from "@/types/stories";
-import { Tip } from "@/components/dashboard/Tip";
+import { Tip } from "./Tip";
 import { livePreview, nowOf, reasonOf } from "./activity";
 import chat from "./chat.module.css";
 import { reasonWord } from "./StoryActivity";
@@ -14,8 +14,9 @@ const PANEL_ID = "story-activity";
 const OPEN_W = 320;
 
 // A hairline edge, no shadow (Shubham, 26 Nov: a clean layout), written out so it can grow from nothing as the icon opens.
-const SHADOW_OPEN = "0 0 0 1px rgba(0, 0, 0, 0.08)";
-const SHADOW_SHUT = "0 0 0 0px rgba(0, 0, 0, 0)";
+// tokens-ok: framer-motion needs the numbers to animate between them; the open value is --shadow-floating (DESIGN.md §3.5).
+const SHADOW_OPEN = "0 0 0 1px rgba(0, 0, 0, 0.08)"; // tokens-ok
+const SHADOW_SHUT = "0 0 0 0px rgba(0, 0, 0, 0)"; // tokens-ok
 
 type Signal = { kind: "working" | "running" | "waiting" | "failed" | "finished" | "quiet"; words: string };
 
@@ -38,16 +39,16 @@ export function signalOf(items: ActivityItem[], yours?: NeedKind): Signal {
 }
 
 const DOT: Partial<Record<Signal["kind"], string>> = {
-  running: "bg-[var(--green)]",
-  finished: "bg-[var(--green)]",
-  waiting: "bg-[#d97706]",
-  failed: "bg-[var(--red)]",
+  running: "bg-success",
+  finished: "bg-success",
+  waiting: "bg-warning",
+  failed: "bg-danger",
 };
 
-/** Activity's state as a dot for the Activity tab while Team is showing: the robot's colour while one works. */
+/** Activity's state as a dot for the Activity tab while Team is showing: ink while an agent works (DESIGN.md §3.1). */
 export function activityDot(items: ActivityItem[], yours?: NeedKind) {
   const signal = signalOf(items, yours);
-  const dot = signal.kind === "working" ? "bg-[var(--bot-builder)]" : DOT[signal.kind];
+  const dot = signal.kind === "working" ? "bg-foreground" : DOT[signal.kind];
   return dot ? { dot, words: signal.words } : undefined;
 }
 
@@ -110,18 +111,18 @@ export function ActivityCorner({ items, yours, open, onOpenChange, title, childr
         initial={false}
         animate={{ width: open ? OPEN_W : 32, height: open ? "auto" : 32, boxShadow: open ? SHADOW_OPEN : SHADOW_SHUT }}
         transition={size}
-        className={`absolute top-0 right-0 z-30 flex max-h-[calc(100dvh-var(--bar-h)-64px)] flex-col items-end overflow-hidden rounded-2xl border bg-white ${
-          open ? "border-[var(--card-line)]" : "border-[var(--ctl)]"
+        className={`absolute top-0 right-0 z-(--z-panel) flex max-h-[calc(100dvh-var(--bar-h)-64px)] flex-col items-end overflow-hidden rounded-2xl border bg-card ${
+          open ? "border-border-card" : "border-border-control"
         }`}
       >
-        <div className="flex h-[30px] w-[318px] flex-none items-center justify-end">
+        <div className="flex h-7.5 w-79.5 flex-none items-center justify-end">
           {open &&
             (title ? (
               <div id={titleId} className="mr-2 min-w-0 flex-1 pl-0.5">
                 {title}
               </div>
             ) : (
-              <h2 id={titleId} className="m-0 mr-auto pl-3.5 text-sm font-medium text-[var(--tx)]">
+              <h2 id={titleId} className="m-0 mr-auto pl-3.5 text-sm font-medium text-foreground">
                 This story
               </h2>
             ))}
@@ -133,16 +134,16 @@ export function ActivityCorner({ items, yours, open, onOpenChange, title, childr
               aria-expanded={open}
               aria-controls={PANEL_ID}
               onClick={() => setOpen(!open)}
-              className={`relative flex size-[30px] flex-none items-center justify-center rounded-full text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/5 hover:text-[var(--tx)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cta)] ${TAP_AREA}`}
+              className={`relative flex size-7.5 flex-none items-center justify-center rounded-full text-muted-foreground transition-colors duration-(--duration-instant) hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${TAP_AREA}`}
             >
-              <ActivityIcon aria-hidden="true" size={16} strokeWidth={1.75} className={signal.kind === "quiet" ? undefined : "text-[var(--tx)]"} />
+              <ActivityIcon aria-hidden="true" size={16} strokeWidth={1.75} className={signal.kind === "quiet" ? undefined : "text-foreground"} />
               {/* The outline becomes the working ring: its gap travels round while a robot works. */}
               {signal.kind === "working" && !open && (
                 <svg aria-hidden="true" viewBox="0 0 32 32" className="pointer-events-none absolute -inset-px size-8">
-                  <circle cx="16" cy="16" r="15" pathLength="100" fill="none" stroke="var(--bot-builder)" strokeWidth="2" strokeDasharray="72 28" className={chat.ring} />
+                  <circle cx="16" cy="16" r="15" pathLength="100" fill="none" stroke="var(--text)" strokeWidth="2" strokeDasharray="72 28" className={chat.ring} />
                 </svg>
               )}
-              {DOT[signal.kind] && !open && <span aria-hidden="true" className={`absolute top-px right-px size-2 rounded-full ring-2 ring-white ${DOT[signal.kind]}`} />}
+              {DOT[signal.kind] && !open && <span aria-hidden="true" className={`absolute top-px right-px size-2 rounded-full ring-2 ring-card ${DOT[signal.kind]}`} />}
             </button>
           </Tip>
         </div>
@@ -155,7 +156,7 @@ export function ActivityCorner({ items, yours, open, onOpenChange, title, childr
               initial={{ opacity: 0 }}
               animate={{ opacity: 1, transition: { delay: reduce ? 0 : 0.12, duration: reduce ? 0 : 0.15 } }}
               exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.1 } }}
-              className="min-h-0 w-[318px] overflow-y-auto px-3 pt-1 pb-3"
+              className="min-h-0 w-79.5 overflow-y-auto px-3 pt-1 pb-3"
             >
               {children}
             </motion.div>

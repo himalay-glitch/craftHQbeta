@@ -117,11 +117,11 @@
 
 /* Messages fade out as they pass under the message box. */
 .fade {
-  background: linear-gradient(to top, #fff 0%, rgb(255 255 255 / 0.7) 45%, rgb(255 255 255 / 0) 100%);
+  background: linear-gradient(to top, var(--card) 0%, color-mix(in srgb, var(--card) 70%, transparent) 45%, transparent 100%);
 }
 
 .fadeTop {
-  background: linear-gradient(to bottom, #fff 0%, rgb(255 255 255 / 0) 100%);
+  background: linear-gradient(to bottom, var(--card) 0%, transparent 100%);
 }
 
 /* A decision in front: the conversation behind it softens and blurs, a beat after the agent's last message
@@ -167,7 +167,7 @@
 }
 @keyframes flash {
   from {
-    background-color: var(--row-h);
+    background-color: var(--hover);
   }
   to {
     background-color: transparent;
@@ -271,8 +271,8 @@
 
 /* The newest line of the run's trail writes itself in from the left: a soft edge sweeps across it. */
 .write {
-  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
-  mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  -webkit-mask-image: linear-gradient(90deg, black 40%, transparent 60%);
+  mask-image: linear-gradient(90deg, black 40%, transparent 60%);
   -webkit-mask-size: 250% 100%;
   mask-size: 250% 100%;
   -webkit-mask-repeat: no-repeat;

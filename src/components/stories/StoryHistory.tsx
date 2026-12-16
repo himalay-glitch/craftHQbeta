@@ -5,6 +5,7 @@ import { plainText } from "./decisions";
 import { answerText } from "./questions";
 import { TAP } from "./controls";
 
+import { Tip } from "./Tip";
 // The History tab (Shubham, 26 Nov: "the history is very long, how can we show it?"). Three things keep a long log
 // short: the newest first, so what you came for is at the top; Updates by default (status changes, robot runs,
 // questions and their answers), with the chat's messages only under Everything, since the chat already shows them;
@@ -19,15 +20,16 @@ interface Line {
   /** Messages show only under Everything. */
   message?: boolean;
   /** The marker's colour on the timeline (DESIGN.md §2.7, colour only where it means something): a move on the story
-   *  is dark, a robot's run is the Builder's orange, a question still waiting is amber; the rest stay grey. */
+   *  is dark, an agent's run is ink on the faint tile (an agent at work has no colour, DESIGN.md §3.1), a question still
+   *  waiting is amber; the rest stay grey. */
   tone?: "move" | "robot" | "ask";
 }
 
 const TONE = {
-  move: "bg-[#111112] text-white",
-  robot: "bg-bot-builder-bg text-bot-builder",
+  move: "bg-inverse text-on-inverse",
+  robot: "bg-field text-foreground",
   ask: "bg-warning-tint text-warning-ink",
-  plain: "bg-[#F4F4F5] text-[var(--tx2)]",
+  plain: "bg-field text-muted-foreground",
 } as const;
 
 type Filter = "updates" | "all";
@@ -63,7 +65,7 @@ function lineOf(e: ThreadEntry): Line | null {
 }
 
 const SEGMENT =
-  "inline-flex h-7 flex-1 items-center justify-center rounded-md px-2.5 text-sm font-medium text-[var(--tx2)] transition-colors duration-[120ms] hover:text-[var(--tx)] aria-pressed:bg-white aria-pressed:text-[var(--tx)] aria-pressed:ring-1 aria-pressed:ring-black/[0.06]";
+  "inline-flex h-7 flex-1 items-center justify-center rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors duration-(--duration-instant) hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:ring-1 aria-pressed:ring-border";
 
 export function HistoryList({ entries, onSee }: { entries: ThreadEntry[]; onSee: (entryId: string) => void }) {
   const [filter, setFilter] = useState<Filter>("updates");
@@ -89,31 +91,32 @@ export function HistoryList({ entries, onSee }: { entries: ThreadEntry[]; onSee:
         </button>
       </div>
       {lines.length === 0 ? (
-        <p className="m-0 text-sm text-[var(--tx2)]">Nothing has happened yet.</p>
+        <p className="m-0 text-sm text-muted-foreground">Nothing has happened yet.</p>
       ) : (
         <ol className="m-0 flex list-none flex-col p-0">
           {shown.map((line, i) => (
             <Fragment key={line.id}>
               {(i === 0 || shown[i - 1].day !== line.day) && (
-                <li className={`pb-1 text-xs font-medium text-[var(--tx2)] ${i === 0 ? "" : "pt-3"}`}>{line.day}</li>
+                <li className={`pb-1 text-xs font-medium text-muted-foreground ${i === 0 ? "" : "pt-3"}`}>{line.day}</li>
               )}
               {/* A timeline: each marker joins the next one on the same day with a hairline. */}
               <li className="relative">
-                {shown[i + 1]?.day === line.day && <span aria-hidden="true" className="absolute top-[28px] -bottom-[7px] left-[9.5px] w-px bg-black/10" />}
-                <button
-                  type="button"
-                  onClick={() => onSee(line.id)}
-                  title="See it in the chat"
-                  className="-mx-2 flex w-[calc(100%+16px)] gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors duration-[120ms] hover:bg-hover"
-                >
-                  <span aria-hidden="true" className={`relative mt-px flex size-5 flex-none items-center justify-center rounded-full ${TONE[line.tone ?? "plain"]}`}>
-                    <line.icon size={12} strokeWidth={1.75} />
-                  </span>
-                  <span className="line-clamp-2 min-w-0 flex-1 text-sm text-pretty text-[var(--tx)]">
-                    {line.text}
-                    {line.note && <span className="text-[var(--tx2)]"> · {line.note}</span>}
-                  </span>
-                </button>
+                {shown[i + 1]?.day === line.day && <span aria-hidden="true" className="absolute top-7 -bottom-2 left-2.5 w-px bg-pressed" />}
+                <Tip label="See it in the chat">
+                  <button
+                    type="button"
+                    onClick={() => onSee(line.id)}
+                    className="-mx-2 flex w-[calc(100%+16px)] gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors duration-(--duration-instant) hover:bg-hover"
+                  >
+                    <span aria-hidden="true" className={`relative mt-px flex size-5 flex-none items-center justify-center rounded-full ${TONE[line.tone ?? "plain"]}`}>
+                      <line.icon size={12} strokeWidth={1.75} />
+                    </span>
+                    <span className="line-clamp-2 min-w-0 flex-1 text-sm text-pretty text-foreground">
+                      {line.text}
+                      {line.note && <span className="text-muted-foreground"> · {line.note}</span>}
+                    </span>
+                  </button>
+                </Tip>
               </li>
             </Fragment>
           ))}
@@ -123,7 +126,7 @@ export function HistoryList({ entries, onSee }: { entries: ThreadEntry[]; onSee:
         <button
           type="button"
           onClick={() => setAll((a) => !a)}
-          className={`${TAP} inline-flex min-h-6 items-center self-start rounded-[4px] text-xs font-medium text-[var(--tx2)] underline decoration-black/20 underline-offset-2 hover:text-[var(--tx)]`}
+          className={`${TAP} inline-flex min-h-6 items-center self-start rounded-sm text-xs font-medium text-muted-foreground underline decoration-border-control underline-offset-2 hover:text-foreground`}
         >
           {all ? "Show fewer" : `Show older · ${older}`}
         </button>

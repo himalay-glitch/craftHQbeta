@@ -4,10 +4,10 @@ import { BTN_SECONDARY, ICON_BTN, TAP } from "./controls";
 
 // A confirm (DESIGN.md §7.9): a native <dialog>, 384 px, fading and scaling in; a bottom sheet on phones.
 const DIALOG =
-  "m-auto w-full max-w-sm flex-col overflow-hidden rounded-2xl border-0 bg-white p-0 text-[var(--tx)] ring-1 ring-black/[0.08] open:flex backdrop:bg-scrim " +
-  "opacity-0 scale-98 transition-all transition-discrete duration-200 ease-out " +
+  "m-auto w-full max-w-sm flex-col overflow-hidden rounded-2xl border-0 bg-card p-0 text-foreground ring-1 ring-border open:flex backdrop:bg-scrim " +
+  "opacity-0 scale-98 transition-all transition-discrete duration-(--duration-base) ease-out " +
   "open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-98 " +
-  "backdrop:opacity-0 backdrop:transition-all backdrop:transition-discrete backdrop:duration-200 " +
+  "backdrop:opacity-0 backdrop:transition-all backdrop:transition-discrete backdrop:duration-(--duration-base) " +
   "open:backdrop:opacity-100 starting:open:backdrop:opacity-0 " +
   "motion-reduce:transition-none motion-reduce:backdrop:transition-none " +
   "max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none";
@@ -15,7 +15,7 @@ const DIALOG =
 const BTN_DANGER =
   `${TAP} ` +
   "inline-flex h-8 items-center justify-center rounded-full bg-danger px-3.5 text-sm font-medium whitespace-nowrap " +
-  "text-white transition-colors duration-[120ms] hover:bg-danger-hover active:translate-y-px";
+  "text-white transition-colors duration-(--duration-instant) hover:bg-danger-hover active:translate-y-px";
 
 interface CancelStoryDialogProps {
   open: boolean;
@@ -80,7 +80,7 @@ export function CancelStoryDialog({ open, onClose, onConfirm, storyLabel, conseq
           <X aria-hidden="true" size={16} strokeWidth={1.75} />
         </button>
       </header>
-      <p id={bodyId} className="m-0 px-6 pt-2 pb-6 text-sm text-[var(--tx2)]">
+      <p id={bodyId} className="m-0 px-6 pt-2 pb-6 text-sm text-muted-foreground">
         {consequence}
       </p>
       <footer className="flex justify-end gap-2 px-6 pb-4">

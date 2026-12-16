@@ -79,7 +79,7 @@ export function RunTrail({ phase, label }: { phase?: PhaseKey | "thinking"; labe
               animate={{ opacity: FADE[FADE.length - shown.length + k], y: 0 }}
               exit={still ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -8 }}
               transition={{ duration: 0.36, ease: [0.2, 0, 0, 1] }}
-              className={`m-0 truncate text-xs leading-4 text-[var(--tx2)] ${newest && !still ? chat.write : ""}`}
+              className={`m-0 truncate text-xs leading-4 text-muted-foreground ${newest && !still ? chat.write : ""}`}
             >
               {text}
             </motion.p>

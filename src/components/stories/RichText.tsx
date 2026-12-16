@@ -6,7 +6,7 @@ import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { storyRef } from "@/components/dashboard/format";
 import { AgentAvatar } from "./AgentAvatar";
 
-const CHIP_BASE = "mx-0.5 inline-flex max-w-[min(280px,100%)] items-center gap-1.5 rounded-[6px] py-px pr-1.5 pl-0.5 align-middle text-sm";
+const CHIP_BASE = "mx-0.5 inline-flex max-w-[min(280px,100%)] items-center gap-1.5 rounded-md py-px pr-1.5 pl-0.5 align-middle text-sm";
 
 /** Message text with chips for people, the agent and other stories. Line breaks are kept. */
 export function RichText({
@@ -19,7 +19,7 @@ export function RichText({
   /** "dark" inside the viewer's own (dark) bubbles. */
   tone?: "light" | "dark";
 }) {
-  const CHIP = `${CHIP_BASE} ${tone === "dark" ? "bg-white/15 text-white" : "bg-black/[0.06]"}`;
+  const CHIP = `${CHIP_BASE} ${tone === "dark" ? "bg-on-inverse/15 text-white" : "bg-field"}`;
   return (
     <>
       {segments.map((seg, i) => {
@@ -43,7 +43,7 @@ export function RichText({
         const title = seg.title ?? stories.find((s) => s.id === seg.id)?.title;
         return (
           <a key={i} href={`/stories/${storyRef(seg.id)}`} className={`${CHIP} pl-1.5 hover:underline`}>
-            <CircleDot aria-hidden="true" size={14} strokeWidth={1.75} className={`flex-none ${tone === "dark" ? "text-white/70" : "text-[var(--tx2)]"}`} />
+            <CircleDot aria-hidden="true" size={14} strokeWidth={1.75} className={`flex-none ${tone === "dark" ? "text-on-inverse/70" : "text-muted-foreground"}`} />
             <span className="truncate">
               {storyRef(seg.id)}
               {title && ` ${title}`}

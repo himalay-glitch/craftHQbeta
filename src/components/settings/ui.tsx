@@ -3,6 +3,7 @@ import { Switch } from "radix-ui";
 import { Check, ChevronDown, Info, Lock, User, X, type LucideIcon } from "lucide-react";
 import { BTN_SECONDARY, ICON_BTN, SKELETON, TAP, TAP_AREA } from "@/components/stories/controls";
 
+import { Tip } from "@/components/stories/Tip";
 // The settings page's building blocks, from DESIGN.md: forms (§6.14), fields (§7.3), selects (§7.4), switches (§7.5)
 // and confirms (§6.11). Type follows the §3.2 roles only: 20 for the page title, 14 for body, 12 for help and meta.
 // The live settings' parts (scope pill, title, description) are kept; its look (serif, all caps, red) isn't, because
@@ -10,18 +11,18 @@ import { BTN_SECONDARY, ICON_BTN, SKELETON, TAP, TAP_AREA } from "@/components/s
 
 /** A filled field (DESIGN.md §7.3): no border, white with the focus ring while typing. 32 px; 16 px text on touch. */
 export const FIELD =
-  "block h-8 w-full rounded-lg bg-field px-3 text-sm text-[var(--tx)] pointer-coarse:h-11 pointer-coarse:text-base " +
-  "transition-[background-color,box-shadow] duration-[120ms] hover:bg-field-hover focus:bg-white focus:shadow-focus " +
+  "block h-8 w-full rounded-lg bg-field px-3 text-sm text-foreground pointer-coarse:h-11 pointer-coarse:text-base " +
+  "transition-[background-color,box-shadow] duration-(--duration-instant) hover:bg-field-hover focus:bg-card focus:shadow-focus " +
   "focus:outline-none disabled:cursor-default disabled:text-faint disabled:hover:bg-field";
 
 /** Read-only (§7.3): no fill, so it reads as a value, and the text can still be selected and copied. Not `read-only:`
  *  on FIELD: that CSS state also matches every <select>, which would lose its fill. */
-export const FIELD_READ = "block h-8 w-full bg-transparent text-sm text-[var(--tx)] focus:outline-none pointer-coarse:text-base";
+export const FIELD_READ = "block h-8 w-full bg-transparent text-sm text-foreground focus:outline-none pointer-coarse:text-base";
 
 export const BTN_DANGER =
   `${TAP} ` +
   "inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-danger px-3.5 text-sm font-medium whitespace-nowrap " +
-  "text-white transition-colors duration-[120ms] hover:bg-danger-hover active:translate-y-px disabled:cursor-default " +
+  "text-white transition-colors duration-(--duration-instant) hover:bg-danger-hover active:translate-y-px disabled:cursor-default " +
   "disabled:opacity-50 disabled:hover:bg-danger disabled:active:translate-y-0";
 
 /** A link inside text (DESIGN.md §7.1). */
@@ -58,11 +59,11 @@ const SCOPE_LABELS: Record<Scope["kind"], string> = {
  */
 export function ScopePill({ scope }: { scope: Scope }) {
   return (
-    <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-field px-2.5 text-xs font-medium text-[var(--tx)]">
+    <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-field px-2.5 text-xs font-medium text-foreground">
       {scope.kind === "project" ? (
         <span aria-hidden="true" style={{ background: scope.colour }} className="size-2 rounded-full" />
       ) : (
-        <User aria-hidden="true" size={12} strokeWidth={2} className="text-[var(--tx2)]" />
+        <User aria-hidden="true" size={12} strokeWidth={2} className="text-muted-foreground" />
       )}
       {SCOPE_LABELS[scope.kind]}
       {scope.kind !== "you" && <span className="sr-only">: {scope.name}</span>}
@@ -80,12 +81,12 @@ export function PageHeader({ scope, title, children, saved }: { scope: Scope; ti
       <ScopePill scope={scope} />
       <div className="mt-3 flex items-start gap-3">
         {/* Focused when the section opens from the menu (SettingsScreen), so no outline on it. */}
-        <h1 id="settings-title" tabIndex={-1} className="m-0 min-w-0 flex-1 text-xl font-semibold tracking-title text-[var(--tx)] outline-none">
+        <h1 id="settings-title" tabIndex={-1} className="m-0 min-w-0 flex-1 text-xl font-semibold tracking-title text-foreground outline-none">
           {title}
         </h1>
         <SavedNote show={!!saved} />
       </div>
-      <div className="m-0 mt-1 max-w-prose text-sm text-pretty text-[var(--tx2)]">{children}</div>
+      <div className="m-0 mt-1 max-w-prose text-sm text-pretty text-muted-foreground">{children}</div>
     </header>
   );
 }
@@ -93,7 +94,7 @@ export function PageHeader({ scope, title, children, saved }: { scope: Scope; ti
 /** "Saved", for changes that apply straight away. Polite, and gone after 2 s. */
 export function SavedNote({ show }: { show: boolean }) {
   return (
-    <span role="status" aria-live="polite" className="flex h-6 flex-none items-center gap-1 text-xs text-[var(--tx2)]">
+    <span role="status" aria-live="polite" className="flex h-6 flex-none items-center gap-1 text-xs text-muted-foreground">
       {show && (
         <>
           <Check aria-hidden="true" size={14} strokeWidth={2} className="text-success-ink" />
@@ -123,14 +124,14 @@ export function useSavedFlash() {
  */
 export function Group({ scope, title, description, children }: { scope?: Scope; title?: string; description?: ReactNode; children: ReactNode }) {
   return (
-    <section className="border-t border-[var(--line)] pt-6">
+    <section className="border-t border-border pt-6">
       {scope && (
         <div className="mb-3">
           <ScopePill scope={scope} />
         </div>
       )}
-      {title && <h2 className="m-0 text-sm font-semibold text-[var(--tx)]">{title}</h2>}
-      {description && <p className="m-0 mt-1 text-sm text-pretty text-[var(--tx2)]">{description}</p>}
+      {title && <h2 className="m-0 text-sm font-semibold text-foreground">{title}</h2>}
+      {description && <p className="m-0 mt-1 text-sm text-pretty text-muted-foreground">{description}</p>}
       <div className={title || description ? "mt-4" : ""}>{children}</div>
     </section>
   );
@@ -154,8 +155,8 @@ export function Field({
 }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-[var(--tx)]">
-        {label} {optional && <span className="font-normal text-[var(--tx2)]">(optional)</span>}
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-foreground">
+        {label} {optional && <span className="font-normal text-muted-foreground">(optional)</span>}
       </label>
       <div className="mt-1.5">{children}</div>
       {error ? (
@@ -164,7 +165,7 @@ export function Field({
         </p>
       ) : (
         hint && (
-          <p id={`${htmlFor}-hint`} className="m-0 mt-1.5 text-xs text-pretty text-[var(--tx2)]">
+          <p id={`${htmlFor}-hint`} className="m-0 mt-1.5 text-xs text-pretty text-muted-foreground">
             {hint}
           </p>
         )
@@ -207,7 +208,7 @@ export function SelectField({
         aria-hidden="true"
         size={16}
         strokeWidth={1.75}
-        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[var(--tx2)]"
+        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground"
       />
     </span>
   );
@@ -244,17 +245,17 @@ export function SwitchRow({
           disabled={disabled}
           onCheckedChange={onChange}
           aria-describedby={description ? `${id}-desc` : undefined}
-          className={`relative inline-flex h-[18px] w-8 flex-none cursor-pointer items-center rounded-full bg-faint p-0.5 transition-colors duration-[120ms] data-[state=checked]:bg-primary disabled:cursor-default disabled:opacity-50 ${TAP_AREA}`}
+          className={`relative inline-flex h-4.5 w-8 flex-none cursor-pointer items-center rounded-full bg-faint p-0.5 transition-colors duration-(--duration-instant) data-[state=checked]:bg-primary disabled:cursor-default disabled:opacity-50 ${TAP_AREA}`}
         >
-          <Switch.Thumb className="block size-3.5 rounded-full bg-white transition-transform duration-[120ms] data-[state=checked]:translate-x-3.5 motion-reduce:transition-none" />
+          <Switch.Thumb className="block size-3.5 rounded-full bg-card transition-transform duration-(--duration-instant) data-[state=checked]:translate-x-3.5 motion-reduce:transition-none" />
         </Switch.Root>
       </span>
       <span className="min-w-0 flex-1">
-        <label htmlFor={id} className={`block text-sm text-[var(--tx)] ${disabled ? "" : "cursor-pointer"}`}>
+        <label htmlFor={id} className={`block text-sm text-foreground ${disabled ? "" : "cursor-pointer"}`}>
           {label}
         </label>
         {description && (
-          <span id={`${id}-desc`} aria-live={live ? "polite" : undefined} className="block text-xs text-pretty text-[var(--tx2)]">
+          <span id={`${id}-desc`} aria-live={live ? "polite" : undefined} className="block text-xs text-pretty text-muted-foreground">
             {description}
           </span>
         )}
@@ -276,14 +277,14 @@ const TONE_INK: Record<Tone, string> = {
   positive: "text-success-ink",
   attention: "text-warning-ink",
   negative: "text-danger-ink",
-  neutral: "text-[var(--tx2)]",
+  neutral: "text-muted-foreground",
 };
 
 const PILL_TONES: Record<Tone, string> = {
   positive: `${TONE_TINT.positive} ${TONE_INK.positive}`,
   attention: `${TONE_TINT.attention} ${TONE_INK.attention}`,
   negative: `${TONE_TINT.negative} ${TONE_INK.negative}`,
-  neutral: `${TONE_TINT.neutral} text-[var(--tx)]`,
+  neutral: `${TONE_TINT.neutral} text-foreground`,
 };
 
 /**
@@ -298,7 +299,7 @@ export function Pill({ tone, icon: Icon, spin, children }: { tone: Tone; icon: L
         aria-hidden="true"
         size={12}
         strokeWidth={2}
-        className={`${tone === "neutral" ? "text-[var(--tx2)]" : ""} ${spin ? "animate-spin motion-reduce:animate-none" : ""}`}
+        className={`${tone === "neutral" ? "text-muted-foreground" : ""} ${spin ? "animate-spin motion-reduce:animate-none" : ""}`}
       />
       {children}
     </span>
@@ -308,8 +309,8 @@ export function Pill({ tone, icon: Icon, spin, children }: { tone: Tone; icon: L
 // DESIGN.md §7.5's radio: a 16 px circle with a 1.5 px faint outline; chosen, it's blue with a white 6 px dot. The
 // browser's own input, so arrows move between options and the global focus outline shows.
 export const RADIO =
-  "m-0 size-4 flex-none cursor-pointer appearance-none rounded-full bg-white ring-[1.5px] ring-faint ring-inset " +
-  "transition-colors duration-[120ms] checked:bg-primary checked:ring-0 " +
+  "m-0 size-4 flex-none cursor-pointer appearance-none rounded-full bg-card ring-[1.5px] ring-faint ring-inset " +
+  "transition-colors duration-(--duration-instant) checked:bg-primary checked:ring-0 " +
   "checked:[background-image:radial-gradient(circle,white_3px,transparent_3.5px)] disabled:cursor-default disabled:opacity-50";
 
 /**
@@ -347,11 +348,11 @@ export function RadioList<T extends string | number>({
             />
           </span>
           <span className="min-w-0 flex-1">
-            <span id={`${id}-${i}`} className="block text-sm text-[var(--tx)]">
+            <span id={`${id}-${i}`} className="block text-sm text-foreground">
               {o.label}
             </span>
             {o.description && (
-              <span id={`${id}-${i}-desc`} className="block text-xs text-pretty text-[var(--tx2)]">
+              <span id={`${id}-${i}-desc`} className="block text-xs text-pretty text-muted-foreground">
                 {o.description}
               </span>
             )}
@@ -385,7 +386,7 @@ export function Segmented<T extends string | number>({
       {options.map((o) => (
         <label key={String(o)} className="relative flex cursor-pointer">
           <input type="radio" name={name} value={String(o)} checked={o === value} onChange={() => onChange(o)} className="peer sr-only" />
-          <span className="flex h-7 min-w-9 items-center justify-center rounded-md px-2.5 text-sm font-medium tabular-nums text-[var(--tx2)] transition-colors duration-[120ms] peer-checked:bg-white peer-checked:text-[var(--tx)] peer-checked:ring-1 peer-checked:ring-black/[0.08] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--focus)] hover:text-[var(--tx)]">
+          <span className="flex h-7 min-w-9 items-center justify-center rounded-md px-2.5 text-sm font-medium tabular-nums text-muted-foreground transition-colors duration-(--duration-instant) peer-checked:bg-card peer-checked:text-foreground peer-checked:ring-1 peer-checked:ring-border peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus hover:text-foreground">
             {o}
           </span>
         </label>
@@ -400,7 +401,7 @@ export function Segmented<T extends string | number>({
  */
 export function Notice({ tone, icon: Icon, spin, live, children }: { tone: Tone; icon: LucideIcon; spin?: boolean; live?: boolean; children: ReactNode }) {
   return (
-    <div role={live ? "status" : undefined} className={`flex items-start gap-2 rounded-lg p-3 text-sm text-pretty text-[var(--tx)] ${TONE_TINT[tone]}`}>
+    <div role={live ? "status" : undefined} className={`flex items-start gap-2 rounded-lg p-3 text-sm text-pretty text-foreground ${TONE_TINT[tone]}`}>
       <span className="flex h-5 flex-none items-center">
         <Icon aria-hidden="true" size={16} strokeWidth={1.75} className={`${TONE_INK[tone]} ${spin ? "animate-spin motion-reduce:animate-none" : ""}`} />
       </span>
@@ -425,7 +426,7 @@ export function InfoNote({ children }: { children: ReactNode }) {
 export function MetaLine({ parts, className = "" }: { parts: ReactNode[]; className?: string }) {
   const shown = parts.filter((part) => part !== null && part !== undefined && part !== false && part !== "");
   return (
-    <span className={`block text-xs text-pretty text-[var(--tx2)] ${className}`}>
+    <span className={`block text-xs text-pretty text-muted-foreground ${className}`}>
       {shown.map((part, i) => (
         <Fragment key={i}>
           {i > 0 && "\u00a0· "}
@@ -440,7 +441,7 @@ export function MetaLine({ parts, className = "" }: { parts: ReactNode[]; classN
 
 /** A 40 px white tile for a row's mark. */
 export function Tile({ children }: { children: ReactNode }) {
-  return <span className="flex size-10 flex-none items-center justify-center rounded-xl bg-white ring-1 ring-black/[0.08]">{children}</span>;
+  return <span className="flex size-10 flex-none items-center justify-center rounded-xl bg-card ring-1 ring-border">{children}</span>;
 }
 
 /**
@@ -451,19 +452,19 @@ export function Tile({ children }: { children: ReactNode }) {
  */
 export function Row({ tile, name, pill, line, actions, children }: { tile: ReactNode; name: string; pill?: ReactNode; line: ReactNode; actions?: ReactNode; children?: ReactNode }) {
   return (
-    <li className="border-b border-[var(--line)] py-4 first:pt-0 last:border-b-0 last:pb-0">
+    <li className="border-b border-border py-4 first:pt-0 last:border-b-0 last:pb-0">
       <div className="flex flex-wrap items-start gap-x-3 gap-y-3">
         {tile}
         <div className="min-w-0 flex-1 basis-56">
-          <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-[var(--tx)]">
+          <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-foreground">
             {name}
             {pill}
           </p>
-          <div className="mt-0.5 text-xs text-pretty text-[var(--tx2)]">{line}</div>
+          <div className="mt-0.5 text-xs text-pretty text-muted-foreground">{line}</div>
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2 sm:mt-1">{actions}</div>}
       </div>
-      {children && <div className="mt-4 flex flex-col gap-4 sm:pl-[52px]">{children}</div>}
+      {children && <div className="mt-4 flex flex-col gap-4 sm:pl-13">{children}</div>}
     </li>
   );
 }
@@ -471,7 +472,7 @@ export function Row({ tile, name, pill, line, actions, children }: { tile: React
 /** A row while the connections API answers: shaped like the row (DESIGN.md §6.8). */
 export function SkeletonRow({ label }: { label: string }) {
   return (
-    <li aria-busy="true" aria-label={label} className="flex items-center gap-3 border-b border-[var(--line)] py-4 first:pt-0 last:border-b-0 last:pb-0">
+    <li aria-busy="true" aria-label={label} className="flex items-center gap-3 border-b border-border py-4 first:pt-0 last:border-b-0 last:pb-0">
       <span className={`${SKELETON} size-10 flex-none rounded-xl`} />
       <span className="flex flex-1 flex-col gap-1.5">
         <span className={`${SKELETON} h-3.5 w-28`} />
@@ -484,9 +485,9 @@ export function SkeletonRow({ label }: { label: string }) {
 /** For members: what they can't change here, and who can. */
 export function ReadOnlyNote({ project, admins }: { project: string; admins: string[] }) {
   return (
-    <p className="m-0 flex items-start gap-2 rounded-xl bg-field px-3 py-2.5 text-sm text-[var(--tx)]">
+    <p className="m-0 flex items-start gap-2 rounded-xl bg-field px-3 py-2.5 text-sm text-foreground">
       <span className="flex h-5 flex-none items-center">
-        <Lock aria-hidden="true" size={14} strokeWidth={2} className="text-[var(--tx2)]" />
+        <Lock aria-hidden="true" size={14} strokeWidth={2} className="text-muted-foreground" />
       </span>
       <span>
         You're a member of {project}, so these settings are read-only for you. {admins.length === 1 ? "Its admin" : "Its admins"},{" "}
@@ -500,10 +501,10 @@ export function ReadOnlyNote({ project, admins }: { project: string; admins: str
 // and the object, one sentence gives the consequence, and the safe button comes first and has the focus. For the
 // permanent and large ones (deleting a project), the person types the name to enable the button.
 const DIALOG =
-  "m-auto w-full max-w-sm flex-col overflow-hidden rounded-2xl border-0 bg-white p-0 text-[var(--tx)] ring-1 ring-black/[0.08] open:flex backdrop:bg-scrim " +
-  "opacity-0 scale-98 transition-all transition-discrete duration-200 ease-out " +
+  "m-auto w-full max-w-sm flex-col overflow-hidden rounded-2xl border-0 bg-card p-0 text-foreground ring-1 ring-border open:flex backdrop:bg-scrim " +
+  "opacity-0 scale-98 transition-all transition-discrete duration-(--duration-base) ease-out " +
   "open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-98 " +
-  "backdrop:opacity-0 backdrop:transition-all backdrop:transition-discrete backdrop:duration-200 " +
+  "backdrop:opacity-0 backdrop:transition-all backdrop:transition-discrete backdrop:duration-(--duration-base) " +
   "open:backdrop:opacity-100 starting:open:backdrop:opacity-0 " +
   "motion-reduce:transition-none motion-reduce:backdrop:transition-none " +
   "max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none";
@@ -568,7 +569,7 @@ export function ConfirmDialog({
           <X aria-hidden="true" size={16} strokeWidth={1.75} />
         </button>
       </header>
-      <p id={bodyId} className="m-0 px-6 pt-2 text-sm text-pretty text-[var(--tx2)]">
+      <p id={bodyId} className="m-0 px-6 pt-2 text-sm text-pretty text-muted-foreground">
         {consequence}
       </p>
       {typeToConfirm && (
@@ -655,9 +656,11 @@ export function fullDateTime(iso: string) {
 /** A time in a line of meta: short (DESIGN.md §9.2), with the full date and time in its tooltip. */
 export function When({ at, now }: { at: string; now: number }) {
   return (
-    <time dateTime={at} title={now ? fullDateTime(at) : undefined}>
-      {whenLabel(at, now)}
-    </time>
+    <Tip label={now ? fullDateTime(at) : undefined}>
+      <time dateTime={at}>
+        {whenLabel(at, now)}
+      </time>
+    </Tip>
   );
 }
 

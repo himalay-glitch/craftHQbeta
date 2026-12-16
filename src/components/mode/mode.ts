@@ -5,6 +5,11 @@ import { useSyncExternalStore } from "react";
 // person has to do (merging, a sign-in, a question it can't safely answer). One setting for the viewer, and a story
 // can be set the other way. Kept in this browser until the CraftHQ API keeps it on the account.
 
+/** Manual | Auto is hidden for now (Shubham, 16 Dec: "just remove the manual and auto part right now, will call it later
+ *  … i will just call 'manual and auto mode'"). Off: no control in the top bar or the account menu, and every story runs
+ *  on Manual whatever was saved. Everything else stays as built; set this to true to bring it all back. */
+export const MODES_ON = false;
+
 export type Mode = "manual" | "auto";
 
 export interface ModeState {
@@ -24,6 +29,7 @@ let cache: { raw: string | null; state: ModeState } | null = null;
 const isMode = (m: unknown): m is Mode => m === "manual" || m === "auto";
 
 function read(): ModeState {
+  if (!MODES_ON) return MANUAL;
   let raw: string | null = null;
   try {
     raw = localStorage.getItem(MODE_KEY);

@@ -7,7 +7,7 @@ import type { Conversation } from "@/types/messages";
 import { ICON_BTN } from "@/components/stories/controls";
 import { storyRef } from "@/components/dashboard/format";
 import { SidePanel } from "@/components/dashboard/SidePanel";
-import { Tip } from "@/components/dashboard/Tip";
+import { Tip } from "@/components/stories/Tip";
 import tokens from "@/components/dashboard/tokens.module.css";
 import { useNow } from "@/components/stories/clock";
 import { useIsWide } from "@/components/stories/hooks";
@@ -30,7 +30,7 @@ const useInBrowser = () =>
   );
 
 const BACK =
-  "-ml-2.5 inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[13px] leading-[18px] font-medium text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/5 hover:text-[var(--tx)]";
+  "-ml-2.5 inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-caption font-medium text-muted-foreground transition-colors duration-(--duration-instant) hover:bg-hover hover:text-foreground";
 
 /**
  * Messages, in the top bar on every signed-in page: talk to a teammate without leaving what you're doing.
@@ -142,7 +142,7 @@ export function Messages({ viewer }: { viewer: Viewer }) {
         ) : undefined,
       body: (
         <>
-          <p className="mt-0.5 mb-0 text-[13px] leading-[18px] text-[var(--tx2)]">
+          <p className="mt-0.5 mb-0 text-caption text-muted-foreground">
             {story !== undefined
               ? `Team on ${storyRef(story)}${current.with.length ? ` · with ${names(current.with.map(nameOf))}` : ""}`
               : "Direct messages"}
@@ -200,13 +200,13 @@ export function Messages({ viewer }: { viewer: Viewer }) {
           aria-label={unread ? `Messages, ${unread} unread` : "Messages"}
           aria-expanded={open}
           onClick={() => (open ? close() : setOpen(true))}
-          className={`${ICON_BTN} relative ${open ? "bg-black/5 text-[var(--tx)]" : ""}`}
+          className={`${ICON_BTN} relative ${open ? "bg-field text-foreground" : ""}`}
         >
           <MessageCircle aria-hidden="true" size={18} strokeWidth={1.5} />
           {unread > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -top-0.5 -right-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--ink)] px-1 text-[10px] leading-none font-semibold text-white tabular-nums ring-2 ring-[var(--bar)]"
+              className="absolute -top-0.5 -right-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-inverse px-1 text-caption leading-none font-semibold text-white tabular-nums ring-2 ring-card"
             >
               {unread > 9 ? "9+" : unread}
             </span>

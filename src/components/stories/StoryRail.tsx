@@ -51,7 +51,7 @@ export function StoryRail({ activity, status, yours, restartInChat, preview, onS
     // the `tray` that brings faded lines back on hover or focus.
     <section
       aria-label="Output"
-      className={`${chat.tray} @container flex flex-col pt-1 pb-3 md:pt-0 md:pb-0 [&>*+*]:mt-4 [&>*+*]:border-t [&>*+*]:border-[var(--line)] [&>*+*]:pt-4`}
+      className={`${chat.tray} @container flex flex-col pt-1 pb-3 md:pt-0 md:pb-0 [&>*+*]:mt-4 [&>*+*]:border-t [&>*+*]:border-border [&>*+*]:pt-4`}
     >
       <Outputs {...activityProps} status={status} />
       {pullRequest}

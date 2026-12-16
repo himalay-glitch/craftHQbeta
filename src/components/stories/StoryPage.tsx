@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Tooltip } from "radix-ui";
 import { ArrowDown, ArrowLeft, ChevronLeft, ChevronRight, FileText, Link as LinkIcon } from "lucide-react";
@@ -6,7 +6,7 @@ import type { NeedKind, Person, StoryStatus } from "@/types/dashboard";
 import type { ActivityItem, AskCard, AskRefusal, Author, Decision, Device, FileRef, LiveState, MainState, PhaseKey, PrMerge, PreviewActions, PullRequest, RunPhase, Segment, StoryItem, StoryNavItem, StoryPageData, ThreadEntry } from "@/types/stories";
 import { BTN_SECONDARY, ICON_BTN, TAP, TAP_AREA } from "./controls";
 import { sortQueue, storyRef } from "@/components/dashboard/format";
-import { Tip } from "@/components/dashboard/Tip";
+import { Tip } from "./Tip";
 import { Toast } from "@/components/dashboard/Toast";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { anyWorking, buildActivity, DEVICE_NAME, livePreview, mainDetail, PR_DETAIL, restoreActivity, taskFor, type Task } from "./activity";
@@ -23,10 +23,13 @@ import { PreviewRow } from "./PreviewControl";
 import { columnLabel, prStage, statusMoves, type StatusMove } from "./stage";
 import { DecisionDock } from "./DecisionDock";
 import { MainDemo, type MainDemoStep } from "./MainDemo";
+import { addNotice, type Notice } from "@/components/notifications/data";
+import { NoticeRow } from "@/components/notifications/Notifications";
 import { MORE_BUTTON_ID, StatusBadge, StatusMenu } from "./StatusMenu";
 import { ownerOf, useStoryOwners } from "./owners";
 import { COMPOSER_FILES_ID, COMPOSER_INPUT_ID, StoryComposer } from "./StoryComposer";
-import { markStorySeen, markWelcomedThisSession, storySeen, StoryVisitWelcome, StoryWelcome, welcomedThisSession, type WelcomeStep } from "./StoryWelcome";
+import { markStorySeen, markWelcomedThisSession, seenAnyStory, StoryVisitWelcome, StoryWelcome, welcomedThisSession, type WelcomeStep } from "./StoryWelcome";
+import { chatPlaceOf, putChatAt, readChatPlace, saveChatPlace } from "./chatPlace";
 import { ActivityCorner } from "./ActivityCorner";
 import { StoryRail } from "./StoryRail";
 import { PullRequestBox, type PrState, type SetPrState } from "./PullRequestBox";
@@ -131,9 +134,9 @@ const SETTLE_MS = 1500;
  *  they share one design language). The card fills the screen at any width; the conversation stays a readable 720 px
  *  column in it, its words at 15/24 (DESIGN.md §3.2, about 70 characters a line). The status row and the thread use
  *  it, so they line up. */
-const COLUMN = "md:mx-auto md:w-full md:max-w-[720px] md:px-6";
+const COLUMN = "md:mx-auto md:w-full md:max-w-reading md:px-6";
 /** The message box and the decision over it: 24 px wider each side than the words, as Ask's box is. */
-const BOX_COLUMN = "md:mx-auto md:w-full md:max-w-[768px] md:px-6";
+const BOX_COLUMN = "md:mx-auto md:w-full md:max-w-3xl md:px-6";
 
 /** A step taken on Auto (auto.ts). `asked`: you pressed "Let the PM go ahead" on a step that was waiting, so a toast
  *  with Undo follows, as for any action of yours. Otherwise the PM took it by itself, and robot events never toast
@@ -195,9 +198,9 @@ export function StoryPage({ data }: { data: StoryPageData }) {
   const story = data.story ?? findCreated(data.storyId);
   if (!story) {
     return (
-      <main id="main" className="mx-auto w-full max-w-[1344px] px-4 pt-16 text-center md:px-8">
+      <main id="main" className="mx-auto w-full max-w-content px-4 pt-16 text-center md:px-8">
         <p className="text-base font-semibold">There’s no story {storyRef(data.storyId)}</p>
-        <p className="mt-1 text-sm text-[var(--tx2)]">It may have been created in another browser, or the link is wrong.</p>
+        <p className="mt-1 text-sm text-muted-foreground">It may have been created in another browser, or the link is wrong.</p>
         <a href="/stories" className={`${BTN_SECONDARY} mt-5`}>
           Back to stories
         </a>
@@ -239,8 +242,14 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
   // Where the branch stands against main; the PM brings main in by itself when another story merges.
   const [main, setMain] = useState<MainState>(story.main ?? { behind: [], checked: "5m ago" });
   const updatingMain = useRef(false);
-  // Creating the pull request compared the story with main and found a conflict: the card that says so is open.
-  const [pushConflict, setPushConflict] = useState(false);
+  // Main and this story conflict, and the card that says so is open. "pr": found when you created the pull request
+  // (27 Nov). "review": another story merged while this one was in review, and it was compared straight away (14 Dec).
+  const [pushConflict, setPushConflict] = useState<false | "review" | "pr">(false);
+  // Another story's lines this one changed when a conflict was settled ("Rebase to main", 14 Dec): when the pull
+  // request is created, that story's owner is told.
+  const [touched, setTouched] = useState<{ ids: number[]; n: number } | null>(null);
+  // hq-26's demo: the notice the other story's owner (Skye) got, shown under the strip.
+  const [toldNotice, setToldNotice] = useState<Notice | null>(null);
   // A question about main open in the chat (main removed something this story needs), and a rebuild that brings
   // main in along with the change, so "Latest main" turns up to date when the build ends.
   const [mainQuestion, setMainQuestion] = useState<string | null>(null);
@@ -293,15 +302,16 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
   };
   // "Add details" in the welcome: the empty box asks for them in its own words until the chat starts.
   const [detailsAsked, setDetailsAsked] = useState(false);
-  // The first time this person opens a story that already has a conversation (Shubham, 30 Nov: "on every story"), the
-  // PM's welcome says what it is and what it needs from them, then hands over to the chat. Once per person per story,
-  // kept in this browser; ?welcome shows it again. A story nothing has happened on has its own welcome, and ?tour wants
-  // the page itself. The page tour (StoryTour) doesn't follow a welcome in the same browser session, so the two never
-  // stack: the welcome did the introducing.
+  // The first time this person opens a story at all, if it already has a conversation, the PM's welcome says what it is
+  // and what it needs from them, then hands over to the chat. Once per person, kept in this browser (Shubham, 14 Dec:
+  // "only the 1st time user will see this"; it was once per story from 30 Nov): every other story, and every return
+  // visit, opens straight on the chat where they left it (chatPlace.ts). ?welcome shows it again. A story nothing has
+  // happened on has its own welcome, and ?tour wants the page itself. The page tour (StoryTour) doesn't follow a welcome
+  // in the same browser session, so the two never stack: the welcome did the introducing.
   const [look] = useState(() => {
     const q = new URLSearchParams(window.location.search);
     const fresh = story.status === "new" && !story.need && !data.thread;
-    const first = !fresh && !q.has("tour") && (q.has("welcome") || !storySeen(story.id));
+    const first = !fresh && !q.has("tour") && (q.has("welcome") || !seenAnyStory());
     return { first, tourHeld: !q.has("tour") && (first || welcomedThisSession(story.id)) };
   });
   const [visit, setVisit] = useState(look.first);
@@ -346,7 +356,8 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
         need: state.need,
         yours: isYours(state),
         blocked: prMerge === "blocked",
-        conflict: pushConflict,
+        conflict: Boolean(pushConflict),
+        inReview: pushConflict === "review",
         question: entries.find((e): e is Extract<ThreadEntry, { kind: "question" }> => e.kind === "question" && !e.answer),
         aboutMain: mainQuestion !== null,
         prOpen: pr === "open",
@@ -387,6 +398,13 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
   const merger = data.people.find((p) => p.initials === data.merger);
   const mergerName = merger ? (merger.id === data.viewer.id ? "you" : merger.name) : "the person who merges";
   const mergerFirst = merger ? (merger.id === data.viewer.id ? "you" : firstName(merger)) : "the person who merges";
+  // Who owns another story, by first name, when it isn't you ("Skye"): told when this story changes that story's lines.
+  const ownerFirstOf = (id: number) => {
+    const initials = data.stories.find((x) => x.id === id)?.owner;
+    const p = initials ? data.people.find((x) => x.initials === initials) : undefined;
+    return p && p.id !== data.viewer.id ? firstName(p) : undefined;
+  };
+  const ownersOf = (ids: number[]) => [...new Set(ids.map(ownerFirstOf).filter((x): x is string => Boolean(x)))].join(" and ");
   // While it waits to be merged: the sample's state (a story merged first, main moved on) until this page changes it.
   const prNow: PullRequest | undefined = state.status === "pull_request" ? { state: "open", number: prNo, merge: prMerge ?? "ready", conflictWith: story.pr?.conflictWith } : undefined;
   // The status row at the top of the chat: the status and what's under way (the status menu), a dot, and whose
@@ -410,31 +428,31 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
   const phase = live?.kind === "working" ? live.phase : undefined;
   const status: { dot: string; detail?: string; turn?: string } = (() => {
     // Green only for merged (DESIGN.md §3.1); closed without merging, or done with nothing to merge, is quiet.
-    if (state.status === "done") return { dot: pr === "merged" ? "bg-[#16a34a]" : "bg-[var(--tx2)]", detail: pr === "closed" ? "Not merged" : undefined };
-    if (state.status === "cancelled") return { dot: "bg-[var(--tx2)]" };
-    if (job === "starting") return { dot: "bg-[var(--tx2)]", detail: "Queued" };
-    if (phase) return { dot: "bg-[var(--tx)]", detail: LIVE_WORDS[phase] };
-    if (job === "building") return { dot: "bg-[var(--tx)]", detail: "Building" };
-    if (job === "verifying") return { dot: "bg-[var(--tx)]", detail: "Verifying" };
-    if (autoGoes) return { dot: "bg-[var(--tx)]", detail: "PM is deciding" };
-    if (state.need === "stuck") return { dot: "bg-[#b91c1c]", detail: "Stopped" };
+    if (state.status === "done") return { dot: pr === "merged" ? "bg-success" : "bg-muted-foreground", detail: pr === "closed" ? "Not merged" : undefined };
+    if (state.status === "cancelled") return { dot: "bg-muted-foreground" };
+    if (job === "starting") return { dot: "bg-muted-foreground", detail: "Queued" };
+    if (phase) return { dot: "bg-foreground", detail: LIVE_WORDS[phase] };
+    if (job === "building") return { dot: "bg-foreground", detail: "Building" };
+    if (job === "verifying") return { dot: "bg-foreground", detail: "Verifying" };
+    if (autoGoes) return { dot: "bg-foreground", detail: "PM is deciding" };
+    if (state.need === "stuck") return { dot: "bg-danger", detail: "Stopped" };
     // The robots at work on a story that's yours (resolving a conflict, comparing with main): what they're doing first.
-    if (busy?.kind === "working" && isYours(state)) return { dot: "bg-[var(--tx)]", detail: busy.label };
-    if (isYours(state)) return { dot: "bg-[#d97706]", turn: "Waiting on you" };
-    if (state.need) return { dot: "bg-[var(--tx2)]", turn: `Waiting on ${state.waitingOn}` };
-    if (state.status === "approved") return { dot: "bg-[var(--tx2)]", detail: "Queued" };
-    if (state.status === "in_progress" && seed?.stalled) return { dot: "bg-[#d97706]", detail: "Stalled" };
-    if (state.status === "in_progress") return { dot: "bg-[var(--tx)]", detail: "Building" };
+    if (busy?.kind === "working" && isYours(state)) return { dot: "bg-foreground", detail: busy.label };
+    if (isYours(state)) return { dot: "bg-warning", turn: "Waiting on you" };
+    if (state.need) return { dot: "bg-muted-foreground", turn: `Waiting on ${state.waitingOn}` };
+    if (state.status === "approved") return { dot: "bg-muted-foreground", detail: "Queued" };
+    if (state.status === "in_progress" && seed?.stalled) return { dot: "bg-warning", detail: "Stalled" };
+    if (state.status === "in_progress") return { dot: "bg-foreground", detail: "Building" };
     // A robot job started here with no build phase (sending to GitHub, bringing in main): say what it is.
-    if (busy?.kind === "working") return { dot: "bg-[var(--tx)]", detail: busy.label };
+    if (busy?.kind === "working") return { dot: "bg-foreground", detail: busy.label };
     if (prNow) {
       const stage = prStage(prNow);
-      if (stage.tone === "stuck") return { dot: "bg-[#b91c1c]", detail: stage.text };
+      if (stage.tone === "stuck") return { dot: "bg-danger", detail: stage.text };
       // A draft isn't with the person who merges yet.
-      if (prDraft && stage.tone !== "agent") return { dot: "bg-[var(--tx2)]", detail: `PR #${prNo} · Draft` };
-      return { dot: stage.tone === "agent" ? "bg-[var(--tx)]" : "bg-[var(--tx2)]", detail: stage.text, turn: stage.tone === "agent" ? undefined : `With ${mergerFirst}` };
+      if (prDraft && stage.tone !== "agent") return { dot: "bg-muted-foreground", detail: `PR #${prNo} · Draft` };
+      return { dot: stage.tone === "agent" ? "bg-foreground" : "bg-muted-foreground", detail: stage.text, turn: stage.tone === "agent" ? undefined : `With ${mergerFirst}` };
     }
-    return { dot: state.status === "planning" && busy ? "bg-[var(--tx)]" : "bg-[var(--tx2)]" };
+    return { dot: state.status === "planning" && busy ? "bg-foreground" : "bg-muted-foreground" };
   })();
   const locked =
     job === "building"
@@ -913,20 +931,6 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     });
   };
 
-  /** Demo (journey.ts): another story merges into main while this one is in review. Nothing is asked yet: it's compared
-   *  when the pull request is created, as hq-26's is. */
-  const mainMerges = (id: number, clashes: number) => {
-    const now: MainState = { behind: [id], checked: "just now", clashes, onPush: true };
-    setMain(now);
-    const mainId = rowOf("main");
-    if (mainId) patch(mainId, mainDetail(now));
-    else log({ kind: "main", title: "Latest main", ...mainDetail(now) });
-    // The whole app is main's, so it has the other story in it too.
-    setActivity((a) => a.map((x) => (x.kind === "preview" && x.scope === "app" ? { ...x, alsoIn: [id] } : x)));
-    add({ kind: "stage", id: nextId("stage"), at: "Just now", text: `hq-${id} merged into main · compared with this story when you create the pull request` });
-    say(`hq-${id} merged into main. It’s compared with this story when you create the pull request.`);
-  };
-
   /** GitHub refused the update (CraftHQ can't write to it): reconnecting sends what's waiting, straight away. */
   const sendToGitHub = () => {
     const prId = rowOf("pr");
@@ -958,7 +962,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     if (mainId) patch(mainId, { state: "working", detail: `Comparing with ${who}` });
     later(1800, () => {
       setBusy(null);
-      setPushConflict(true);
+      setPushConflict("pr");
       if (mainId) patch(mainId, { state: "waiting", detail: `${n} conflicts with ${who} · ${autoOn.current ? "the PM settles them on Auto" : "waiting for your OK"}` });
       add({ kind: "stage", id: nextId("stage"), at: "Just now", text: `Compared with main before creating the pull request · ${who} merged first and changed the same lines in ${n} places` });
       say(`${n} conflicts with ${who}. Nothing was sent to GitHub.`);
@@ -986,8 +990,10 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     later(1800, () => step(`Developer is keeping both sides of ${n} conflicts`, `${n} conflicts with ${who} · keeping both sides`));
     later(3200, () => step("Developer is rebuilding it with both changes", `${n} conflicts resolved · rebuilding`));
     later(4600, () => step("Tester is running the checks again", "Rebuilt · checks running"));
+    const ids = main.behind;
     later(6000, () => {
       setMain({ behind: [], checked: "just now", settled: n || undefined });
+      if (n) setTouched({ ids, n });
       if (mainId) patch(mainId, { state: "done", detail: `Up to date · ${n} conflicts, both sides kept` });
       add({ kind: "stage", id: nextId("stage"), at: "Just now", text: `Brought in ${who} · ${n} conflicts resolved, both sides kept · rebuilt, all checks passed` });
       setBusy({ kind: "working", label: "Creating the pull request", since });
@@ -996,6 +1002,91 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     later(6900, () => {
       setBusy(null);
       createPrNow.current(run);
+    });
+  };
+
+  // ---- Another story merges while this one is in review ("Rebase to main", Shubham, 14 Dec) ----
+
+  /**
+   * Another story merged into main while this one is in review (his example: Ajay's login story merged first, Vijay's
+   * was in review). It's compared with this story straight away, not when you create the pull request, because the
+   * preview you're trying doesn't have the other story yet, so it isn't what would ship. Nothing conflicts: main comes
+   * in by itself, as upkeep. Something does: one card now ("Resolve conflict and rebuild") and a notice in your bell.
+   */
+  const mergedUnder = (id: number, clashes: number) => {
+    if (!clashes) return updateFromMain({ behind: [id], clashes: 0 });
+    const ref = `hq-${id}`;
+    const whose = ownerFirstOf(id);
+    const rowId = rowOf("main") ?? nextId("act");
+    const comparing = `${ref} merged · comparing it with this story`;
+    setMain({ behind: [id], checked: "just now", clashes, onPush: true });
+    if (rowOf("main")) patch(rowId, { state: "working", detail: comparing });
+    else log({ id: rowId, kind: "main", title: "Latest main", state: "working", detail: comparing });
+    // The whole app is main's, so it has the other story in it too.
+    setActivity((a) => a.map((x) => (x.kind === "preview" && x.scope === "app" ? { ...x, alsoIn: [id] } : x)));
+    add({ kind: "stage", id: nextId("stage"), at: "Just now", text: `${whose ? `${whose}’s ` : ""}${ref} merged into main · the PM is comparing it with this story now, while you review` });
+    setBusy({ kind: "working", label: "Comparing this story with the latest main", since: Date.now() });
+    later(1800, () => {
+      setBusy(null);
+      setPushConflict("review");
+      patch(rowId, { state: "waiting", detail: `${clashes} conflicts with ${ref} · ${autoOn.current ? "the PM settles them on Auto" : "waiting for your OK"}` });
+      add({ kind: "stage", id: nextId("stage"), at: "Just now", text: `Compared with main · ${ref} changed the same lines in ${clashes} places · the preview you’re trying doesn’t have it yet` });
+      addNotice({
+        id: `conflict-${story.id}-${Date.now()}`,
+        storyId: story.id,
+        from: { kind: "bot", id: "pm" },
+        text: [`${whose ? `${whose}’s ` : ""}${ref} merged and changes the same lines as `, story.title, ". Resolve it before the pull request"],
+        when: "just now",
+        action: "Resolve",
+      });
+      say(`${clashes} conflicts with ${ref}. Nothing was sent to GitHub.`);
+    });
+  };
+
+  /**
+   * The card's button when the conflict was found during review: main is merged in (never a rebase), both sides of every
+   * conflict are kept, the story is rebuilt with both changes, and every check runs again, the other story's too, so
+   * its work is still there. The story stays in review with a fresh preview to try, because that's what would ship
+   * now. The pull request comes after, from the review card, and tells the other story's owner (actions.createPr).
+   */
+  const settleInReview = (run?: AutoRun) => {
+    const ids = main.behind;
+    const who = refsOf(ids);
+    const n = main.clashes ?? 0;
+    const owners = ownersOf(ids);
+    const mainId = rowOf("main");
+    const storyPreview = activity.find((x) => x.kind === "preview" && x.scope !== "app");
+    const since = Date.now();
+    const step = (label: string, detail: string) => {
+      setBusy({ kind: "working", label, since });
+      if (mainId) patch(mainId, { state: "working", detail });
+    };
+    setPushConflict(false);
+    add({ kind: "stage", id: nextId("stage"), at: "Just now", text: `Resolving the conflict with ${who}, ${run ? `by ${AUTO_BY}` : "asked by you"} · main is merged in, not rebased` });
+    step(`Developer is bringing in ${who}`, `Bringing in ${who} · merging main in, not rebasing`);
+    later(1800, () => step(`Developer is keeping both sides of ${n} conflicts`, `${n} conflicts with ${who} · keeping both sides`));
+    later(3200, () => {
+      step("Developer is rebuilding it with both changes", `${n} conflicts resolved · rebuilding`);
+      stopPreviews("Rebuilding");
+      if (storyPreview) patch(storyPreview.id, { state: "working", run: "off", detail: `Rebuilding with ${who}` });
+    });
+    later(4600, () => step(`Tester is running every check again, ${who}’s too`, `Rebuilt · checks running, ${who}’s too`));
+    later(6200, () => {
+      setMain({ behind: [], checked: "just now", settled: n || undefined });
+      if (mainId) patch(mainId, { state: "done", detail: `Up to date · ${n} conflicts, both sides kept` });
+      if (storyPreview) patch(storyPreview.id, { state: "done", run: "off", detail: `Rebuilt with ${who} · ready to try` });
+      // This story's preview has the other story in it now, as the whole app already had.
+      setActivity((a) => a.map((x) => (x.kind === "preview" && x.scope === "app" ? { ...x, alsoIn: undefined } : x)));
+      if (n) setTouched({ ids, n });
+      add({ kind: "stage", id: nextId("stage"), at: "Just now", text: `Brought in ${who} · ${n} conflicts resolved, both sides kept · rebuilt · all checks passed, ${who}’s too` });
+      move({ status: "in_review", need: "review", waitingOn: "You" });
+      post({
+        report: {
+          outcome: `Rebuilt with ${who}: ${n} conflicts, both changes kept, and every check passed, ${who}’s too.`,
+          next: `Try the preview again: it’s what would ship now. When it’s right, create the pull request.${owners ? ` ${owners} is told then, because it changes lines ${who} wrote.` : ""}`,
+        },
+      });
+      say(`Rebuilt with ${who}. Ready for your review.`);
     });
   };
 
@@ -1212,7 +1303,23 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
       setUnsent(0);
       move({ status: "pull_request" });
       add({ kind: "stage", id: nextId("stage"), at: "Just now", text: `Pull request ${updating ? "updated" : "created"} by ${by} · ${run ? "" : "the PM "}${updating ? "updated" : "opened"} #${number} on GitHub, with ${mergerName} to merge` });
-      log({ kind: "pr", title: `Pull request #${number}`, state: "done", detail: `Ready to merge · with ${mergerFirst}` });
+      // It changes lines another story wrote (a conflict settled on the way here), so that story's owner is told now,
+      // while it waits to be merged, so there's time to say something ("Rebase to main", 14 Dec). Never for a merge
+      // that touched nothing of theirs.
+      const told = touched ? ownersOf(touched.ids) : "";
+      log({ kind: "pr", title: `Pull request #${number}`, state: "done", detail: `Ready to merge · with ${mergerFirst}${told ? ` · ${told} told` : ""}` });
+      if (touched && told) {
+        const theirs = refsOf(touched.ids);
+        add({ kind: "stage", id: nextId("stage"), at: "Just now", text: `${told} told · pull request #${number} changes ${touched.n} places ${theirs} changed, both sides kept` });
+        setToldNotice({
+          id: `told-${story.id}-${Date.now()}`,
+          storyId: story.id,
+          from: { kind: "person", name: data.viewer.name, initials: data.viewer.initials },
+          text: [`${firstName(data.viewer)}’s `, story.title, ` changes ${touched.n} places your ${theirs} changed. Both sides were kept. See it before pull request #${number} is merged`],
+          when: "just now",
+        });
+      }
+      setTouched(null);
       log({ kind: "stage", title: `Pull request ${updating ? "updated" : "created"} by ${by}`, state: "info", detail: "", move: { from: "In review", to: "Pull request" } });
     },
     // Merged on GitHub by a person, and confirmed here (robots never merge): the story is done.
@@ -1503,6 +1610,14 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
 
   // The story that merged first, by name ("hq-25 (Phone sign-up and verification code)"), for the conflict card.
   const mergedFirst = main.behind.map((id) => `hq-${id}${data.stories.some((x) => x.id === id) ? ` (${data.stories.find((x) => x.id === id)?.title})` : ""}`).join(", ");
+  // The same, with whose it is ("Skye’s hq-25 (Phone sign-up and verification code)"), for the card found during review.
+  const mergedOwned = main.behind
+    .map((id) => {
+      const o = ownerFirstOf(id);
+      const t = data.stories.find((x) => x.id === id)?.title;
+      return `${o ? `${o}’s ` : ""}hq-${id}${t ? ` (${t})` : ""}`;
+    })
+    .join(", ");
   // Who a decision can be sent to: everyone on the team but you.
   const teammates = data.people.filter((p) => p.id !== data.viewer.id);
   // "Needs your OK": what's waiting on the viewer, as the conversation's last card.
@@ -1524,6 +1639,14 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
             meta: `GitHub refused it: CraftHQ can’t write to the repository. ${unsent} ${unsent === 1 ? "update is" : "updates are"} saved here (the latest main brought in, checks passed), but GitHub still shows the older version. Reconnect GitHub with write access and they’re sent straight away.`,
             primary: { label: "Reconnect GitHub", onClick: sendToGitHub },
           }
+      : pushConflict === "review" && state.status === "in_review"
+        ? {
+            label: "Conflict with main",
+            title: `${refsOf(main.behind)} changed the same lines`,
+            meta: `${mergedOwned} was merged into main while you were reviewing this story, and it changes ${main.clashes ?? 0} places this story changes too. The preview you’re trying doesn’t have it, so it isn’t what would ship. Both changes can stay: Developer keeps both and rebuilds it, Tester runs every check again (${refsOf(main.behind)}’s too), then you try the preview again before the pull request. Nothing was sent to GitHub.`,
+            primary: { label: "Resolve conflict and rebuild", onClick: () => settleInReview() },
+            secondary: { label: "Not now", onClick: () => setPushConflict(false) },
+          }
       : pushConflict && state.status === "in_review"
         ? {
             label: "Conflict with main",
@@ -1540,7 +1663,11 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
               label: "Needs your OK",
               title: `${story.title} · ready for review`,
               // Anyone on the story can review; the pull request goes to the one person with GitHub access.
-              meta: `${facts.checks.line} · verified by Checker. Try the preview; when it’s right, ${pr === "open" ? `update pull request #${prNo}` : "create the pull request"} and ${mergerName === "you" ? "you merge it" : `${mergerFirst} merges it`} on GitHub.`,
+              // Just rebuilt with a story that merged first ("Rebase to main", 14 Dec): what changed, and who's told.
+              meta:
+                touched && pr !== "open"
+                  ? `Rebuilt with ${refsOf(touched.ids)}: ${touched.n} conflicts, both changes kept, and every check passed, ${refsOf(touched.ids)}’s too. Try the preview again; when it’s right, create the pull request and ${mergerName === "you" ? "you merge it" : `${mergerFirst} merges it`} on GitHub.${ownersOf(touched.ids) ? ` ${ownersOf(touched.ids)} is told then, because it changes lines ${refsOf(touched.ids)} wrote.` : ""}`
+                  : `${facts.checks.line} · verified by Checker. Try the preview; when it’s right, ${pr === "open" ? `update pull request #${prNo}` : "create the pull request"} and ${mergerName === "you" ? "you merge it" : `${mergerFirst} merges it`} on GitHub.`,
               move: { from: "In review", to: "Pull request" },
               primary: { label: pr === "open" ? "Update pull request" : "Create pull request", onClick: act.createPr },
               secondary: { label: "Ask for changes", onClick: act.changes },
@@ -1684,7 +1811,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
       case "createPr":
         return actions.createPr(run);
       case "settle":
-        return settleThenPr(run);
+        return pushConflict === "review" ? settleInReview(run) : settleThenPr(run);
       case "retry":
         setAutoRetried(true);
         return actions.restart(run);
@@ -1780,6 +1907,39 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     if (box.scrollHeight > box.clientHeight) box.scrollTop = to === "start" ? 0 : box.scrollHeight;
     else window.scrollTo({ top: to === "start" ? 0 : document.documentElement.scrollHeight });
   };
+  // A return visit (Shubham, 14 Dec): the chat opens where it was left (chatPlace.ts), at once, before it shows. Left at
+  // the end, or with that message gone, it opens at the newest as usual. Not after a welcome: that hands over itself.
+  const [backTo] = useState(() => (look.first ? undefined : chatPlaceOf(story.id)));
+  const wentBack = useRef(false);
+  useLayoutEffect(() => {
+    const box = scrollRef.current;
+    if (wentBack.current || !backTo || welcome || !box) return;
+    wentBack.current = true;
+    if (!putChatAt(box, backTo)) return;
+    // Where it was left counts as scrolled up: the chat doesn't follow itself down to the newest message.
+    firstScroll.current = false;
+    holdScroll.current = Date.now() + 1000;
+    setAtBottom(false);
+  }, [backTo, welcome]);
+  // Kept a moment after any scroll stops (the chat's own box from 768 px, the page below it), and as the page goes.
+  useEffect(() => {
+    let t = 0;
+    const keep = () => {
+      const box = scrollRef.current;
+      if (box) saveChatPlace(story.id, readChatPlace(box));
+    };
+    const soon = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(keep, 250);
+    };
+    document.addEventListener("scroll", soon, { capture: true, passive: true });
+    window.addEventListener("pagehide", keep);
+    return () => {
+      window.clearTimeout(t);
+      document.removeEventListener("scroll", soon, { capture: true });
+      window.removeEventListener("pagehide", keep);
+    };
+  }, [story.id]);
   const welcomeStep = (step: WelcomeStep) => {
     // The usual first step, said as a note: in a new story a note starts the plan, so the chat shows what you asked.
     if (step === "plan") send({ text: ["Write the plan for this story"], files: [], rebuild: false });
@@ -2068,7 +2228,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
         status: (
           <div className="flex flex-col gap-6 px-1">
             {statusPicker(false)}
-            <div className="border-t border-[var(--line)] pt-4">{decisionsPanel(false)}</div>
+            <div className="border-t border-border pt-4">{decisionsPanel(false)}</div>
           </div>
         ),
         // No side padding of its own: the rows reach the edges, so a preview's line keeps one row.
@@ -2125,7 +2285,8 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     return i >= 0 && stageLines.some((t, j) => j > i && b.test(t));
   };
   const { conflict: dm1, upkeep: dm2, refused: dm3 } = DEMO_MERGES;
-  const merged1 = new RegExp(`^hq-${dm1.id} merged into main`);
+  // "Esha’s hq-34 merged into main" since 14 Dec: the line names whose story it was.
+  const merged1 = new RegExp(`(^|’s )hq-${dm1.id} merged into main`);
   const demoQuestion = entries.find((e): e is Extract<ThreadEntry, { kind: "question" }> => e.kind === "question" && e.number === DEMO_QUESTION.number);
   const planned = state.status !== "new" && state.status !== "planning";
   const prMade = pr !== "none";
@@ -2133,6 +2294,30 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
   // isn't this chapter's, so it can't skip Try again, Auto and Manual).
   const prUpdated = saidAfter(/^Builder stopped/, /^Pull request updated by /);
   const ended = state.status === "done" || state.status === "cancelled";
+
+  // ---- hq-26's demo ("Rebase to main", Shubham, 14 Dec): two stories change the same lines. In his example Ajay's
+  // story merged first and Vijay's was in review; here Skye's hq-25 merges and hq-26 is yours. Each step is done once
+  // it has happened, from the strip or with the page's own buttons. ----
+  const other26 = ownerFirstOf(25) ?? "Its owner";
+  const hq26Steps: MainDemoStep[] = [
+    {
+      label: `${mergerFirst === "you" ? "You merge" : `${mergerFirst} merges`} ${other26}’s hq-25 into main`,
+      live: `${other26} plays Ajay, you play Vijay. Before, nothing showed until you pressed Create pull request.`,
+      run: () => mergedUnder(25, 6),
+    },
+    {
+      label: "You press Resolve conflict and rebuild",
+      live: "Both sides are kept, hq-25’s checks run too, and the preview gets both changes. You stay in review.",
+      run: () => settleInReview(),
+    },
+    {
+      label: "You try it, then create the pull request",
+      live: `${other26} is told, because it changes lines hq-25 wrote. ${mergerFirst === "you" ? "You merge" : `${mergerFirst} merges`} it as usual.`,
+      run: () => act.createPr(),
+    },
+  ];
+  const hq26At = prMade ? 3 : lineSaid(/^Brought in hq-25/) ? 2 : lineSaid(/hq-25 merged into main/) ? 1 : 0;
+  const hq26Wait = busy ? "Watch the chat and the Pull request box…" : undefined;
   const reviewed = lineSaid(merged1) || prMade;
   const storyPreview = activity.find((x) => x.kind === "preview" && x.scope !== "app" && x.state === "done");
   const appPreview = activity.find((x) => x.kind === "preview" && x.scope === "app");
@@ -2154,8 +2339,9 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
     whole: Boolean(seen.app) || reviewed,
     save: savedDecisions.length > 0 || reviewed,
     main1: reviewed,
-    createpr: pushConflict || lineSaid(/^Compared with main before/) || prMade,
-    settle: prMade,
+    // Settled while in review (14 Dec), or on the way to the pull request after "Not now".
+    settle: lineSaid(new RegExp(`^Brought in hq-${dm1.id}`)) || prMade,
+    createpr: prMade,
     changes: saidAfter(/^Pull request created by/, /^Approved again by /) || ended,
     retry: (lineSaid(/^Builder stopped/) && state.need !== "stuck") || prUpdated || ended,
     auto: auto || prUpdated || ended,
@@ -2200,9 +2386,9 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
       shots: () => note(DEMO_NOTES.screenshots),
       whole: () => appPreview && preview.start(appPreview.id),
       save: () => lastReport && saveDecision(lastReport.id, plainText(lastReport.text, lastReport.report), "the agent"),
-      main1: () => mainMerges(dm1.id, dm1.clashes),
+      main1: () => mergedUnder(dm1.id, dm1.clashes),
+      settle: () => settleInReview(),
       createpr: act.createPr,
-      settle: () => settleThenPr(),
       changes: () => note(DEMO_NOTES.change, true),
       retry: act.restart,
       auto: () => pickMode("auto"),
@@ -2233,12 +2419,12 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
           Phones scroll as one white page, the activity folded under "Activity". */}
       {/* The wash's two colours follow Manual | Auto (Shubham, 30 Nov; src/components/mode/mode.css): blue and orange
           on Auto, soft greys on Manual. Here all of it is 1.5% darker than elsewhere (Shubham, 1 Dec, picked from 1%, 1.5%
-          and 2% side by side: "so the white cards will be visible and pop out more"): #F0F0F3 under the colours, and the
+          and 2% side by side: "so the white cards will be visible and pop out more"): --wash-base under the colours, and the
           colours mixed with 1.5% black, so it still fades between the modes. The dashboard and Ask PM paint their own,
           as they were. */}
       <main
         id="main"
-        className="md:relative md:flex md:h-[calc(100dvh-var(--bar-h))] md:overflow-hidden md:p-2 md:[background:radial-gradient(60%_55%_at_0%_0%,color-mix(in_srgb,var(--wash-cool,#E9EEFA)_98.5%,#000)_0%,transparent_70%),radial-gradient(55%_60%_at_100%_100%,color-mix(in_srgb,var(--wash-warm,#FBE3D6)_98.5%,#000)_0%,transparent_72%),#F0F0F3] lg:p-4"
+        className="md:relative md:flex md:h-[calc(100dvh-var(--bar-h))] md:overflow-hidden md:p-2 md:[background:radial-gradient(60%_55%_at_0%_0%,color-mix(in_srgb,var(--wash-cool,var(--wash-auto-cool))_98.5%,black)_0%,transparent_70%),radial-gradient(55%_60%_at_100%_100%,color-mix(in_srgb,var(--wash-warm,var(--wash-auto-warm))_98.5%,black)_0%,transparent_72%),var(--wash-base)] lg:p-4"
       >
         {/* The activity column's one announcement line: finishes only (the chat already says when work starts). */}
         <p role="status" className="sr-only">
@@ -2246,7 +2432,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
         </p>
         {/* The builder: the conversation where the story is planned, built and changed. White on the wash with no outline,
             like the boxes beside it (Shubham, 30 Nov; DESIGN.md §3.5: one way of setting things apart at a time). */}
-        <div className="px-4 pt-4 pb-6 md:flex md:min-h-0 md:min-w-0 md:flex-1 md:flex-col md:overflow-hidden md:rounded-[24px] md:bg-white md:p-0">
+        <div className="px-4 pt-4 pb-6 md:flex md:min-h-0 md:min-w-0 md:flex-1 md:flex-col md:overflow-hidden md:rounded-card md:bg-card md:p-0">
           {/* One quiet row across the top of the card, like Ask PM's title row (Shubham, 25 Nov: simpler): the way back,
               the story's name with its ID and its status (said once, here), then ⋯, which also holds Previous, Next and
               Copy link. Phones: the way back, the status and the buttons, then the name on its own row. */}
@@ -2256,14 +2442,14 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
           <header className="flex flex-none flex-wrap items-center gap-x-2 gap-y-1.5 md:px-5 md:py-3 lg:h-14 lg:flex-nowrap lg:py-0">
             {backLink}
             {/* The name opens Story details: the title in full and everything that was written (Shubham, 26 Nov). */}
-            <h1 className="order-3 m-0 flex min-w-0 basis-full text-xl font-semibold tracking-title text-[var(--tx)] lg:order-none lg:basis-auto">
+            <h1 className="order-3 m-0 flex min-w-0 basis-full text-xl font-semibold tracking-title text-foreground lg:order-none lg:basis-auto">
               {/* The full name stays in the tooltip, as wherever a title is cut (DESIGN.md §3.2). */}
               <Tip
                 side="bottom"
                 label={
                   <>
                     {story.title}
-                    <span className="mt-0.5 block text-white/70">Open story details</span>
+                    <span className="mt-0.5 block text-on-inverse/70">Open story details</span>
                   </>
                 }
               >
@@ -2272,13 +2458,13 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
                   aria-haspopup="dialog"
                   onClick={() => openDetails()}
                   // A soft highlight behind the title on hover, no underline (Shubham, 27 Nov).
-                  className={`${TAP} -mx-1.5 min-w-0 rounded-[8px] px-1.5 text-left transition-colors duration-[120ms] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary lg:truncate`}
+                  className={`${TAP} -mx-1.5 min-w-0 rounded-lg px-1.5 text-left transition-colors duration-(--duration-instant) hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary lg:truncate`}
                 >
                   {story.title}
                 </button>
               </Tip>
             </h1>
-            <span className="inline-flex h-5 flex-none items-center rounded-md bg-field px-1.5 font-mono text-xs text-[var(--tx2)]">{ref}</span>
+            <span className="inline-flex h-5 flex-none items-center rounded-md bg-field px-1.5 font-mono text-xs text-muted-foreground">{ref}</span>
             <StatusBadge status={state.status} detail={status.detail ?? status.turn} dot={status.dot} turn={turn} need={state.need} robotRun={robotRun} />
             <span aria-hidden="true" className="hidden flex-1 lg:block" />
             <span className="ml-auto flex flex-none items-center gap-1 lg:ml-0">
@@ -2299,7 +2485,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
           </header>
 
           {!wide && (
-            <details data-tour="fold" className="group peer mt-3 rounded-[12px] border border-[var(--card-line)] px-4 md:hidden">
+            <details data-tour="fold" className="group peer mt-3 rounded-xl border border-border-card px-4 md:hidden">
               <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-2 [&::-webkit-details-marker]:hidden">
                 <ActivitySummary items={activity} yours={yours} />
               </summary>
@@ -2308,7 +2494,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
           )}
           {/* Phones, with Activity closed: a running preview's Stop stays one tap away. */}
           {runningPreview && (
-            <div className="mt-2 flex h-12 items-center rounded-xl border border-[var(--card-line)] bg-white pr-1.5 pl-3 peer-open:hidden md:hidden">
+            <div className="mt-2 flex h-12 items-center rounded-xl border border-border-card bg-card pr-1.5 pl-3 peer-open:hidden md:hidden">
               <PreviewRow item={runningPreview} preview={preview} onSoon={(m) => showToast(m)} />
             </div>
           )}
@@ -2321,6 +2507,24 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
             {story.id === 35 && (
               <div className={`mb-1 flex-none md:pt-3 ${BOX_COLUMN}`}>
                 <MainDemo steps={demoSteps} at={demoAt} wait={demoWait} />
+              </div>
+            )}
+            {/* hq-26's demo: two stories change the same lines ("Rebase to main"), then what the other owner gets. */}
+            {story.id === 26 && (
+              <div className={`mb-1 flex-none md:pt-3 ${BOX_COLUMN}`}>
+                <MainDemo
+                  title="Demo · two stories, the same lines"
+                  steps={hq26Steps}
+                  at={hq26At}
+                  wait={hq26Wait}
+                  end={toldNotice ? `${other26} got this notice:` : undefined}
+                />
+                {toldNotice && (
+                  // The row as it shows in Skye's Notifications, under Updates: white on the white chat, so a hairline.
+                  <ul aria-label={`What ${other26} gets in Notifications`} className="m-0 mt-1.5 list-none rounded-2xl bg-card p-0 ring-1 ring-border">
+                    <NoticeRow n={toldNotice} unread onOpen={(e) => e.preventDefault()} />
+                  </ul>
+                )}
               </div>
             )}
             {/* hq-100's demo: the whole story, start to end, in a slim strip at the top of the chat. */}
@@ -2337,7 +2541,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
             )}
             <div className="relative flex min-h-0 flex-1 flex-col">
             {/* Older messages fade out under the box's header, as newer ones do under the message box. */}
-            <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 z-10 hidden h-6 md:block ${chat.fadeTop}`} />
+            <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 z-(--z-sticky) hidden h-6 md:block ${chat.fadeTop}`} />
             <div
               ref={scrollRef}
               onScroll={(e) => {
@@ -2427,9 +2631,9 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
               data-tour="box"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1, transition: { duration: reduce ? 0.15 : 0.25, delay: reduce ? 0 : 0.1, ease: [0.2, 0, 0, 1] } }}
-              className={`sticky bottom-0 z-20 flex-none bg-white pt-2 pb-4 ${BOX_COLUMN}`}
+              className={`sticky bottom-0 z-(--z-shell) flex-none bg-card pt-2 pb-4 ${BOX_COLUMN}`}
             >
-              {/* `z-20`: above anything raised inside the messages (a message's "Save as decision", a tap area), which
+              {/* `z-(--z-shell)`: above anything raised inside the messages (a message's "Save as decision", a tap area), which
                   would otherwise show through the box as the chat scrolls under it on a phone. */}
               {/* Messages fade out as they pass under the box. */}
               <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 -top-10 h-10 ${chat.fade}`} />
@@ -2440,7 +2644,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
                     setAtBottom(true);
                     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
                   }}
-                  className={`absolute -top-12 left-1/2 z-10 inline-flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full border border-[var(--card-line)] bg-white px-3 text-sm font-medium ${TAP_AREA} ${chat.enter}`}
+                  className={`absolute -top-12 left-1/2 z-(--z-sticky) inline-flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full border border-border-card bg-card px-3 text-sm font-medium ${TAP_AREA} ${chat.enter}`}
                 >
                   <ArrowDown aria-hidden="true" size={14} strokeWidth={2} />
                   Jump to latest
@@ -2454,12 +2658,12 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
                 // Sent to a teammate: the message box gives way to who has it, until they act or you take it back.
                 <motion.div key="handed" {...(reduce ? SWAP_FADE : SWAP)}>
                   {/* Narrow screens: the words get the row, and Take it back goes under them, full width. */}
-                  <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2.5 rounded-[20px] border border-[var(--card-line)] bg-[#FAFAFA] py-2.5 pr-2.5 pl-4 max-sm:p-3">
+                  <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2.5 rounded-card border border-border-card bg-background py-2.5 pr-2.5 pl-4 max-sm:p-3">
                     <div className="flex min-w-0 flex-1 basis-64 items-center gap-3">
                       <PersonAvatar initials={handedTo.initials} size={24} />
-                      <p className="m-0 min-w-0 flex-1 text-sm text-[var(--tx)]">
+                      <p className="m-0 min-w-0 flex-1 text-sm text-foreground">
                         <span className="font-medium">With {handedTo.name}</span>
-                        <span className="text-[var(--tx2)]">
+                        <span className="text-muted-foreground">
                           {" "}
                           · paused for you until {handedFirst} {HANDOFF[handedTo.need]?.until ?? "acts"}
                         </span>
@@ -2485,7 +2689,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
                       setRebuild(false);
                       setWritingFor(null);
                     }}
-                    className="mb-2 inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/5 hover:text-[var(--tx)]"
+                    className="mb-2 inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium text-muted-foreground transition-colors duration-(--duration-instant) hover:bg-hover hover:text-foreground"
                   >
                     <ArrowLeft aria-hidden="true" size={12} strokeWidth={2} />
                     Back to the decision
@@ -2531,7 +2735,7 @@ function StoryView({ story, data }: { story: StoryItem; data: StoryPageData }) {
             the column scrolls, its top in line with the chat card's. No Team here (Shubham, 26 Nov): people talk in
             Messages. */}
         {wide && (
-          <aside data-tour="panel" aria-label="Status, decisions, output and history" className="hidden w-[300px] flex-none lg:ml-4 lg:flex xl:w-[320px]">
+          <aside data-tour="panel" aria-label="Status, decisions, output and history" className="hidden w-75 flex-none lg:ml-4 lg:flex xl:w-80">
             {/* `relative` keeps the rows' screen-reader text inside the scroll area. */}
             <div className="relative flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto">
               {statusPicker(true)}

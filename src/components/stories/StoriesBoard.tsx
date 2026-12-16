@@ -87,7 +87,7 @@ function StoryCard({
       initial={arrived === "move" || arrived === "merge" ? { opacity: 0, y: drop.y } : false}
       animate={{ opacity: 1, y: 0, transition: { duration: drop.duration, ease: EASE_OUT } }}
       exit={{ opacity: 0, transition: { duration: 0.15, ease: EASE_IN } }}
-      className="relative overflow-hidden rounded-xl border border-[var(--card-line)] bg-white p-3 text-left transition-[border-color] duration-[120ms] hover:border-[var(--card-line-h)] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-[var(--cta)]"
+      className="relative overflow-hidden rounded-xl border border-border-card bg-card p-3 text-left transition-[border-color] duration-(--duration-instant) hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus"
     >
       {/* Just moved here: a moment of highlight (DESIGN.md §8.4), green when it merged (§8.6). */}
       {arrived && (
@@ -106,7 +106,7 @@ function StoryCard({
           initial={{ opacity: 1 }}
           animate={{ opacity: 0 }}
           transition={{ duration: 0.6, delay: 0.8 }}
-          className="pointer-events-none absolute inset-0 bg-[var(--row-sel)]"
+          className="pointer-events-none absolute inset-0 bg-selected"
         />
       )}
       <div className="relative flex flex-col gap-2.5">
@@ -116,15 +116,15 @@ function StoryCard({
           className="flex flex-col gap-1 outline-none after:absolute after:-inset-3 after:content-['']"
         >
           {/* The light top line: which story, whose, and when it last moved. */}
-          <span className="truncate text-xs text-[var(--tx2)] tabular-nums">
+          <span className="truncate text-xs text-muted-foreground tabular-nums">
             <span className="font-mono">{ref}</span>
             {rest && ` · ${rest}`}
           </span>
-          <span className="line-clamp-2 text-sm font-medium text-[var(--tx)]">{story.title}</span>
-          {story.why && <span className="line-clamp-1 text-xs text-[var(--tx2)]">{story.why}</span>}
+          <span className="line-clamp-2 text-sm font-medium text-foreground">{story.title}</span>
+          {story.why && <span className="line-clamp-1 text-xs text-muted-foreground">{story.why}</span>}
           {/* Another story changes the same part: said early, so the team can pick an order before they collide. */}
           {story.overlaps && story.overlaps.length > 0 && (
-            <span className="flex min-w-0 items-center gap-1 text-xs text-[var(--tx2)]">
+            <span className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
               <GitCompareArrows aria-hidden="true" size={12} strokeWidth={2} className="flex-none" />
               <span className="truncate">Overlaps with {story.overlaps.map(storyRef).join(", ")}</span>
             </span>
@@ -137,11 +137,11 @@ function StoryCard({
         <div className="flex items-center justify-between gap-2">
           {/* One status chip: a robot at work (it turns), a person's turn, or how it ended. Above the stretched link,
               so hovering a robot's chip shows who's doing what. */}
-          <span aria-hidden="true" className="relative z-10 flex min-w-0">
+          <span aria-hidden="true" className="relative z-(--z-sticky) flex min-w-0">
             <CardStatus story={story} />
           </span>
           {/* Above the stretched link, so clicking it picks an owner instead of opening the story. */}
-          <span className="relative z-10 flex flex-none">
+          <span className="relative z-(--z-sticky) flex flex-none">
             <OwnerPicker
               owner={story.owner}
               people={people}
@@ -195,25 +195,26 @@ export function StoriesBoard({ columns, justAdded, onNew, landed, landing, zones
           // On the page's grey wash (from 768 px) a grey lane disappeared (Shubham, 26 Nov): each lane is a frosted white
           // panel with a hairline, lighter than the page, so the columns read and the cards sit in them. Phones, where the
           // page is white, keep the grey lane.
-          className="flex w-[85%] flex-none snap-start flex-col rounded-[14px] bg-[var(--ctl-bg-on)] md:max-h-full md:w-auto md:min-w-[240px] md:flex-1 md:basis-0 md:bg-white/60 md:ring-1 md:ring-black/[0.05]"
+          className="flex w-[85%] flex-none snap-start flex-col rounded-2xl bg-hover md:max-h-full md:w-auto md:min-w-60 md:flex-1 md:basis-0 md:bg-card/60 md:ring-1 md:ring-border"
         >
           <header className="flex-none px-4 pt-3.5 pb-3">
-            <h2 id={`column-${col.key}`} className="flex items-baseline gap-2 text-sm font-semibold text-[var(--tx)]">
+            <h2 id={`column-${col.key}`} className="flex items-baseline gap-2 text-sm font-semibold text-foreground">
               {col.label}
               {/* The count changes in place, with a moment of highlight. */}
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.span
                   key={col.stories.length}
-                  initial={{ opacity: 0, backgroundColor: "rgba(0,0,0,0.08)" }}
+                  // tokens-ok: framer-motion animates between numbers; the flash is the --border ink fading out.
+                  initial={{ opacity: 0, backgroundColor: "rgba(0,0,0,0.08)" }} // tokens-ok
                   animate={{ opacity: 1, backgroundColor: "rgba(0,0,0,0)", transition: { opacity: { duration: 0.15 }, backgroundColor: { duration: 0.6 } } }}
                   exit={{ opacity: 0, transition: { duration: 0.1 } }}
-                  className="-mx-1 rounded-[6px] px-1 text-sm font-normal text-[var(--tx2)] tabular-nums"
+                  className="-mx-1 rounded-md px-1 text-sm font-normal text-muted-foreground tabular-nums"
                 >
                   {col.stories.length}
                 </motion.span>
               </AnimatePresence>
             </h2>
-            <p className="mt-0.5 text-xs text-[var(--tx2)]">{col.hint}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">{col.hint}</p>
           </header>
           <motion.div layoutScroll className="px-2 pb-2 md:min-h-0 md:overflow-y-auto">
             {/* Always there, so a card landing in an empty lane still drops in, and the last one leaving still fades. */}
@@ -233,7 +234,7 @@ export function StoriesBoard({ columns, justAdded, onNew, landed, landing, zones
               </AnimatePresence>
             </ul>
             {col.stories.length === 0 && (
-              <p className="m-0 flex h-16 items-center justify-center text-xs text-[var(--tx2)]">No stories here</p>
+              <p className="m-0 flex h-16 items-center justify-center text-xs text-muted-foreground">No stories here</p>
             )}
           </motion.div>
           {/* Pinned under the scrolling cards, so it's always in reach. */}
@@ -242,7 +243,7 @@ export function StoriesBoard({ columns, justAdded, onNew, landed, landing, zones
               <button
                 type="button"
                 onClick={onNew}
-                className="flex h-10 w-full items-center gap-2 rounded-[10px] px-3 text-sm text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/[0.05] hover:text-[var(--tx)]"
+                className="flex h-10 w-full items-center gap-2 rounded-xl px-3 text-sm text-muted-foreground transition-colors duration-(--duration-instant) hover:bg-field hover:text-foreground"
               >
                 <Plus aria-hidden="true" size={16} strokeWidth={1.75} />
                 New story

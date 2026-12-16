@@ -5,6 +5,7 @@ import { Collapse } from "./Collapse";
 import { PanelSection } from "./PanelSection";
 import { TAP } from "./controls";
 
+import { Tip } from "./Tip";
 // Decisions, under the status on the right (Shubham, 26 Nov): what was settled on this story, by whom and when, kept
 // for good, so a misunderstanding or a debate can always be settled by looking it up. Newest first, one line each;
 // a row opens to say where it came from, with "See in chat" and, for answers and saved decisions, "Change". A change
@@ -26,7 +27,7 @@ function KindIcon({ kind }: { kind: Decision["kind"] }) {
   return kind === "approval" ? <Stamp {...props} /> : kind === "answer" ? <Signpost {...props} /> : <Quote {...props} />;
 }
 
-const LINK = `${TAP} inline-flex min-h-6 items-center rounded-[4px] text-xs font-medium text-[var(--tx)] underline decoration-black/20 underline-offset-2 transition-colors duration-[120ms] hover:decoration-current`;
+const LINK = `${TAP} inline-flex min-h-6 items-center rounded-sm text-xs font-medium text-foreground underline decoration-border-control underline-offset-2 transition-colors duration-(--duration-instant) hover:decoration-current`;
 
 interface StoryDecisionsProps {
   /** Newest first. */
@@ -80,9 +81,9 @@ export function StoryDecisions({ decisions, open, onSee, inChat, onChange, boxed
           <button
             type="button"
             onClick={() => onSee(open[0].id)}
-            className={`${TAP} inline-flex h-6 items-center gap-1.5 rounded-full bg-warning-tint px-2 text-xs font-medium text-warning-ink transition-[filter] duration-[120ms] hover:brightness-95`}
+            className={`${TAP} inline-flex h-6 items-center gap-1.5 rounded-full bg-warning-tint px-2 text-xs font-medium text-warning-ink transition-[filter] duration-(--duration-instant) hover:brightness-95`}
           >
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-[#d97706]" />
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-warning" />
             {open.length} open
           </button>
         )
@@ -90,10 +91,10 @@ export function StoryDecisions({ decisions, open, onSee, inChat, onChange, boxed
     >
       {decisions.length === 0 ? (
         <div className="mt-1.5 flex items-start gap-2.5">
-          <span aria-hidden="true" className="flex size-7 flex-none items-center justify-center rounded-full border border-dashed border-black/[0.2] text-[var(--tx2)]">
+          <span aria-hidden="true" className="flex size-7 flex-none items-center justify-center rounded-full border border-dashed border-border-control text-muted-foreground">
             <Stamp size={13} strokeWidth={2} />
           </span>
-          <p className="m-0 text-xs text-pretty text-[var(--tx2)]">
+          <p className="m-0 text-xs text-pretty text-muted-foreground">
             Nothing decided yet. Answers to questions, approvals and messages you save as decisions are kept here for good.
           </p>
         </div>
@@ -105,7 +106,7 @@ export function StoryDecisions({ decisions, open, onSee, inChat, onChange, boxed
         </ul>
       )}
       {(hidden > 0 || all) && decisions.length > SHOWN && (
-        <button type="button" onClick={() => setAll((a) => !a)} className={`${LINK} mt-1 self-start text-[var(--tx2)]`}>
+        <button type="button" onClick={() => setAll((a) => !a)} className={`${LINK} mt-1 self-start text-muted-foreground`}>
           {all ? "Show fewer" : `Show all ${decisions.length}`}
         </button>
       )}
@@ -145,21 +146,22 @@ function DecisionRow({ d, onSee, inChat, onChange }: { d: Decision; onSee: (id: 
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="group flex w-full items-start gap-2.5 rounded-xl px-2 py-1.5 text-left transition-colors duration-[120ms] hover:bg-hover"
+        className="group flex w-full items-start gap-2.5 rounded-xl px-2 py-1.5 text-left transition-colors duration-(--duration-instant) hover:bg-hover"
       >
-        <span
-          aria-hidden="true"
-          title={KIND[d.kind].say}
-          className={`mt-0.5 flex size-7 flex-none items-center justify-center rounded-full ${replaced ? "bg-field text-[var(--tx2)]" : "bg-[#111112] text-white"}`}
-        >
-          <KindIcon kind={d.kind} />
-        </span>
+        <Tip label={KIND[d.kind].say}>
+          <span
+            aria-hidden="true"
+            className={`mt-0.5 flex size-7 flex-none items-center justify-center rounded-full ${replaced ? "bg-field text-muted-foreground" : "bg-inverse text-white"}`}
+          >
+            <KindIcon kind={d.kind} />
+          </span>
+        </Tip>
         <span className="min-w-0 flex-1">
           <span className="sr-only">{KIND[d.kind].say}: </span>
-          <span className={`block text-sm font-medium text-pretty ${replaced ? "text-[var(--tx2)] line-through decoration-[var(--tx2)]/60" : "text-[var(--tx)]"}`}>
+          <span className={`block text-sm font-medium text-pretty ${replaced ? "text-muted-foreground line-through decoration-muted-foreground/60" : "text-foreground"}`}>
             {d.text}
           </span>
-          <span className="block text-xs text-[var(--tx2)]">
+          <span className="block text-xs text-muted-foreground">
             {d.replacedBy ? `Replaced by ${d.replacedBy.by} · ${d.replacedBy.at}` : `${d.by} · ${d.at}`}
           </span>
         </span>
@@ -167,20 +169,20 @@ function DecisionRow({ d, onSee, inChat, onChange }: { d: Decision; onSee: (id: 
           aria-hidden="true"
           size={14}
           strokeWidth={1.75}
-          className={`mt-[3px] flex-none text-[var(--tx2)] opacity-0 transition-[transform,opacity] duration-[120ms] group-hover:opacity-100 group-focus-visible:opacity-100 ${open ? "rotate-90 opacity-100" : ""}`}
+          className={`mt-1 flex-none text-muted-foreground opacity-0 transition-[transform,opacity] duration-(--duration-instant) group-hover:opacity-100 group-focus-visible:opacity-100 ${open ? "rotate-90 opacity-100" : ""}`}
         />
       </button>
       <Collapse open={open}>
-        <div className="pt-0.5 pr-2 pb-2 pl-[46px]">
-          {where && <p className="m-0 text-xs text-pretty text-[var(--tx2)]">{where}</p>}
+        <div className="pt-0.5 pr-2 pb-2 pl-11.5">
+          {where && <p className="m-0 text-xs text-pretty text-muted-foreground">{where}</p>}
           {d.others && d.others.length > 0 && (
-            <p className="m-0 mt-1 text-xs text-pretty text-[var(--tx2)]">
+            <p className="m-0 mt-1 text-xs text-pretty text-muted-foreground">
               Not chosen: {d.others.join(" · ")}
             </p>
           )}
           {editing ? (
             <form onSubmit={save} className="mt-2 flex flex-col gap-2">
-              <label htmlFor={inputId} className="text-xs font-medium text-[var(--tx)]">
+              <label htmlFor={inputId} className="text-xs font-medium text-foreground">
                 The new decision
               </label>
               <textarea
@@ -189,14 +191,14 @@ function DecisionRow({ d, onSee, inChat, onChange }: { d: Decision; onSee: (id: 
                 onChange={(e) => setDraft(e.target.value)}
                 rows={2}
                 autoFocus
-                className="field-sizing-content max-h-32 min-h-14 w-full resize-none rounded-[10px] border border-[var(--ctl)] bg-white px-2.5 py-1.5 text-sm text-[var(--tx)] pointer-coarse:text-base outline-none focus:border-[var(--cta)]"
+                className="field-sizing-content max-h-32 min-h-14 w-full resize-none rounded-xl border border-border-control bg-card px-2.5 py-1.5 text-sm text-foreground pointer-coarse:text-base outline-none focus:border-primary"
               />
-              <p className="m-0 text-xs text-[var(--tx2)]">The old one stays, crossed out, so you can see what changed.</p>
+              <p className="m-0 text-xs text-muted-foreground">The old one stays, crossed out, so you can see what changed.</p>
               <div className="flex gap-2">
                 <button
                   type="submit"
                   disabled={!draft.trim() || draft.trim() === d.text}
-                  className="inline-flex h-7 items-center rounded-full bg-[var(--cta)] px-3 text-sm font-medium text-white transition-colors duration-[120ms] hover:bg-[var(--cta-h)] disabled:bg-[#E4E4E7]"
+                  className="inline-flex h-7 items-center rounded-full bg-primary px-3 text-sm font-medium text-white transition-colors duration-(--duration-instant) hover:bg-primary-hover disabled:bg-pressed"
                 >
                   Save change
                 </button>
@@ -206,7 +208,7 @@ function DecisionRow({ d, onSee, inChat, onChange }: { d: Decision; onSee: (id: 
                     setEditing(false);
                     setDraft(d.text);
                   }}
-                  className="inline-flex h-7 items-center rounded-full border border-[var(--ctl)] bg-white px-3 text-sm font-medium text-[var(--tx)] hover:bg-[var(--ctl-bg-h)]"
+                  className="inline-flex h-7 items-center rounded-full border border-border-control bg-card px-3 text-sm font-medium text-foreground hover:bg-hover"
                 >
                   Cancel
                 </button>

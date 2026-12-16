@@ -25,7 +25,7 @@ const previous = articles[at - 1];
 const next = articles[at + 1];
 ---
 
-<main id="main" class="mx-auto w-full max-w-[1088px] px-4 pt-6 pb-24 text-foreground md:px-8 lg:pt-10">
+<main id="main" class="mx-auto w-full max-w-272 px-4 pt-6 pb-24 text-foreground md:px-8 lg:pt-10">
   <div class="min-[900px]:grid min-[900px]:grid-cols-[240px_minmax(0,720px)] min-[900px]:justify-center min-[900px]:gap-12 xl:gap-16">
     <aside class="hidden min-[900px]:block">
       {/* In view 24 px under the top bar, and scrolling on its own when it's taller than the window. */}
@@ -44,7 +44,7 @@ const next = articles[at + 1];
             aria-hidden="true"
             size={16}
             strokeWidth={1.75}
-            className="text-muted-foreground transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
+            className="text-muted-foreground transition-transform duration-(--duration-fast) group-open:rotate-180 motion-reduce:transition-none"
           />
         </summary>
         <div class="border-t border-border p-1">
@@ -79,7 +79,7 @@ const next = articles[at + 1];
               <a
                 href={`/docs/${previous.slug}`}
                 rel="prev"
-                class="-mx-3 -my-2 block rounded-lg px-3 py-2 transition-colors duration-100 hover:bg-hover"
+                class="-mx-3 -my-2 block rounded-lg px-3 py-2 transition-colors duration-(--duration-instant) hover:bg-hover"
               >
                 <span class="flex items-center gap-1 text-xs font-medium text-muted-foreground">
                   <ArrowLeft aria-hidden="true" size={12} strokeWidth={2} />
@@ -95,7 +95,7 @@ const next = articles[at + 1];
               <a
                 href={`/docs/${next.slug}`}
                 rel="next"
-                class="-mx-3 -my-2 block rounded-lg px-3 py-2 transition-colors duration-100 hover:bg-hover sm:text-right"
+                class="-mx-3 -my-2 block rounded-lg px-3 py-2 transition-colors duration-(--duration-instant) hover:bg-hover sm:text-right"
               >
                 <span class="flex items-center gap-1 text-xs font-medium text-muted-foreground sm:justify-end">
                   Next

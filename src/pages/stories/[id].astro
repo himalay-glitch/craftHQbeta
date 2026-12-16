@@ -29,7 +29,7 @@ const data: StoryPageData = {
   thread: story && !demo ? (threads[storyId] ?? buildThread(story, storiesData.people, storiesData.viewer)) : null,
   viewer: storiesData.viewer,
   people: storiesData.people,
-  stories: storiesData.stories.map(({ id, title }) => ({ id, title })),
+  stories: storiesData.stories.map(({ id, title, owner }) => ({ id, title, owner })),
   queue: storiesData.stories.map(({ id, title, status, need, waitingOn, meta, outcome, pr, updated }) => ({ id, title, status, need, waitingOn, meta, outcome, pr, updated })),
   merger: storiesData.merger,
 };

@@ -1,5 +1,6 @@
 import { ArrowUpRight, LoaderCircle } from "lucide-react";
 
+import { Tip } from "@/components/stories/Tip";
 // Connectors as cards (Shubham, 26 Nov: "show the connectors like this", New story → Import's "Where is the ticket?"
 // grid): the mark on a white tile, the name with one muted line under it, and the state on the right, "● Connected" or
 // "Connect". One click on a card that isn't connected starts connecting it (Shubham, 26 Nov: "I have to connect two
@@ -13,8 +14,8 @@ const FACE = "flex w-full min-w-0 items-center gap-3 px-3 py-2.5 text-left";
 
 /** The card's top line as a button or link: one click connects (or, when it can't, opens the card to say why). */
 export const faceButton = (open: boolean) =>
-  `${FACE} cursor-pointer transition-colors duration-150 hover:bg-hover focus-visible:outline-2 ` +
-  `focus-visible:outline-offset-2 focus-visible:outline-primary ${open ? "rounded-t-[11px]" : "rounded-[11px]"}`;
+  `${FACE} cursor-pointer transition-colors duration-(--duration-fast) hover:bg-hover focus-visible:outline-2 ` +
+  `focus-visible:outline-offset-2 focus-visible:outline-primary ${open ? "rounded-t-xl" : "rounded-xl"}`;
 
 /** The top line when there's nothing to open: connected, or partway through connecting. */
 export const FACE_STATIC = `${FACE} outline-none`;
@@ -31,9 +32,11 @@ export function FaceText({ name, sub, tag }: { name: string; sub: string; tag?: 
         {tag ? <span className="ml-1.5 text-xs font-normal text-muted-foreground">{tag}</span> : null}
       </span>
       {/* One line, like the import's cards; the whole of it on hover ("@crafthq-demo · 3 repositories"). */}
-      <span title={sub} className="block truncate text-xs text-muted-foreground">
-        {sub}
-      </span>
+      <Tip label={sub}>
+        <span className="block truncate text-xs text-muted-foreground">
+          {sub}
+        </span>
+      </Tip>
     </span>
   );
 }

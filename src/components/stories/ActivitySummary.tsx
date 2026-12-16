@@ -22,7 +22,7 @@ export function ActivitySummary({ items, yours }: { items: ActivityItem[]; yours
           <Tile key={top.state} item={top} size={28} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">{top.title}</span>
-            <span className="block truncate text-xs text-[var(--tx2)]">
+            <span className="block truncate text-xs text-muted-foreground">
               {reasonWord(top, reason, yours)}
               {statusOf(top) && ` · ${statusOf(top)}`}
             </span>
@@ -31,19 +31,19 @@ export function ActivitySummary({ items, yours }: { items: ActivityItem[]; yours
       ) : (
         <span className="min-w-0 flex-1 group-open:hidden">
           <span className="block text-sm font-medium">This story</span>
-          <span className="block truncate text-xs text-[var(--tx2)]">
+          <span className="block truncate text-xs text-muted-foreground">
             Nothing running{ready > 0 && ` · ${ready} ready`}
           </span>
         </span>
       )}
       {running && running.id !== top?.id && (
         <span className="contents group-open:hidden">
-          <span aria-hidden="true" className="size-2 flex-none rounded-full bg-[var(--green)]" />
+          <span aria-hidden="true" className="size-2 flex-none rounded-full bg-success" />
           <span className="sr-only">, preview running</span>
         </span>
       )}
       <span className="hidden flex-1 text-sm font-medium group-open:block">This story</span>
-      <ChevronDown aria-hidden="true" size={16} strokeWidth={1.75} className="flex-none text-[var(--tx2)] transition-transform duration-[120ms] group-open:rotate-180 motion-reduce:transition-none" />
+      <ChevronDown aria-hidden="true" size={16} strokeWidth={1.75} className="flex-none text-muted-foreground transition-transform duration-(--duration-instant) group-open:rotate-180 motion-reduce:transition-none" />
     </>
   );
 }

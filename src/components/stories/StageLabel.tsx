@@ -1,13 +1,14 @@
 import { CircleCheck, CircleSlash, GitMerge, GitPullRequestClosed } from "lucide-react";
 import type { Stage } from "./stage";
 
-// The dashboard's chip pairs (docs/design/dashboard-plan.md §3), each at least 5.7:1. Chips are only for
-// stories that need a person, so they stand out; the robots' own stages are calm text.
+// The status tones (DESIGN.md §3.1, decision 17): amber when a person must act, red when stuck, neutral while it waits.
+// Blue stays for actions. Each pair is at least 5.7:1. Chips are only for stories that need a person, so they stand
+// out; the agents' own stages are calm text.
 export const CHIP: Partial<Record<Stage["tone"], string>> = {
-  you: "bg-[#E9F0FE] text-[#1F57C3]",
-  question: "bg-[#FDF3DC] text-[#8A5300]",
-  stuck: "bg-[#FDECEC] text-[#B3261E]",
-  waiting: "bg-[#F0F0F0] text-[#4A4B4D]",
+  you: "bg-warning-tint text-warning-ink",
+  question: "bg-warning-tint text-warning-ink",
+  stuck: "bg-danger-tint text-danger-ink",
+  waiting: "bg-field text-foreground",
 };
 
 /**
@@ -28,7 +29,7 @@ export function StageLabel({ stage }: { stage: Stage }) {
     const merged = stage.outcome === "merged";
     const Icon = merged ? GitMerge : stage.outcome === "closed" ? GitPullRequestClosed : stage.outcome === "cancelled" ? CircleSlash : CircleCheck;
     return (
-      <span className="inline-flex max-w-full items-center gap-1.5 text-sm text-[var(--tx2)]">
+      <span className="inline-flex max-w-full items-center gap-1.5 text-sm text-muted-foreground">
         <Icon aria-hidden="true" size={14} strokeWidth={1.75} className={`flex-none ${merged ? "text-success" : ""}`} />
         <span className={`truncate ${merged ? "font-medium text-success-ink" : ""}`}>{stage.text}</span>
         {stage.when && <span className="flex-none tabular-nums">· {stage.when}</span>}
@@ -37,10 +38,10 @@ export function StageLabel({ stage }: { stage: Stage }) {
   }
   // A robot is on it with no live run reported (a filled ink dot), or it's waiting (an empty one).
   return (
-    <span className="inline-flex max-w-full items-center gap-2 text-sm text-[var(--tx)]">
+    <span className="inline-flex max-w-full items-center gap-2 text-sm text-foreground">
       <span
         aria-hidden="true"
-        className={`size-2 flex-none rounded-full ${stage.tone === "agent" ? "bg-[var(--tx)]" : "border-[1.5px] border-[var(--tx2)]"}`}
+        className={`size-2 flex-none rounded-full ${stage.tone === "agent" ? "bg-foreground" : "border-[1.5px] border-muted-foreground"}`}
       />
       <span className="truncate">{stage.text}</span>
     </span>

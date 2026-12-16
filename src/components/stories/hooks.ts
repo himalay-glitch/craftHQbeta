@@ -34,14 +34,21 @@ function subscribeUrl(onChange: () => void) {
   };
 }
 
-const readView = (): StoriesView => (new URLSearchParams(window.location.search).get("view") === "list" ? "list" : "board");
+/** The Board view is hidden for now (Shubham, 16 Dec: "hide the Board part right now. Just keep the list"): the page
+ *  shows the list only, with no view tabs, and `?view=board` opens the list too. Its code stays; true brings back the
+ *  board as the default view, with its Board | List tabs. */
+export const BOARD_SHOWN = false;
+const DEFAULT_VIEW: StoriesView = BOARD_SHOWN ? "board" : "list";
 
-/** Board (the default) or List, from `?view=list`, so a link shows the same view (DESIGN.md §4.8). */
-export const useView = () => useSyncExternalStore(subscribeUrl, readView, () => "board" as StoriesView);
+const readView = (): StoriesView =>
+  BOARD_SHOWN && new URLSearchParams(window.location.search).get("view") !== "list" ? "board" : "list";
+
+/** Board (the default while it's shown) or List, from `?view=list`, so a link shows the same view (DESIGN.md §4.8). */
+export const useView = () => useSyncExternalStore(subscribeUrl, readView, () => DEFAULT_VIEW);
 
 export function setView(view: StoriesView) {
   const url = new URL(window.location.href);
-  if (view === "board") url.searchParams.delete("view");
+  if (view === DEFAULT_VIEW) url.searchParams.delete("view");
   else url.searchParams.set("view", view);
   window.history.replaceState(window.history.state, "", url);
   window.dispatchEvent(new Event(URL_EVENT));

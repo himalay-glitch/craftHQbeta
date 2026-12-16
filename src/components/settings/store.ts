@@ -18,14 +18,14 @@ import type {
 
 /** DESIGN.md §3.1, categorical colours, in slot order. Projects take the next unused one. */
 export const PROJECT_COLOURS = [
-  { value: "#2f6fed", name: "Blue" },
-  { value: "#eb6834", name: "Orange" },
-  { value: "#1baf7a", name: "Aqua" },
-  { value: "#eda100", name: "Yellow" },
-  { value: "#e87ba4", name: "Magenta" },
-  { value: "#008300", name: "Green" },
-  { value: "#6250d6", name: "Violet" },
-  { value: "#e34948", name: "Red" },
+  { value: "var(--cat-1)", name: "Blue" },
+  { value: "var(--cat-2)", name: "Orange" },
+  { value: "var(--cat-3)", name: "Aqua" },
+  { value: "var(--cat-4)", name: "Yellow" },
+  { value: "var(--cat-5)", name: "Magenta" },
+  { value: "var(--cat-6)", name: "Green" },
+  { value: "var(--cat-7)", name: "Violet" },
+  { value: "var(--cat-8)", name: "Red" },
 ] as const;
 
 /** Repositories GitHub lets CraftHQ reach (sample). */
@@ -168,7 +168,7 @@ const WEPOP: ProjectSettings = {
   id: "wepop",
   name: "WePop",
   description: "WePop is an invite-only app for planning nights out with friends: plans, invites, check-in at the door.",
-  colour: "#2f6fed",
+  colour: "var(--cat-1)",
   prefix: "hq",
   yourRole: "admin",
   members: [
@@ -235,7 +235,7 @@ const WEBSITE: ProjectSettings = {
   id: "wepop-website",
   name: "WePop website",
   description: "The public site: the waitlist, the press page and the invite landing pages.",
-  colour: "#eb6834",
+  colour: "var(--cat-2)",
   prefix: "web",
   yourRole: "member",
   members: [
@@ -299,12 +299,19 @@ function withSetups(saved: ProjectRepository[], sample: ProjectRepository[]): Pr
 }
 
 /** A stored project, with the fields it was saved without (added 27 Nov) taken from its sample. */
+/** Colours saved before 16 Dec are hex; each is its categorical token now (DESIGN.md §3.1). */
+const OLD_COLOURS: Record<string, string> = Object.fromEntries(
+  // tokens-ok: the old saved values, matched so they read as their tokens
+  ["#2f6fed", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"].map((hex, i) => [hex, `var(--cat-${i + 1})`]), // tokens-ok
+);
+
 function withDefaults(p: ProjectSettings): ProjectSettings {
   const sample = DEFAULTS.projects.find((d) => d.id === p.id);
   // Saved before 27 Nov, these are missing, whatever the type says.
   return {
     ...sample,
     ...p,
+    colour: OLD_COLOURS[(p.colour ?? "").toLowerCase()] ?? p.colour ?? sample?.colour ?? "var(--cat-1)",
     repositories: withSetups(p.repositories, sample?.repositories ?? []),
     githubLevel: p.githubLevel ?? sample?.githubLevel ?? 1,
     buildingAtOnce: p.buildingAtOnce ?? sample?.buildingAtOnce ?? 6,

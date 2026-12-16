@@ -111,18 +111,18 @@ export function BoardDemo({ stories, onEvent, landing, onLanding, onStop }: Boar
 
   // Unavailable steps stay focusable (aria-disabled), so pressing one never drops keyboard focus.
   const base =
-    "h-7 rounded-full border border-[var(--ctl)] bg-white px-3 text-left text-xs whitespace-nowrap text-[var(--tx)] transition-colors duration-[120ms] hover:border-[var(--ctl-h)] hover:bg-[var(--ctl-bg-h)] aria-disabled:cursor-default aria-disabled:opacity-50 aria-disabled:hover:border-[var(--ctl)] aria-disabled:hover:bg-white";
+    "h-7 rounded-full border border-border-control bg-card px-3 text-left text-xs whitespace-nowrap text-foreground transition-colors duration-(--duration-instant) hover:border-border-control-hover hover:bg-hover aria-disabled:cursor-default aria-disabled:opacity-50 aria-disabled:hover:border-border-control aria-disabled:hover:bg-card";
   const btn = `${base} w-full`;
 
   return (
     <aside
       aria-label="Demo controls"
-      className="fixed right-4 bottom-4 z-50 w-64 rounded-xl border border-dashed border-[var(--ctl-h)] bg-white/95 p-2 backdrop-blur"
+      className="fixed right-4 bottom-4 z-(--z-modal) w-64 rounded-xl border border-dashed border-border-control-hover bg-card/95 p-2 backdrop-blur"
     >
-      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2 rounded-md px-1 py-0.5 text-xs font-medium text-[var(--tx2)]">
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2 rounded-md px-1 py-0.5 text-xs font-medium text-muted-foreground">
         <Cpu aria-hidden="true" size={14} strokeWidth={1.75} />
         <span className="flex-1 text-left">Demo · simulated robots</span>
-        <ChevronDown aria-hidden="true" size={14} strokeWidth={1.75} className={`transition-transform duration-[120ms] ${open ? "" : "-rotate-90"}`} />
+        <ChevronDown aria-hidden="true" size={14} strokeWidth={1.75} className={`transition-transform duration-(--duration-instant) ${open ? "" : "-rotate-90"}`} />
       </button>
       {open && (
         <div className="mt-2 flex flex-col gap-1.5">
@@ -134,7 +134,7 @@ export function BoardDemo({ stories, onEvent, landing, onLanding, onStop }: Boar
               </button>
             );
           })}
-          <div className="flex items-center gap-1.5 px-1 pt-0.5 text-xs text-[var(--tx2)]">
+          <div className="flex items-center gap-1.5 px-1 pt-0.5 text-xs text-muted-foreground">
             <span className="flex-1">Landing</span>
             {(["clear", "subtle"] as const).map((l) => (
               <button
@@ -142,7 +142,7 @@ export function BoardDemo({ stories, onEvent, landing, onLanding, onStop }: Boar
                 type="button"
                 aria-pressed={landing === l}
                 onClick={() => onLanding(l)}
-                className={`h-6 rounded-full px-2.5 ${landing === l ? "bg-[var(--ctl-bg-on)] font-medium text-[var(--tx)]" : "hover:text-[var(--tx)]"}`}
+                className={`h-6 rounded-full px-2.5 ${landing === l ? "bg-hover font-medium text-foreground" : "hover:text-foreground"}`}
               >
                 {l === "clear" ? "Clear" : "Subtle"}
               </button>

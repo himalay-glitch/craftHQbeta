@@ -6,6 +6,7 @@ import type {
   ConnectionResponse,
   ConnectionService,
   ConnectionsResponse,
+  RepositoriesResponse,
   SignInStartResponse,
 } from "@/types/connections";
 
@@ -78,4 +79,14 @@ export async function previewWindowSignIn(service: ConnectionService, outcome: "
 /** The sign-in page to open: the provider's own page, or a local stand-in. */
 export async function startSignIn(service: ConnectionService, signal?: AbortSignal): Promise<string> {
   return (await request<SignInStartResponse>(`${BASE}/${service}/start`, { method: "POST", signal })).url;
+}
+
+/** Disconnects a service (DELETE /api/connections/[service]) and returns it as it stands now: not connected. */
+export async function disconnectService(service: ConnectionService, signal?: AbortSignal): Promise<Connection> {
+  return (await request<ConnectionResponse>(`${BASE}/${service}`, { method: "DELETE", signal })).connection;
+}
+
+/** The repositories GitHub lets CraftHQ reach, each checked for pushing a branch and opening a pull request. */
+export async function fetchRepositories(signal?: AbortSignal): Promise<RepositoriesResponse> {
+  return request<RepositoriesResponse>(`${BASE}/github/repositories`, { signal });
 }

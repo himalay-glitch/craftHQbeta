@@ -79,7 +79,7 @@ function NavItem({ label, href, current, onGo }: { label: string; href: string; 
         href={href}
         onClick={onGo}
         aria-current={current ? "page" : undefined}
-        className={`flex h-8 items-center rounded-lg px-2 text-sm text-[var(--tx)] transition-colors duration-[120ms] pointer-coarse:h-11 ${
+        className={`flex h-8 items-center rounded-lg px-2 text-sm text-foreground transition-colors duration-(--duration-instant) pointer-coarse:h-11 ${
           current ? "bg-pressed font-medium" : "hover:bg-hover"
         }`}
       >
@@ -98,7 +98,7 @@ function ProjectName({ id, projects, project, onPick }: { id: string; projects: 
   const dot = <span aria-hidden="true" style={{ background: project.colour }} className="size-2 flex-none rounded-full" />;
   if (projects.length < 2) {
     return (
-      <p className="m-0 flex h-8 items-center gap-2 px-2 text-sm font-medium text-[var(--tx)]">
+      <p className="m-0 flex h-8 items-center gap-2 px-2 text-sm font-medium text-foreground">
         {dot}
         <span className="truncate">{project.name}</span>
       </p>
@@ -106,7 +106,7 @@ function ProjectName({ id, projects, project, onPick }: { id: string; projects: 
   }
   return (
     <span className="relative block">
-      <span className="pointer-events-none absolute top-1/2 left-3 z-10 flex -translate-y-1/2">{dot}</span>
+      <span className="pointer-events-none absolute top-1/2 left-3 z-(--z-sticky) flex -translate-y-1/2">{dot}</span>
       <label htmlFor={id} className="sr-only">
         Project
       </label>
@@ -231,10 +231,10 @@ export function SettingsScreen({ initialTab, initialProject }: { initialTab: Set
       {/* From 1024 px: the menu, which stays in view while the form scrolls. */}
       <nav aria-label="Settings" className="hidden self-start lg:sticky lg:top-[calc(var(--bar-h)+24px)] lg:flex lg:flex-col lg:gap-8">
         <div>
-          <p id="settings-nav-you" className="m-0 px-2 text-sm font-semibold text-[var(--tx)]">
+          <p id="settings-nav-you" className="m-0 px-2 text-sm font-semibold text-foreground">
             Your settings
           </p>
-          <p className="m-0 px-2 text-xs text-[var(--tx2)]">The same in every project</p>
+          <p className="m-0 px-2 text-xs text-muted-foreground">The same in every project</p>
           <ul aria-labelledby="settings-nav-you" className="m-0 mt-2 flex list-none flex-col gap-0.5 p-0">
             {YOUR_TABS.map((t) => (
               <NavItem key={t.id} label={t.label} href={hrefFor(t.id, project.id)} current={tab === t.id} onGo={onGo(t.id)} />
@@ -242,8 +242,8 @@ export function SettingsScreen({ initialTab, initialProject }: { initialTab: Set
           </ul>
         </div>
         <div>
-          <p className="m-0 px-2 text-sm font-semibold text-[var(--tx)]">Project settings</p>
-          <p className="m-0 px-2 text-xs text-[var(--tx2)]">Changes only this project</p>
+          <p className="m-0 px-2 text-sm font-semibold text-foreground">Project settings</p>
+          <p className="m-0 px-2 text-xs text-muted-foreground">Changes only this project</p>
           <div className="mt-2">
             <ProjectName id="settings-project" projects={projects} project={project} onPick={pickProject} />
           </div>

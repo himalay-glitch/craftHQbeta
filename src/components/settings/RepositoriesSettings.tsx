@@ -7,6 +7,7 @@ import { GHOST, MemberNote, isAdmin, scopeOf, useMemberName, type SectionProps }
 import { ME, REACHABLE_REPOSITORIES, SETUP_RUN_MS, SETUP_STEPS, setupState, startedSetup, stepsAt, updateProject, type SetupState } from "./store";
 import { Field, Group, MetaLine, Notice, PageHeader, Pill, SelectField, usePageNow } from "./ui";
 
+import { Tip } from "@/components/stories/Tip";
 // Project settings › Repositories, with the live page's parts (Shubham's screenshot, 27 Nov): whether setup is ready,
 // then each repository with its base branch, its state, code only or harness, whose access reaches it, its boot
 // contract and its seven steps; and the note on who manages access. The live page prints every step of every
@@ -45,7 +46,7 @@ const KINDS: Record<RepositorySetup["contract"], { tag: string; means: string; c
 };
 
 /** A neutral tag (DESIGN.md §7.12): what kind of setup, not a state. */
-const TAG = "inline-flex h-5 flex-none items-center rounded-md bg-field px-1.5 text-xs font-medium whitespace-nowrap text-[var(--tx)]";
+const TAG = "inline-flex h-5 flex-none items-center rounded-md bg-field px-1.5 text-xs font-medium whitespace-nowrap text-foreground";
 
 export function RepositoriesSection({ project, notify }: SectionProps) {
   const edit = isAdmin(project);
@@ -155,7 +156,7 @@ export function RepositoriesSection({ project, notify }: SectionProps) {
 
       <Group title="Setup">
         {rows.length === 0 ? (
-          <p className="m-0 text-sm text-[var(--tx2)]">
+          <p className="m-0 text-sm text-muted-foreground">
             No repositories yet. {edit ? `Add the one ${project.name}'s code lives in, below.` : "A project admin adds them."}
           </p>
         ) : (
@@ -189,14 +190,14 @@ export function RepositoriesSection({ project, notify }: SectionProps) {
             {/* Wider than a phone: it scrolls sideways there, with the repository column first (DESIGN.md §5.5).
                 `relative` keeps the cells' sr-only labels inside the scroller; further out, they'd stretch the page. */}
             <div className="relative -mx-1 overflow-x-auto px-1">
-              <table className="w-full min-w-[560px] border-collapse">
+              <table className="w-full min-w-140 border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--card-line)]">
-                    <th scope="col" className="h-8 pr-3 text-left text-xs font-medium text-[var(--tx2)]">
+                  <tr className="border-b border-border-card">
+                    <th scope="col" className="h-8 pr-3 text-left text-xs font-medium text-muted-foreground">
                       Repository
                     </th>
                     {project.members.map((m) => (
-                      <th key={m.id} scope="col" className="h-8 px-2 text-left text-xs font-medium text-[var(--tx2)]">
+                      <th key={m.id} scope="col" className="h-8 px-2 text-left text-xs font-medium text-muted-foreground">
                         <span className="flex items-center gap-1.5">
                           <PersonAvatar initials={nameOf(m).initials} size={20} />
                           <span className="max-w-24 truncate">
@@ -213,10 +214,10 @@ export function RepositoriesSection({ project, notify }: SectionProps) {
                 </thead>
                 <tbody>
                   {repos.map((r) => (
-                    <tr key={r.name} className="border-b border-[var(--line)] last:border-b-0">
+                    <tr key={r.name} className="border-b border-border last:border-b-0">
                       <th scope="row" className="py-2.5 pr-3 text-left align-middle font-normal">
-                        <span className="block font-mono text-xs text-[var(--tx)]">{r.name}</span>
-                        <span className="block text-xs text-[var(--tx2)]">
+                        <span className="block font-mono text-xs text-foreground">{r.name}</span>
+                        <span className="block text-xs text-muted-foreground">
                           Pull requests go into <span className="font-mono">{r.base}</span>
                         </span>
                       </th>
@@ -248,13 +249,13 @@ export function RepositoriesSection({ project, notify }: SectionProps) {
           </Group>
         )
       ) : (
-        <p className="m-0 text-xs text-[var(--tx2)]">A project admin manages who may read and write each repository.</p>
+        <p className="m-0 text-xs text-muted-foreground">A project admin manages who may read and write each repository.</p>
       )}
 
       {edit && (
         <Group title="Add a repository">
           {available.length === 0 ? (
-            <p className="m-0 text-sm text-[var(--tx2)]">Every repository GitHub lets CraftHQ reach is already here.</p>
+            <p className="m-0 text-sm text-muted-foreground">Every repository GitHub lets CraftHQ reach is already here.</p>
           ) : (
             <form onSubmit={add} noValidate>
               <Field label="Repository" htmlFor="repo-add" hint="The repositories GitHub lets CraftHQ reach. Setup starts as soon as one is added.">
@@ -352,8 +353,8 @@ const STEP_STATES: Record<SetupStepState, string> = {
 function StepMark({ state }: { state: SetupStepState }) {
   if (state === "done") return <Check aria-hidden="true" size={14} strokeWidth={2} className="text-success-ink" />;
   if (state === "failed") return <X aria-hidden="true" size={14} strokeWidth={2} className="text-danger-ink" />;
-  if (state === "skipped") return <Minus aria-hidden="true" size={14} strokeWidth={2} className="text-[var(--tx2)]" />;
-  if (state === "running") return <LoaderCircle aria-hidden="true" size={14} strokeWidth={2} className="animate-spin text-[var(--tx)] motion-reduce:animate-none" />;
+  if (state === "skipped") return <Minus aria-hidden="true" size={14} strokeWidth={2} className="text-muted-foreground" />;
+  if (state === "running") return <LoaderCircle aria-hidden="true" size={14} strokeWidth={2} className="animate-spin text-foreground motion-reduce:animate-none" />;
   return <span aria-hidden="true" className="size-1 rounded-full bg-faint" />;
 }
 
@@ -388,25 +389,25 @@ function RepositoryRow({
   const whose = reachedBy ? (reachedBy.id === ME ? "your" : `${nameOf(reachedBy).name}'s`) : undefined;
 
   return (
-    <li className="border-b border-[var(--line)] last:border-b-0">
+    <li className="border-b border-border last:border-b-0">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panel}
         onClick={onToggle}
-        className="-mx-2 flex w-[calc(100%+1rem)] items-start gap-2 rounded-lg px-2 py-3 text-left transition-colors duration-[120ms] hover:bg-hover"
+        className="-mx-2 flex w-[calc(100%+1rem)] items-start gap-2 rounded-lg px-2 py-3 text-left transition-colors duration-(--duration-instant) hover:bg-hover"
       >
         <span className="flex h-5 flex-none items-center">
           <ChevronRight
             aria-hidden="true"
             size={16}
             strokeWidth={1.75}
-            className={`text-[var(--tx2)] transition-transform duration-[120ms] motion-reduce:transition-none ${open ? "rotate-90" : ""}`}
+            className={`text-muted-foreground transition-transform duration-(--duration-instant) motion-reduce:transition-none ${open ? "rotate-90" : ""}`}
           />
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-mono text-sm font-medium break-all text-[var(--tx)]">{repo.name}</span>
+            <span className="font-mono text-sm font-medium break-all text-foreground">{repo.name}</span>
             <StatePill state={state} />
             {kind && <span className={TAG}>{kind.tag}</span>}
           </span>
@@ -439,17 +440,17 @@ function RepositoryRow({
             )}
           </Notice>
         ) : (
-          kind && <p className="m-0 text-sm text-pretty text-[var(--tx)]">{kind.means}</p>
+          kind && <p className="m-0 text-sm text-pretty text-foreground">{kind.means}</p>
         )}
         <dl className="m-0 flex flex-col gap-1 text-xs">
           <div className="flex flex-wrap gap-x-2">
-            <dt className="text-[var(--tx2)]">Boot contract</dt>
-            <dd className="m-0 text-[var(--tx)]">{kind ? kind.contract : "Not checked yet"}</dd>
+            <dt className="text-muted-foreground">Boot contract</dt>
+            <dd className="m-0 text-foreground">{kind ? kind.contract : "Not checked yet"}</dd>
           </div>
           {reachedBy && whose && (
             <div className="flex flex-wrap gap-x-2">
-              <dt className="text-[var(--tx2)]">Reached through</dt>
-              <dd className="m-0 text-[var(--tx)]">
+              <dt className="text-muted-foreground">Reached through</dt>
+              <dd className="m-0 text-foreground">
                 {whose[0].toUpperCase() + whose.slice(1)} access, with the {VIA[repo.reachedBy?.via ?? "app"]}
               </dd>
             </div>
@@ -461,20 +462,22 @@ function RepositoryRow({
             const quiet = stepState === "waiting" || stepState === "skipped";
             return (
               <li key={s.id} className="flex items-start gap-2">
-                <span title={STEP_STATES[stepState]} className="flex h-5 w-4 flex-none items-center justify-center">
-                  <StepMark state={stepState} />
-                </span>
+                <Tip label={STEP_STATES[stepState]}>
+                  <span className="flex h-5 w-4 flex-none items-center justify-center">
+                    <StepMark state={stepState} />
+                  </span>
+                </Tip>
                 <span className="min-w-0 flex-1 text-sm text-pretty">
-                  <span className={quiet ? "text-[var(--tx2)]" : "text-[var(--tx)]"}>{s.name}</span>
+                  <span className={quiet ? "text-muted-foreground" : "text-foreground"}>{s.name}</span>
                   <span className="sr-only">: {STEP_STATES[stepState]}.</span>
-                  {detail && <span className={`ml-2 text-xs ${stepState === "failed" ? "text-danger-ink" : "text-[var(--tx2)]"}`}>{detail}</span>}
+                  {detail && <span className={`ml-2 text-xs ${stepState === "failed" ? "text-danger-ink" : "text-muted-foreground"}`}>{detail}</span>}
                 </span>
               </li>
             );
           })}
         </ol>
         {SETUP_STEPS.some((s) => steps[s.id].state === "skipped") && (
-          <p className="m-0 text-xs text-[var(--tx2)]">A dash marks a step that a code-only repository doesn't need.</p>
+          <p className="m-0 text-xs text-muted-foreground">A dash marks a step that a code-only repository doesn't need.</p>
         )}
       </div>
     </li>

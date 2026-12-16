@@ -3,6 +3,7 @@ import type { LiveRun, PhaseKey } from "@/types/stories";
 import { sinceLabel, useMinute } from "./minute";
 import { WorkingIndicator } from "./WorkingIndicator";
 
+import { Tip } from "./Tip";
 /** What the robot is doing, by its name (DESIGN.md §9.2: never "agent"; §9.3: "Builder is writing the change ·
  *  4m"). The Asker reads stories and plans, the Builder builds, the Checker tests (§3.1 robot colours). */
 export const LIVE_WORDS: Record<PhaseKey, string> = {
@@ -38,19 +39,21 @@ export function LiveLine({ live, size = 12 }: { live: LiveRun; size?: 12 | 16 })
   const time = now && started !== undefined ? sinceLabel(now - started) : null;
   return (
     // Wraps to a second line rather than cutting the words off: they say who is doing what.
-    <span title={time ? `${words} · ${time}` : words} className="inline-flex max-w-full min-w-0 items-start gap-1.5 text-sm text-[var(--tx)]">
-      <span className="flex h-[18px] flex-none items-center">
-        <WorkingIndicator size={size} />
+    <Tip label={time ? `${words} · ${time}` : words}>
+      <span className="inline-flex max-w-full min-w-0 items-start gap-1.5 text-sm text-foreground">
+        <span className="flex h-4.5 flex-none items-center">
+          <WorkingIndicator size={size} />
+        </span>
+        <span className="line-clamp-2 min-w-0">
+          {/* A new phase fades in (150 ms); nothing animates on load (DESIGN.md §3.7). */}
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.span key={live.phase} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.15 } }} exit={{ opacity: 0, transition: { duration: 0 } }}>
+              {words}
+            </motion.span>
+          </AnimatePresence>
+          {time && <span className="whitespace-nowrap text-muted-foreground tabular-nums"> · {time}</span>}
+        </span>
       </span>
-      <span className="line-clamp-2 min-w-0">
-        {/* A new phase fades in (150 ms); nothing animates on load (DESIGN.md §3.7). */}
-        <AnimatePresence initial={false} mode="popLayout">
-          <motion.span key={live.phase} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.15 } }} exit={{ opacity: 0, transition: { duration: 0 } }}>
-            {words}
-          </motion.span>
-        </AnimatePresence>
-        {time && <span className="whitespace-nowrap text-[var(--tx2)] tabular-nums"> · {time}</span>}
-      </span>
-    </span>
+    </Tip>
   );
 }

@@ -33,7 +33,7 @@ export type Gate =
   | { kind: "question"; entry: QuestionEntry; aboutMain: boolean }
   | { kind: "plan" }
   | { kind: "review"; prOpen: boolean; prNo: number }
-  | { kind: "conflict" }
+  | { kind: "conflict"; inReview: boolean }
   | { kind: "stopped"; retried: boolean }
   | { kind: "blocked" }
   | { kind: "direction" };
@@ -52,8 +52,10 @@ interface Waiting {
   yours: boolean;
   /** GitHub refused the pull request's update. */
   blocked: boolean;
-  /** Creating the pull request found a conflict with main. */
+  /** Creating the pull request found a conflict with main, or (inReview) another story merged while this one was in
+   *  review and it was compared straight away (Shubham, 14 Dec). */
   conflict: boolean;
+  inReview?: boolean;
   /** The first open question, and whether it's the one about main removing something this story needs. */
   question?: QuestionEntry;
   aboutMain: boolean;
@@ -67,7 +69,7 @@ interface Waiting {
 export function gateOf(s: Waiting): Gate | null {
   if (s.need === "stuck") return { kind: "stopped", retried: s.retried };
   if (s.status === "pull_request" && s.blocked) return { kind: "blocked" };
-  if (s.conflict && s.status === "in_review") return { kind: "conflict" };
+  if (s.conflict && s.status === "in_review") return { kind: "conflict", inReview: Boolean(s.inReview) };
   // A new story nobody has looked at yet: planning is its first step.
   if (s.status === "new" && !s.need) return { kind: "triage" };
   if (!s.yours) return null;
@@ -105,7 +107,10 @@ export function autoMove(g: Gate): AutoMove {
     case "review":
       return { go: "createPr", would: g.prOpen ? `update pull request #${g.prNo}` : "create the pull request" };
     case "conflict":
-      return { go: "settle", would: "resolve the conflict keeping both sides, rebuild it, run the checks again and create the pull request" };
+      // Found while you review: settled and rebuilt, then the review comes back (Auto takes that next, as its own step).
+      return g.inReview
+        ? { go: "settle", would: "resolve the conflict keeping both sides, rebuild it and run the checks again" }
+        : { go: "settle", would: "resolve the conflict keeping both sides, rebuild it, run the checks again and create the pull request" };
     case "stopped":
       return g.retried ? { stop: "the build stopped again after one more try" } : { go: "retry", would: "try the build once more" };
     case "blocked":

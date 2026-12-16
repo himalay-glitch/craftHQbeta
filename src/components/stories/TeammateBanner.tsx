@@ -1,6 +1,7 @@
 import { CircleExclamationPoint, CircleX, X } from "lucide-react";
 import { elapsed, useNow } from "./clock";
 
+import { Tip } from "./Tip";
 /** A teammate's change to the story this page is showing. */
 export interface TeammateChange {
   /** The teammate's first name. */
@@ -31,29 +32,30 @@ export function TeammateBanner({ change, onSee, onDismiss }: { change: TeammateC
     <div
       role="status"
       aria-live="polite"
-      className="flex min-h-10 flex-none items-center gap-2.5 rounded-lg bg-[var(--warning-tint)] py-1.5 pr-1.5 pl-3 text-sm text-[var(--tx)]"
+      className="flex min-h-10 flex-none items-center gap-2.5 rounded-lg bg-warning-tint py-1.5 pr-1.5 pl-3 text-sm text-foreground"
     >
-      <CircleExclamationPoint aria-hidden="true" size={16} strokeWidth={1.75} className="flex-none text-[var(--warning)]" />
+      <CircleExclamationPoint aria-hidden="true" size={16} strokeWidth={1.75} className="flex-none text-warning" />
       <p className="m-0 min-w-0 flex-1">
         <span className="font-medium">{change.who}</span> {change.did} {now ? ago(now, change.at) : "a moment ago"}.
-        {change.means && <span className="text-[var(--tx2)]"> {change.means}</span>}
+        {change.means && <span className="text-muted-foreground"> {change.means}</span>}
       </p>
       <button
         type="button"
         onClick={onSee}
-        className="h-7 flex-none rounded-full px-2.5 text-xs font-medium text-[var(--tx)] transition-colors duration-[120ms] hover:bg-black/[0.06]"
+        className="h-7 flex-none rounded-full px-2.5 text-xs font-medium text-foreground transition-colors duration-(--duration-instant) hover:bg-field-hover"
       >
         See what changed
       </button>
-      <button
-        type="button"
-        aria-label="Dismiss"
-        title="Got it"
-        onClick={onDismiss}
-        className="inline-flex size-7 flex-none items-center justify-center rounded-full text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/[0.06] hover:text-[var(--tx)]"
-      >
-        <X aria-hidden="true" size={16} strokeWidth={1.75} />
-      </button>
+      <Tip label="Got it">
+        <button
+          type="button"
+          aria-label="Dismiss"
+          onClick={onDismiss}
+          className="inline-flex size-7 flex-none items-center justify-center rounded-full text-muted-foreground transition-colors duration-(--duration-instant) hover:bg-field-hover hover:text-foreground"
+        >
+          <X aria-hidden="true" size={16} strokeWidth={1.75} />
+        </button>
+      </Tip>
     </div>
   );
 }
@@ -64,16 +66,16 @@ export function TeammateBanner({ change, onSee, onDismiss }: { change: TeammateC
  */
 export function Refusal({ text, fix }: { text: string; fix?: { label: string; onClick: () => void } }) {
   return (
-    <div role="alert" className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-[var(--danger-tint)] px-3 py-2">
-      <p className="m-0 flex min-w-0 flex-1 items-start gap-2 text-sm text-[var(--tx)]">
-        <CircleX aria-hidden="true" size={16} strokeWidth={1.75} className="mt-0.5 flex-none text-[var(--danger-ink)]" />
+    <div role="alert" className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-danger-tint px-3 py-2">
+      <p className="m-0 flex min-w-0 flex-1 items-start gap-2 text-sm text-foreground">
+        <CircleX aria-hidden="true" size={16} strokeWidth={1.75} className="mt-0.5 flex-none text-danger-ink" />
         <span>{text}</span>
       </p>
       {fix && (
         <button
           type="button"
           onClick={fix.onClick}
-          className="h-7 flex-none rounded-full border border-[var(--ctl)] bg-white px-3 text-xs font-medium text-[var(--tx)] transition-colors duration-[120ms] hover:border-[var(--ctl-h)] hover:bg-[var(--ctl-bg-h)]"
+          className="h-7 flex-none rounded-full border border-border-control bg-card px-3 text-xs font-medium text-foreground transition-colors duration-(--duration-instant) hover:border-border-control-hover hover:bg-hover"
         >
           {fix.label}
         </button>

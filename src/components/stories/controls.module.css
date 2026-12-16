@@ -1,0 +1,34 @@
+/* Menus open with a short fade and drop, and close with a quicker fade (DESIGN.md §3.7). */
+.menu[data-state="open"] {
+  animation: menu-in var(--duration-instant) var(--ease-out);
+}
+.menu[data-state="closed"] {
+  animation: menu-out var(--duration-instant) var(--ease-in);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes menu-out {
+  to {
+    opacity: 0;
+  }
+}
+/* The loading skeleton's pulse (DESIGN.md §6.8), an ambient loop. */
+.pulse {
+  animation: pulse 1.6s var(--ease-ambient) infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu[data-state="open"],
+  .menu[data-state="closed"],
+  .pulse {
+    animation: none;
+  }
+}

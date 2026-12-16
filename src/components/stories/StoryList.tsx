@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
+import { TAP } from "./controls";
 import { isOnline } from "./presence";
 import { storyRef } from "@/components/dashboard/format";
 import type { StoryItem } from "@/types/stories";
@@ -30,11 +31,11 @@ function StoryRow({ story, fresh, arrived }: { story: StoryItem; fresh: boolean;
   // row's screen-reader text below, so the visible copies are hidden from screen readers.
   const where = story.live ? <LiveLine live={story.live} /> : <StageLabel stage={stage} />;
   return (
-    <li className="relative border-t border-[var(--line)]">
+    <li className="relative border-t border-border">
       {/* Created here: the selected tint (fading after 0.8 s). Moved or changed: the hover tint, or the positive one for
           a merge (§8.4, §8.6). On a layer of its own, so the row itself never remounts and keeps its focus. */}
       {fresh && (
-        <motion.span aria-hidden="true" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.6, delay: 0.8 }} className="pointer-events-none absolute inset-0 bg-[var(--row-sel)]" />
+        <motion.span aria-hidden="true" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.6, delay: 0.8 }} className="pointer-events-none absolute inset-0 bg-selected" />
       )}
       {arrived && (
         <motion.span
@@ -49,12 +50,12 @@ function StoryRow({ story, fresh, arrived }: { story: StoryItem; fresh: boolean;
       <a
         href={`/stories/${storyRef(story.id)}`}
         data-story-row={story.id}
-        className={`grid w-full ${GRID} items-center gap-x-3 px-4 py-3 text-left transition-colors duration-[80ms] hover:bg-[var(--row-h)] focus-visible:bg-[var(--row-h)] md:min-h-[46px] md:py-0`}
+        className={`grid w-full ${GRID} items-center gap-x-3 px-4 py-3 text-left transition-colors duration-(--duration-instant) hover:bg-hover focus-visible:bg-hover md:min-h-11.5 md:py-0`}
       >
-        <span className="self-start font-mono text-xs leading-[22px] text-[var(--tx2)] tabular-nums md:self-center">{storyRef(story.id)}</span>
+        <span className="self-start font-mono text-xs text-muted-foreground tabular-nums md:self-center">{storyRef(story.id)}</span>
         <span className="min-w-0 md:py-3">
-          <span className="block truncate text-sm leading-[22px] text-[var(--tx)]">{story.title}</span>
-          {story.why && <span className="block truncate text-xs text-[var(--tx2)]">{story.why}</span>}
+          <span className="block truncate text-sm text-foreground">{story.title}</span>
+          {story.why && <span className="block truncate text-xs text-muted-foreground">{story.why}</span>}
           <span aria-hidden="true" className="mt-1.5 flex md:hidden">
             {where}
           </span>
@@ -74,7 +75,7 @@ function StoryRow({ story, fresh, arrived }: { story: StoryItem; fresh: boolean;
             </>
           )}
         </span>
-        <span className="hidden text-right text-xs text-[var(--tx2)] tabular-nums md:block">{story.updated}</span>
+        <span className="hidden text-right text-xs text-muted-foreground tabular-nums md:block">{story.updated}</span>
       </a>
     </li>
   );
@@ -128,17 +129,17 @@ export function StoryList({ columns, justAdded, landed, zones }: StoryListProps)
                   aria-expanded={!isFolded}
                   aria-controls={`group-${g.key}-list`}
                   onClick={() => toggle(g.key)}
-                  className="-ml-1.5 inline-flex h-7 items-center gap-1.5 rounded-[6px] pr-2 pl-1 text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/[0.04] hover:text-[var(--tx)]"
+                  className={`${TAP} -ml-1.5 inline-flex h-7 items-center gap-1.5 rounded-md pr-2 pl-1 text-muted-foreground transition-colors duration-(--duration-instant) hover:bg-hover hover:text-foreground`}
                 >
                   <Chevron aria-hidden="true" size={14} strokeWidth={1.75} />
-                  <span className="text-sm text-[var(--tx)]">{g.label}</span>
+                  <span className="text-sm text-foreground">{g.label}</span>
                   <span className="tabular-nums">{g.stories.length}</span>
                 </button>
-                <span className="text-xs font-normal text-[var(--tx2)]">{g.hint}</span>
+                <span className="text-xs font-normal text-muted-foreground">{g.hint}</span>
               </h2>
               {!isFolded && (
-                <div id={`group-${g.key}-list`} className="mt-1.5 overflow-clip rounded-[12px] border border-[var(--card-line)] bg-white">
-                  <div aria-hidden="true" className={`hidden h-9 ${GRID} items-center gap-x-3 px-4 text-xs text-[var(--tx2)] md:grid`}>
+                <div id={`group-${g.key}-list`} className="mt-1.5 overflow-clip rounded-xl border border-border-card bg-card">
+                  <div aria-hidden="true" className={`hidden h-9 ${GRID} items-center gap-x-3 px-4 text-xs text-muted-foreground md:grid`}>
                     <span />
                     <span>Story</span>
                     <span>Where it is</span>

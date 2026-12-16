@@ -1,6 +1,6 @@
 import { Pause } from "lucide-react";
 import { ICON_BTN } from "./controls";
-import { Tip } from "@/components/dashboard/Tip";
+import { Tip } from "./Tip";
 import { setPausedMotion, usePausedMotion } from "./motion-pref";
 
 /**
@@ -16,7 +16,7 @@ export function PauseToggle() {
         aria-pressed={paused}
         aria-label="Pause animations"
         onClick={() => setPausedMotion(!paused)}
-        className={`${ICON_BTN} size-[30px] pointer-coarse:size-11 ${paused ? "bg-[var(--ctl-bg-on)] text-[var(--tx)]" : ""}`}
+        className={`${ICON_BTN} size-7.5 pointer-coarse:size-11 ${paused ? "bg-hover text-foreground" : ""}`}
       >
         <Pause aria-hidden="true" size={14} strokeWidth={1.75} />
       </button>

@@ -6,7 +6,7 @@ import { DecisionCard, Question } from "./StoryThread";
 
 // The message box's own frame (StoryComposer), so the decision reads as sitting in its place.
 const FRAME =
-  "w-full rounded-[24px] border border-[var(--card-line)] bg-white p-4";
+  "w-full rounded-card border border-border-card bg-card p-4";
 
 interface DecisionDockProps {
   /** The decision card ("Needs your OK", "Stuck"), when that's what waits. */

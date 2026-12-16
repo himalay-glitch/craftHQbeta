@@ -17,8 +17,8 @@ export function PeoplePicker({ people, onPick }: PeoplePickerProps) {
       <label htmlFor="message-to" className="sr-only">
         To
       </label>
-      <div className="flex h-9 items-center gap-2 rounded-full border border-[var(--ctl)] px-3.5 focus-within:border-[var(--ctl-h)]">
-        <span aria-hidden="true" className="text-[14px] leading-5 text-[var(--tx2)]">
+      <div className="flex h-9 items-center gap-2 rounded-full border border-border-control px-3.5 focus-within:border-border-control-hover">
+        <span aria-hidden="true" className="text-body leading-5 text-muted-foreground">
           To
         </span>
         <input
@@ -34,7 +34,7 @@ export function PeoplePicker({ people, onPick }: PeoplePickerProps) {
           }}
           placeholder="Type a teammate’s name"
           autoComplete="off"
-          className="h-full min-w-0 flex-1 text-[14px] leading-5 text-[var(--tx)] focus:outline-none"
+          className="h-full min-w-0 flex-1 text-body leading-5 text-foreground focus:outline-none"
         />
       </div>
       {shown.length ? (
@@ -44,7 +44,7 @@ export function PeoplePicker({ people, onPick }: PeoplePickerProps) {
               <button
                 type="button"
                 onClick={() => onPick(p.id)}
-                className="flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-[14px] leading-5 text-[var(--tx)] transition-colors duration-[120ms] hover:bg-[var(--row-h)] focus-visible:bg-[var(--row-h)]"
+                className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-body leading-5 text-foreground transition-colors duration-(--duration-instant) hover:bg-hover focus-visible:bg-hover"
               >
                 <PersonAvatar initials={p.initials} size={28} />
                 {p.name}
@@ -53,7 +53,7 @@ export function PeoplePicker({ people, onPick }: PeoplePickerProps) {
           ))}
         </ul>
       ) : (
-        <p className="mt-4 mb-0 px-1 text-[14px] leading-5 text-[var(--tx2)]">No teammate called “{q.trim()}”.</p>
+        <p className="mt-4 mb-0 px-1 text-body leading-5 text-muted-foreground">No teammate called “{q.trim()}”.</p>
       )}
     </div>
   );

@@ -29,6 +29,7 @@ import { FinalCard, FinalSlot, PageCard, PageSlot, ScreenCard, ScreenSlot } from
 import { PreviewButtons, PreviewInline } from "./PreviewControl";
 import { COLUMNS } from "./stage";
 
+import { Tip } from "./Tip";
 // What the story made, a part each: Pages, Preview, Code (Shubham, 27 Nov: every part a white box of its own that
 // folds). The pull request has a box of its own after them (PullRequestBox). A part lists what was made; and what's under way
 // shows in its own part, in place: the Builder's ring while it works, the time so far, a build's bar, then it turns into
@@ -97,14 +98,14 @@ const stateWord = (it: ActivityItem) =>
 // ---- The tile: the Builder with its ring while working, otherwise the item's icon on a raised tile ----
 
 const TILE = {
-  24: { box: "size-6 rounded-[7px]", bot: 18, ring: 30, rx: 8.4 },
-  28: { box: "size-7 rounded-[9px]", bot: 20, ring: 34, rx: 9.6 },
-  32: { box: "size-8 rounded-[10px]", bot: 24, ring: 38, rx: 10.8 },
+  24: { box: "size-6 rounded-md", bot: 18, ring: 30, rx: 8.4 },
+  28: { box: "size-7 rounded-lg", bot: 20, ring: 34, rx: 9.6 },
+  32: { box: "size-8 rounded-xl", bot: 24, ring: 38, rx: 10.8 },
 } as const;
 
 /** A neutral tile: white with a hairline, flat (Shubham, 26 Nov: no shadows anywhere, a clean layout). */
 export const RAISED =
-  "border border-black/[0.08] bg-white text-[var(--tx)]";
+  "border border-border bg-card text-foreground";
 
 /** `badge`: false in the outputs, where everything is finished, so a tick on each would only be noise. */
 export function Tile({ item, size = 32, badge = true }: { item: ActivityItem; size?: 24 | 28 | 32; badge?: boolean }) {
@@ -112,10 +113,10 @@ export function Tile({ item, size = 32, badge = true }: { item: ActivityItem; si
   if (item.state === "working") {
     const box = t.ring - 6;
     return (
-      <span aria-hidden="true" className={`relative flex flex-none items-center justify-center bg-bot-builder-bg ${t.box}`}>
+      <span aria-hidden="true" className={`relative flex flex-none items-center justify-center bg-agent-developer-tint ${t.box}`}>
         <img src="/images/bots/builder.webp" width={t.bot} height={t.bot} alt="" style={{ width: t.bot, height: t.bot }} className="object-contain" />
-        <svg viewBox={`0 0 ${t.ring} ${t.ring}`} style={{ width: t.ring, height: t.ring }} className="absolute -top-[3px] -left-[3px]">
-          <rect x="1" y="1" width={box + 4} height={box + 4} rx={t.rx} pathLength="100" fill="none" stroke="var(--bot-builder)" strokeWidth="2" strokeDasharray="72 28" className={chat.ring} />
+        <svg viewBox={`0 0 ${t.ring} ${t.ring}`} style={{ width: t.ring, height: t.ring }} className="absolute -top-1 -left-1">
+          <rect x="1" y="1" width={box + 4} height={box + 4} rx={t.rx} pathLength="100" fill="none" stroke="var(--text)" strokeWidth="2" strokeDasharray="72 28" className={chat.ring} />
         </svg>
       </span>
     );
@@ -125,16 +126,16 @@ export function Tile({ item, size = 32, badge = true }: { item: ActivityItem; si
     <span aria-hidden="true" className={`relative flex flex-none items-center justify-center ${t.box} ${RAISED}`}>
       <Icon size={size === 24 ? 14 : 16} strokeWidth={1.75} />
       {badge && item.state === "done" && (
-        <span className="absolute -right-1 -bottom-1 flex size-3.5 items-center justify-center rounded-full bg-[var(--green)] text-white ring-2 ring-white">
+        <span className="absolute -right-1 -bottom-1 flex size-3.5 items-center justify-center rounded-full bg-success text-white ring-2 ring-card">
           <Check size={9} strokeWidth={3} />
         </span>
       )}
       {item.state === "failed" && (
-        <span className="absolute -right-1 -bottom-1 flex size-3.5 items-center justify-center rounded-full bg-[var(--red)] text-white ring-2 ring-white">
+        <span className="absolute -right-1 -bottom-1 flex size-3.5 items-center justify-center rounded-full bg-danger text-white ring-2 ring-card">
           <X size={9} strokeWidth={3} />
         </span>
       )}
-      {item.state === "waiting" && <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-[#d97706] ring-2 ring-white" />}
+      {item.state === "waiting" && <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-warning ring-2 ring-card" />}
     </span>
   );
 }
@@ -149,7 +150,7 @@ function LiveRow({ item, yours, restartInChat, preview, onSoon }: { item: Activi
   const time = ticking && now && item.startedAt !== undefined ? elapsed(now - item.startedAt) : null;
   const status = statusOf(item);
   const word = reasonWord(item, reason, yours);
-  const tone = item.state === "failed" ? "text-[var(--red)]" : item.state === "working" ? "text-[var(--tx)]" : "text-[var(--tx2)]";
+  const tone = item.state === "failed" ? "text-danger-ink" : item.state === "working" ? "text-foreground" : "text-muted-foreground";
   // A preview that's starting can be cancelled; one that couldn't start can be started again (unless the chat's
   // decision already offers Restart). Everything else under way is news: no buttons.
   const previewActions = item.kind === "preview" && (item.run === "starting" || (item.state === "failed" && !restartInChat));
@@ -162,14 +163,14 @@ function LiveRow({ item, yours, restartInChat, preview, onSoon }: { item: Activi
       <div className="relative min-w-0 flex-1">
         <p className="m-0 flex min-h-6 items-center gap-2">
           {/* Under its part's heading, a preview is named for which it is, as its finished line is. */}
-          <span className="min-w-0 flex-1 truncate text-sm font-medium text-[var(--tx)]">
+          <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
             {item.kind === "preview" ? (item.scope === "app" ? "Whole app" : "This story") : item.title}
           </span>
-          <span key={reason} className={`flex flex-none items-center gap-1 text-xs tabular-nums ${chat.labelIn} ${reason === "failed" ? "text-[var(--red)]" : "text-[var(--tx2)]"}`}>
+          <span key={reason} className={`flex flex-none items-center gap-1 text-xs tabular-nums ${chat.labelIn} ${reason === "failed" ? "text-danger-ink" : "text-muted-foreground"}`}>
             {item.settling && item.run === "on" ? (
               // A preview that has just started running: it's on, not finished.
               <>
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--green)]" />
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
                 Running
               </>
             ) : time ? (
@@ -185,14 +186,14 @@ function LiveRow({ item, yours, restartInChat, preview, onSoon }: { item: Activi
         {status && (
           // Wraps rather than cutting off. Why something failed shows in full; anything else stops at two lines, with the
           // whole of it in a tooltip (DESIGN.md §3.2).
-          <p
-            key={item.detail}
-            title={item.state === "failed" ? undefined : status}
-            className={`m-0 text-xs ${item.state === "failed" ? "" : "line-clamp-2"} ${tone} ${item.fresh ? chat.labelIn : ""}`}
-          >
-            {status}
-            <span className="sr-only">{stateWord(item)}</span>
-          </p>
+          <Tip key={item.detail} label={item.state === "failed" ? undefined : status}>
+            <p
+              className={`m-0 text-xs ${item.state === "failed" ? "" : "line-clamp-2"} ${tone} ${item.fresh ? chat.labelIn : ""}`}
+            >
+              {status}
+              <span className="sr-only">{stateWord(item)}</span>
+            </p>
+          </Tip>
         )}
         {item.kind === "build" && item.progress && (
           <div
@@ -201,10 +202,10 @@ function LiveRow({ item, yours, restartInChat, preview, onSoon }: { item: Activi
             aria-valuemin={0}
             aria-valuemax={item.progress.total}
             aria-valuenow={item.progress.done}
-            className="mt-1.5 h-1 overflow-hidden rounded-full bg-[var(--ctl-bg-on)]"
+            className="mt-1.5 h-1 overflow-hidden rounded-full bg-hover"
           >
             <div
-              className={`h-full w-full origin-left rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none ${item.state === "failed" ? "bg-[var(--red)]" : "bg-[var(--cta)]"}`}
+              className={`h-full w-full origin-left rounded-full transition-transform duration-(--duration-slow) ease-out motion-reduce:transition-none ${item.state === "failed" ? "bg-danger" : "bg-primary"}`}
               style={{ transform: `scaleX(${item.progress.done / item.progress.total})` }}
             />
           </div>
@@ -224,7 +225,7 @@ function LiveRow({ item, yours, restartInChat, preview, onSoon }: { item: Activi
 /** One line: a small tile, the name, and what it is now, muted. No box; a soft background on hover. */
 const LINE = "group relative flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2 py-1 text-left pointer-coarse:min-h-11";
 // Hover is a 4% black wash (DESIGN.md §3.1 `--hover`), so it shows on the grey canvas as well as on white.
-const LINE_BUTTON = `${LINE} transition-colors duration-[120ms] hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cta)]`;
+const LINE_BUTTON = `${LINE} transition-colors duration-(--duration-instant) hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus`;
 
 /** `holdName`: never narrower than a short name like "Whole app", so buttons beside it move down instead of squeezing it. */
 function LineText({ title, detail, proof, running, holdName }: { title: string; detail: string; proof?: boolean; running?: boolean; holdName?: boolean }) {
@@ -232,22 +233,23 @@ function LineText({ title, detail, proof, running, holdName }: { title: string; 
     // The name and what it is now share a line when they fit; in a narrow space the state goes under the name, so
     // neither is cut short. The name keeps its dot beside it. Only a name longer than the whole row still truncates,
     // hence the tooltip (DESIGN.md §3.2).
-    <span
-      title={detail ? `${title} · ${detail}` : title}
-      className={`relative flex flex-1 flex-wrap items-baseline gap-x-1.5 ${holdName ? "min-w-24" : "min-w-0"}`}
-    >
-      <span className="flex max-w-full min-w-0 items-baseline gap-1.5">
-        <span className="min-w-0 truncate text-sm font-medium text-[var(--tx)]">{title}</span>
-        {proof && (
-          <>
-            <span aria-hidden="true" className="size-1.5 flex-none -translate-y-px self-center rounded-full bg-[#d97706]" />
-            <span className="sr-only">, waiting on you</span>
-          </>
-        )}
-        {running && <span aria-hidden="true" className="size-1.5 flex-none self-center rounded-full bg-[var(--green)]" />}
+    <Tip label={detail ? `${title} · ${detail}` : title}>
+      <span
+        className={`relative flex flex-1 flex-wrap items-baseline gap-x-1.5 ${holdName ? "min-w-24" : "min-w-0"}`}
+      >
+        <span className="flex max-w-full min-w-0 items-baseline gap-1.5">
+          <span className="min-w-0 truncate text-sm font-medium text-foreground">{title}</span>
+          {proof && (
+            <>
+              <span aria-hidden="true" className="size-1.5 flex-none -translate-y-px self-center rounded-full bg-warning" />
+              <span className="sr-only">, waiting on you</span>
+            </>
+          )}
+          {running && <span aria-hidden="true" className="size-1.5 flex-none self-center rounded-full bg-success" />}
+        </span>
+        <span className="max-w-full min-w-0 truncate text-xs text-muted-foreground">{detail}</span>
       </span>
-      <span className="max-w-full min-w-0 truncate text-xs text-[var(--tx2)]">{detail}</span>
-    </span>
+    </Tip>
   );
 }
 
@@ -258,7 +260,7 @@ function Trailing({ icon: Icon, open }: { icon: LucideIcon; open?: boolean }) {
       aria-hidden="true"
       size={16}
       strokeWidth={1.75}
-      className={`relative flex-none text-[var(--tx2)] transition-[opacity,transform] duration-[120ms] ${open === undefined ? "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100" : ""} ${open ? "rotate-90" : ""}`}
+      className={`relative flex-none text-muted-foreground transition-[opacity,transform] duration-(--duration-instant) ${open === undefined ? "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100" : ""} ${open ? "rotate-90" : ""}`}
     />
   );
 }
@@ -368,10 +370,10 @@ const SECTIONS: Section[] = [
 
 /** A folded part's state in a few words and a dot, in its title row, so folding it hides nothing that matters. */
 function signalOf(rows: ActivityItem[], proof: boolean, yours?: NeedKind) {
-  if (rows.some((it) => it.state === "failed")) return { dot: "bg-[var(--red)]", words: "Stopped" };
-  if (proof || (yours && rows.some((it) => it.state === "waiting"))) return { dot: "bg-[#d97706]", words: "Waiting on you" };
-  if (rows.some((it) => it.state === "working" || it.run === "starting")) return { dot: "bg-[var(--tx)]", words: "In progress" };
-  if (rows.some((it) => it.run === "on")) return { dot: "bg-[var(--green)]", words: "Preview running" };
+  if (rows.some((it) => it.state === "failed")) return { dot: "bg-danger", words: "Stopped" };
+  if (proof || (yours && rows.some((it) => it.state === "waiting"))) return { dot: "bg-warning", words: "Waiting on you" };
+  if (rows.some((it) => it.state === "working" || it.run === "starting")) return { dot: "bg-foreground", words: "In progress" };
+  if (rows.some((it) => it.run === "on")) return { dot: "bg-success", words: "Preview running" };
   return undefined;
 }
 
@@ -381,7 +383,7 @@ function PreviewPart({ title, note, proof = false, children }: { title: string; 
   return (
     <div className="flex flex-col gap-1.5">
       <p className="m-0 flex flex-wrap items-baseline gap-x-1.5">
-        <span className="flex items-center gap-1.5 text-sm font-semibold text-[var(--tx)]">
+        <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
           {title}
           {proof && (
             <>
@@ -390,7 +392,7 @@ function PreviewPart({ title, note, proof = false, children }: { title: string; 
             </>
           )}
         </span>
-        <span className="text-xs text-[var(--tx2)]">{note}</span>
+        <span className="text-xs text-muted-foreground">{note}</span>
       </p>
       {children}
     </div>
@@ -473,7 +475,7 @@ export function Outputs({ items, yours, restartInChat, preview, onSoon, status, 
                     </div>
                   )}
                 </PreviewPart>
-                <div className="border-t border-[var(--line)] pt-3">
+                <div className="border-t border-border pt-3">
                   <PreviewPart title="Final" note="the whole app, with this story in it">
                     {final ? <FinalCard item={final} preview={preview} onSoon={onSoon} /> : <FinalSlot text={phase === "after" ? "Nothing was built" : "Comes when the build is done"} />}
                   </PreviewPart>

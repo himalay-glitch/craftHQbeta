@@ -21,8 +21,8 @@ export const PANEL_TABS: { key: PanelTab; label: string }[] = [
 ];
 
 const DOT = {
-  yours: { className: "bg-[#d97706]", say: "needs you" },
-  busy: { className: "bg-[var(--tx)]", say: "something is being made" },
+  yours: { className: "bg-warning", say: "needs you" },
+  busy: { className: "bg-foreground", say: "something is being made" },
 } as const;
 
 interface PanelTabsProps {
@@ -47,21 +47,21 @@ export function PanelTabs({ tab, shown, onTab, dots, content, listClassName = ""
   return (
     <Tabs.Root value={tab} onValueChange={(v) => onTab(v as PanelTab)} className="flex min-h-0 flex-1 flex-col">
       <div className={`flex-none ${listClassName}`}>
-      <Tabs.List aria-label="About this story" className="flex rounded-full bg-[#F4F4F5] p-1">
+      <Tabs.List aria-label="About this story" className="flex rounded-full bg-field p-1">
         {tabs.map(({ key, label }) => {
           const dot = key === tab ? undefined : dots[key];
           return (
             <Tabs.Trigger
               key={key}
               value={key}
-              className={`relative inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-medium text-[var(--tx2)] transition-colors duration-[120ms] hover:text-[var(--tx)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--cta)] data-[state=active]:text-[var(--tx)] ${TAP_AREA}`}
+              className={`relative inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-medium text-muted-foreground transition-colors duration-(--duration-instant) hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus data-[state=active]:text-foreground ${TAP_AREA}`}
             >
               {key === tab && (
                 <motion.span
                   aria-hidden="true"
                   layoutId={pill}
                   transition={reduce ? { duration: 0 } : { duration: 0.24, ease: [0.4, 0, 0.2, 1] }}
-                  className="absolute inset-0 rounded-full bg-white ring-1 ring-black/[0.06]"
+                  className="absolute inset-0 rounded-full bg-card ring-1 ring-border"
                 />
               )}
               <span className="relative">{label}</span>

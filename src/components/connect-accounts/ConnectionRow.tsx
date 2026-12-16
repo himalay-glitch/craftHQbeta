@@ -11,7 +11,9 @@ import {
   type ConnectInput,
 } from "./api";
 import { Button } from "./Button";
+import { Collapse } from "@/components/stories/Collapse";
 import { BODY, CardState, cardClasses, FACE_STATIC, FaceText, faceButton, type CardStatus } from "./Card";
+import { ConnectedPanel } from "./ConnectedPanel";
 import { NEW_GITHUB_TOKEN_URL, SERVICE_COPY } from "./services";
 
 /**
@@ -39,7 +41,7 @@ const WINDOW_CHECK_MS = 800;
 
 const FIELD =
   "h-8 min-w-0 flex-1 basis-48 rounded-lg border-0 bg-field px-3 font-mono text-sm text-foreground " +
-  "placeholder:font-sans placeholder:text-muted-foreground transition duration-150 hover:bg-field-hover " +
+  "placeholder:font-sans placeholder:text-muted-foreground transition duration-(--duration-fast) hover:bg-field-hover " +
   "focus:bg-card focus:shadow-focus focus:outline-none pointer-coarse:h-11 pointer-coarse:text-base";
 
 const TEXT_BUTTON =
@@ -127,6 +129,8 @@ export function ConnectionRow({ connection, isNext, onConnected, onBusyChange }:
       windowRef.current?.close();
       windowRef.current = null;
       setPhase("idle");
+      // Connected: the card stays open on what it can do now (its panel), until it's folded.
+      if (result.connection?.status === "connected") setOpen(true);
       if (result.connection) onConnected(result.connection);
       if (result.error) setError(result.error);
     }
@@ -206,6 +210,7 @@ export function ConnectionRow({ connection, isNext, onConnected, onBusyChange }:
       setPhase("idle");
       setCode("");
       setToken("");
+      if (updated.status === "connected") setOpen(true);
       onConnected(updated);
     } catch (caught) {
       // Cancel has already reset the row.
@@ -265,8 +270,11 @@ export function ConnectionRow({ connection, isNext, onConnected, onBusyChange }:
    * to say what to do instead.
    */
   const direct = !connected && !inFlow && !noRepositories && (usesWindow || usesCode);
-  /** Open across both columns for the step after the click (approve in the window, paste the code), or an error. */
-  const expanded = !connected && (inFlow || error !== null || (noRepositories && open));
+  /**
+   * Open across both columns for the step after the click (approve in the window, paste the code), or an error; once
+   * connected, for what it can do now (opened by itself after connecting, and by a click on the card).
+   */
+  const expanded = connected ? open : inFlow || error !== null || (noRepositories && open);
 
   // The state on the right of the card (DESIGN.md §6.6 states, said the way the import's cards say them).
   let status: CardStatus;
@@ -295,7 +303,9 @@ export function ConnectionRow({ connection, isNext, onConnected, onBusyChange }:
   ) : null;
 
   let body: ReactNode = null;
-  if (phase === "connecting") {
+  if (connected) {
+    body = <ConnectedPanel connection={connection} onChange={onConnected} onBusyChange={onBusyChange} />;
+  } else if (phase === "connecting") {
     body = (
       <>
         <p className="text-sm text-pretty text-muted-foreground">{`Approve CraftHQ in the ${copy.name} window that opened.`}</p>
@@ -437,8 +447,9 @@ export function ConnectionRow({ connection, isNext, onConnected, onBusyChange }:
     </>
   );
 
-  // The card's top line: the way to connect when one click does it, a toggle for what to do when it can't, else a
-  // plain line (connected, or partway through: the steps below have the buttons).
+  // The card's top line: the way to connect when one click does it; connected, a toggle for its panel (what it can do,
+  // Disconnect); a toggle for what to do when it can't connect; else a plain line (partway through: the steps below
+  // have the buttons).
   let top: ReactNode;
   if (direct && usesWindow) {
     top = (
@@ -464,6 +475,18 @@ export function ConnectionRow({ connection, isNext, onConnected, onBusyChange }:
         <span className="sr-only"> (opens in a new tab)</span>
       </a>
     );
+  } else if (connected) {
+    top = (
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={expanded ? bodyId : undefined}
+        onClick={() => setOpen(!open)}
+        className={faceButton(expanded)}
+      >
+        {face}
+      </button>
+    );
   } else if (noRepositories && !inFlow) {
     top = (
       <button
@@ -482,13 +505,13 @@ export function ConnectionRow({ connection, isNext, onConnected, onBusyChange }:
   }
 
   return (
-    <li className={cardClasses(expanded)}>
+    <li data-service={connection.service} className={cardClasses(expanded)}>
       {top}
-      {expanded && body ? (
+      <Collapse open={expanded && body !== null}>
         <div id={bodyId} className={BODY}>
           {body}
         </div>
-      ) : null}
+      </Collapse>
     </li>
   );
 }

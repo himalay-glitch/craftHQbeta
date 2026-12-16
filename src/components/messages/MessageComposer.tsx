@@ -5,6 +5,7 @@ import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { names, parseText } from "@/components/stories/RichText";
 import { SuggestionList, useSuggestions, type Suggestion } from "@/components/stories/Suggestions";
 
+import { Tip } from "@/components/stories/Tip";
 const draftKey = (key: string) => `crafthq:message-draft:${key}`;
 function readDraft(key: string) {
   try {
@@ -117,11 +118,11 @@ export function MessageComposer({ conversationKey, label, people, recipients, ca
   return (
     <div className="relative">
       {nobody && (
-        <p id={`${id}-hint`} className="m-0 mb-2 px-1 text-[12px] leading-4 text-[var(--tx2)]">
+        <p id={`${id}-hint`} className="m-0 mb-2 px-1 text-caption leading-4 text-muted-foreground">
           Tag someone with @ so they’re told.
         </p>
       )}
-      <div className="relative rounded-[20px] border border-black/10 bg-white transition-colors duration-[160ms] focus-within:border-black/20">
+      <div className="relative rounded-card border border-border-card bg-card transition-colors duration-(--duration-fast) focus-within:border-border-control">
         {list.shown.length > 0 && <SuggestionList items={list.shown} active={list.active} label="Teammates" onHover={list.setActive} onChoose={list.choose} />}
         <div className="flex items-end gap-1.5 p-1 pl-3.5">
           <label htmlFor={id} className="sr-only">
@@ -138,20 +139,21 @@ export function MessageComposer({ conversationKey, label, people, recipients, ca
             onKeyDown={onKeyDown}
             placeholder={label}
             aria-describedby={nobody ? `${id}-hint` : undefined}
-            className="field-sizing-content block max-h-32 min-h-8 w-full flex-1 resize-none bg-transparent py-1.5 text-[14px] leading-5 tracking-[-0.15px] text-[var(--tx)] pointer-coarse:text-base placeholder:text-[var(--tx2)] focus:outline-none"
+            className="field-sizing-content block max-h-32 min-h-8 w-full flex-1 resize-none bg-transparent py-1.5 text-body leading-5 text-foreground pointer-coarse:text-base placeholder:text-muted-foreground focus:outline-none"
           />
-          <button
-            type="button"
-            onClick={send}
-            disabled={!canSend}
-            aria-label={asking ? `Send and wait for ${names(taggedFirst)}` : "Send"}
-            title="Send (Enter)"
-            className={`inline-flex size-8 flex-none items-center justify-center rounded-full transition-[background-color,color,transform] duration-[160ms] ${
-              canSend ? "scale-100 bg-[var(--cta)] text-white hover:bg-[var(--cta-h)] active:scale-95" : "scale-95 bg-[#E4E4E7] text-white"
-            }`}
-          >
-            <ArrowUp aria-hidden="true" size={16} strokeWidth={2} />
-          </button>
+          <Tip label="Send (Enter)">
+            <button
+              type="button"
+              onClick={send}
+              disabled={!canSend}
+              aria-label={asking ? `Send and wait for ${names(taggedFirst)}` : "Send"}
+              className={`inline-flex size-8 flex-none items-center justify-center rounded-full transition-[background-color,color,transform] duration-(--duration-fast) ${
+                canSend ? "scale-100 bg-primary text-white hover:bg-primary-hover active:scale-95" : "scale-95 bg-pressed text-white"
+              }`}
+            >
+              <ArrowUp aria-hidden="true" size={16} strokeWidth={2} />
+            </button>
+          </Tip>
         </div>
         {canAsk && tagged.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 pb-2.5">
@@ -159,14 +161,14 @@ export function MessageComposer({ conversationKey, label, people, recipients, ca
               type="button"
               aria-pressed={ask}
               onClick={() => setAsk(!ask)}
-              className={`inline-flex h-7 flex-none items-center gap-1.5 rounded-full border px-2.5 text-[12px] leading-4 font-medium transition-colors duration-[120ms] ${
-                ask ? "border-[#C9DAFB] bg-[#E9F0FE] text-[#1F57C3]" : "border-[var(--card-line)] text-[var(--tx2)] hover:text-[var(--tx)]"
+              className={`inline-flex h-7 flex-none items-center gap-1.5 rounded-full border px-2.5 text-caption leading-4 font-medium transition-colors duration-(--duration-instant) ${
+                ask ? "border-primary/25 bg-selected text-primary-strong" : "border-border-card text-muted-foreground hover:text-foreground"
               }`}
             >
               <Hourglass aria-hidden="true" size={12} strokeWidth={2} />
               Wait for a reply
             </button>
-            <span className="min-w-0 text-[12px] leading-4 text-[var(--tx2)]">
+            <span className="min-w-0 text-caption leading-4 text-muted-foreground">
               {ask
                 ? `The story shows “Waiting on ${names(taggedFirst)}” until ${one ? taggedFirst[0] : "one of them"} replies.`
                 : `Off: ${names(taggedFirst)} ${one ? "is" : "are"} told in Messages.`}

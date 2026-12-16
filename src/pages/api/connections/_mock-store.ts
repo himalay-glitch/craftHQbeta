@@ -1,4 +1,4 @@
-import type { Connection, ConnectionMethod, ConnectionService } from "@/types/connections";
+import type { Connection, ConnectionMethod, ConnectionService, RepositoriesResponse, RepositoryAccess } from "@/types/connections";
 
 /**
  * In-memory stand-in for the connections backend, until a real one exists.
@@ -45,7 +45,10 @@ const MOCK_TOKEN_REPOSITORIES = 12;
 /** The code the mock sign-in page shows, and the only one the mock accepts. */
 export const MOCK_CODE = "4K7Q-9XPD";
 
-type MockState = Pick<Connection, "status" | "account" | "via" | "repositories" | "tokenLast4" | "reason" | "connectedAt">;
+type MockState = Pick<Connection, "status" | "account" | "via" | "repositories" | "tokenLast4" | "reason" | "connectedAt" | "plan">;
+
+/** The plan the mock Claude account is on. */
+const MOCK_PLAN = "Max";
 
 const shared = globalThis as typeof globalThis & {
   __crafthqMockConnections?: Record<ConnectionService, MockState>;
@@ -57,7 +60,7 @@ const states = (shared.__crafthqMockConnections ??= {
 });
 
 function view(service: ConnectionService): Connection {
-  const { status, account, via, repositories, tokenLast4, reason, connectedAt } = states[service];
+  const { status, account, via, repositories, tokenLast4, reason, connectedAt, plan } = states[service];
   return {
     service,
     method: METHODS[service],
@@ -70,6 +73,7 @@ function view(service: ConnectionService): Connection {
     ...(status !== "not_connected" && tokenLast4 ? { tokenLast4 } : {}),
     ...(status === "needs_attention" && reason ? { reason } : {}),
     ...(status !== "not_connected" && connectedAt ? { connectedAt } : {}),
+    ...(status !== "not_connected" && plan ? { plan } : {}),
   };
 }
 
@@ -117,9 +121,29 @@ export function connect(service: ConnectionService, options: ConnectOptions = {}
       connectedAt,
     };
   } else {
-    states[service] = { status: "connected", account, connectedAt };
+    states[service] = { status: "connected", account, connectedAt, ...(service === "claude" ? { plan: MOCK_PLAN } : {}) };
   }
   return view(service);
+}
+
+/**
+ * The repositories GitHub lets CraftHQ reach, checked: the three the CraftHQ app is installed on, and the project's
+ * fourth, where it isn't (Settings › Repositories shows that one failing). A developer token reaches all four, and
+ * every other repository its owner can.
+ */
+export function repositoriesOf(): RepositoriesResponse | null {
+  const { status, via } = states.github;
+  if (status === "not_connected") return null;
+  const ok = (name: string): RepositoryAccess => ({ name, push: true, pullRequest: true });
+  const reachable = ["wepop/wepop-app", "wepop/website", "wepop/design-tokens"].map(ok);
+  if (via === "token") return { repositories: [...reachable, ok("wepop/infra")], more: MOCK_TOKEN_REPOSITORIES - 4 };
+  if (states.github.repositories === 0) return { repositories: [] };
+  return {
+    repositories: [
+      ...reachable,
+      { name: "wepop/infra", push: false, pullRequest: false, reason: "The CraftHQ app isn't installed on it. An owner of the organization can add it." },
+    ],
+  };
 }
 
 export function disconnect(service: ConnectionService): Connection {

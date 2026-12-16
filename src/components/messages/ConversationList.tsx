@@ -24,8 +24,8 @@ export function ConversationList({ conversations, viewerId, now, onOpen, onNew }
   if (!conversations.length) {
     return (
       <div className="pt-10 text-center">
-        <p className="m-0 text-[15px] leading-[22px] font-medium text-[var(--tx)]">No messages yet</p>
-        <p className="mx-auto mt-1 mb-0 max-w-[300px] text-[14px] leading-5 text-pretty text-[var(--tx2)]">
+        <p className="m-0 text-body font-medium text-foreground">No messages yet</p>
+        <p className="mx-auto mt-1 mb-0 max-w-75 text-body leading-5 text-pretty text-muted-foreground">
           Talk to a teammate about a story from its Team button, or write to them here. They’ll see it the next time they open CraftHQ.
         </p>
         <button type="button" onClick={onNew} className={`${BTN_SECONDARY} mt-5`}>
@@ -49,22 +49,22 @@ export function ConversationList({ conversations, viewerId, now, onOpen, onNew }
             <button
               type="button"
               onClick={() => onOpen(c.key)}
-              className="flex w-full gap-3 rounded-[10px] px-3 py-2.5 text-left transition-colors duration-[120ms] hover:bg-[var(--row-h)] focus-visible:bg-[var(--row-h)]"
+              className="flex w-full gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-(--duration-instant) hover:bg-hover focus-visible:bg-hover"
             >
               <span className="flex size-8 flex-none items-center justify-center">
                 <PersonAvatar initials={avatar?.initials ?? "?"} size={28} />
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="flex items-baseline gap-2">
-                  <span className={`min-w-0 flex-1 truncate text-[14px] leading-5 text-[var(--tx)] ${c.unread ? "font-semibold" : "font-medium"}`}>
+                  <span className={`min-w-0 flex-1 truncate text-body leading-5 text-foreground ${c.unread ? "font-semibold" : "font-medium"}`}>
                     {names(c.with.map(c.with.length > 1 ? firstName : nameOf))}
                   </span>
                   {/* Someone asked you for a reply here: it stays marked until you've given one. */}
-                  {c.askedYou && <span className="flex-none text-[12px] leading-4 font-medium text-warning-ink">Waiting on you</span>}
-                  <span className="flex-none text-[12px] leading-4 text-[var(--tx2)] tabular-nums">{ago(last.at, now)}</span>
+                  {c.askedYou && <span className="flex-none text-caption leading-4 font-medium text-warning-ink">Waiting on you</span>}
+                  <span className="flex-none text-caption leading-4 text-muted-foreground tabular-nums">{ago(last.at, now)}</span>
                 </span>
                 {c.storyId !== undefined && (
-                  <span className="mt-0.5 flex min-w-0 items-center gap-1 text-[12px] leading-4 text-[var(--tx2)]">
+                  <span className="mt-0.5 flex min-w-0 items-center gap-1 text-caption leading-4 text-muted-foreground">
                     <CircleDot aria-hidden="true" size={12} strokeWidth={1.75} className="flex-none" />
                     <span className="truncate">
                       {storyRef(c.storyId)}
@@ -73,13 +73,13 @@ export function ConversationList({ conversations, viewerId, now, onOpen, onNew }
                   </span>
                 )}
                 <span className="mt-0.5 flex items-center gap-2">
-                  <span className={`min-w-0 flex-1 truncate text-[13px] leading-[18px] ${c.unread ? "text-[var(--tx)]" : "text-[var(--tx2)]"}`}>
+                  <span className={`min-w-0 flex-1 truncate text-caption ${c.unread ? "text-foreground" : "text-muted-foreground"}`}>
                     {who}
                     {previewOf(last.text, last.files?.length ?? 0)}
                   </span>
                   {c.unread > 0 && (
                     <>
-                      <span aria-hidden="true" className="size-1.5 flex-none rounded-full bg-[var(--ink)]" />
+                      <span aria-hidden="true" className="size-1.5 flex-none rounded-full bg-inverse" />
                       <span className="sr-only">, {c.unread === 1 ? "unread" : `${c.unread} unread`}</span>
                     </>
                   )}

@@ -6,15 +6,16 @@ import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { RichText } from "./RichText";
 import { Files } from "./StoryThread";
 
+import { Tip } from "./Tip";
 // The whole story as it was written, to read (Shubham, 26 Nov: descriptions can run to a pasted spec, and the chat
 // shows a long one as a card). Read-only: a change goes through the chat as a note, because once the plan is approved
 // a changed story is an instruction to rebuild.
 /** The reading modal (History): form size, its body scrolling inside; full screen on phones. */
 export const DIALOG =
-  "m-auto max-h-[min(760px,calc(100dvh-64px))] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-0 bg-white p-0 text-[var(--tx)] ring-1 ring-black/[0.08] open:flex backdrop:bg-scrim " +
-  "opacity-0 scale-98 transition-all transition-discrete duration-200 ease-out " +
+  "m-auto max-h-[min(760px,calc(100dvh-64px))] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-0 bg-card p-0 text-foreground ring-1 ring-border open:flex backdrop:bg-scrim " +
+  "opacity-0 scale-98 transition-all transition-discrete duration-(--duration-base) ease-out " +
   "open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-98 " +
-  "backdrop:opacity-0 backdrop:transition-all backdrop:transition-discrete backdrop:duration-200 " +
+  "backdrop:opacity-0 backdrop:transition-all backdrop:transition-discrete backdrop:duration-(--duration-base) " +
   "open:backdrop:opacity-100 starting:open:backdrop:opacity-0 " +
   "motion-reduce:transition-none motion-reduce:backdrop:transition-none " +
   "max-sm:m-0 max-sm:h-dvh max-sm:max-h-none max-sm:max-w-none max-sm:rounded-none";
@@ -23,8 +24,8 @@ export const DIALOG =
  *  672 px (DESIGN.md §7.9's palette size) gives the words about 70 characters a line (§3.2), and taller. */
 const READER = DIALOG.replace("max-w-xl", "max-w-2xl").replace("max-h-[min(760px,calc(100dvh-64px))]", "max-h-[min(860px,calc(100dvh-48px))]");
 
-const SECTION = "m-0 text-xs font-medium text-[var(--tx2)]";
-const TEXT = "text-base text-pretty text-[var(--tx)]";
+const SECTION = "m-0 text-xs font-medium text-muted-foreground";
+const TEXT = "text-base text-pretty text-foreground";
 
 export interface StoryBrief {
   /** "hq-23". */
@@ -108,7 +109,7 @@ function inline(text: string, stories: { id: number; title: string }[]): ReactNo
     if (i > at) out.push(text.slice(at, i));
     if (m[1]) {
       out.push(
-        <a key={i} href={m[1]} target="_blank" rel="noreferrer" className="break-all underline decoration-black/25 underline-offset-2 hover:decoration-current">
+        <a key={i} href={m[1]} target="_blank" rel="noreferrer" className="break-all underline decoration-border-control-hover underline-offset-2 hover:decoration-current">
           {m[1]}
         </a>,
       );
@@ -116,14 +117,14 @@ function inline(text: string, stories: { id: number; title: string }[]): ReactNo
       const story = stories.find((s) => `hq-${s.id}` === m[2]);
       out.push(
         story ? (
-          <a
-            key={i}
-            href={`/stories/${m[2]}`}
-            title={story.title}
-            className="rounded-md bg-field px-1 py-px font-mono text-sm text-[var(--tx)] transition-colors duration-[120ms] hover:bg-field-hover"
-          >
-            {m[2]}
-          </a>
+          <Tip key={i} label={story.title}>
+            <a
+              href={`/stories/${m[2]}`}
+              className="rounded-md bg-field px-1 py-px font-mono text-sm text-foreground transition-colors duration-(--duration-instant) hover:bg-field-hover"
+            >
+              {m[2]}
+            </a>
+          </Tip>
         ) : (
           m[2]
         ),
@@ -177,13 +178,13 @@ export function blocks(text: string): Block[] {
 
 // Points read as a calm list: a small muted dot (a ring one level in), 8 px between them, and a nested list set in
 // behind a hairline, as DESIGN.md's reader (the Docs pages) does it.
-const DOT = "relative pl-5 before:absolute before:top-2.5 before:left-1 before:size-1.5 before:rounded-full before:bg-black/25";
-const RING = "relative pl-5 before:absolute before:top-2.5 before:left-1 before:size-1.5 before:rounded-full before:border before:border-black/35";
+const DOT = "relative pl-5 before:absolute before:top-2.5 before:left-1 before:size-1.5 before:rounded-full before:bg-border-control-hover";
+const RING = "relative pl-5 before:absolute before:top-2.5 before:left-1 before:size-1.5 before:rounded-full before:border before:border-border-control-hover";
 
 function List({ ordered, items, stories, nested }: { ordered: boolean; items: Item[]; stories: { id: number; title: string }[]; nested?: boolean }) {
   const Tag = ordered ? "ol" : "ul";
   return (
-    <Tag className={`${TEXT} m-0 flex flex-col gap-2 p-0 ${ordered ? "list-decimal pl-6 marker:text-[var(--tx2)]" : "list-none"} ${nested ? "mt-2 border-l border-[var(--line)] pl-3" : ""}`}>
+    <Tag className={`${TEXT} m-0 flex flex-col gap-2 p-0 ${ordered ? "list-decimal pl-6 marker:text-muted-foreground" : "list-none"} ${nested ? "mt-2 border-l border-border pl-3" : ""}`}>
       {items.map((it, j) => (
         <li key={j} className={ordered ? "pl-1" : nested ? RING : DOT}>
           {point(it.text, stories)}
@@ -200,7 +201,7 @@ export function Prose({ text, stories = [] }: { text: string; stories?: { id: nu
     <div className="flex max-w-prose flex-col gap-3">
       {blocks(text).map((b, i) =>
         b.kind === "h" ? (
-          <h4 key={i} className="m-0 mt-3 text-base font-semibold text-[var(--tx)]">
+          <h4 key={i} className="m-0 mt-3 text-base font-semibold text-foreground">
             {inline(b.text, stories)}
           </h4>
         ) : b.kind === "list" ? (
@@ -228,8 +229,8 @@ export function byline({ writtenBy, writtenAt, owner }: StoryBrief) {
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 items-center gap-1.5">
-      <dt className="flex-none text-[var(--tx2)]">{label}</dt>
-      <dd className="m-0 flex min-w-0 items-center gap-1.5 text-[var(--tx)]">{children}</dd>
+      <dt className="flex-none text-muted-foreground">{label}</dt>
+      <dd className="m-0 flex min-w-0 items-center gap-1.5 text-foreground">{children}</dd>
     </div>
   );
 }
@@ -303,8 +304,8 @@ export function StoryDetails({ open, onClose, brief, badge, onWriteNote, stories
     <dialog ref={ref} aria-labelledby={titleId} onClose={() => open && onClose()} onClick={onScrimClick} className={READER}>
       <header className="flex-none px-6 pt-5">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-5 flex-none items-center rounded-md bg-field px-1.5 font-mono text-xs text-[var(--tx2)]">{brief.ref}</span>
-          {badge ?? <span className="text-xs text-[var(--tx2)]">{brief.column}</span>}
+          <span className="inline-flex h-5 flex-none items-center rounded-md bg-field px-1.5 font-mono text-xs text-muted-foreground">{brief.ref}</span>
+          {badge ?? <span className="text-xs text-muted-foreground">{brief.column}</span>}
           <span className="flex-1" />
           <button type="button" aria-label="Close" onClick={onClose} className={`${ICON_BTN} -mr-2`}>
             <X aria-hidden="true" size={16} strokeWidth={1.75} />
@@ -313,7 +314,7 @@ export function StoryDetails({ open, onClose, brief, badge, onWriteNote, stories
         <h2 id={titleId} className="m-0 mt-3 text-xl font-semibold tracking-title text-pretty break-words">
           {brief.title}
         </h2>
-        {lead && <p className="m-0 mt-2 max-w-prose text-base text-pretty text-[var(--tx2)]">{lead}</p>}
+        {lead && <p className="m-0 mt-2 max-w-prose text-base text-pretty text-muted-foreground">{lead}</p>}
         <dl className="m-0 mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
           {brief.owner && (
             <Fact label="Owner">
@@ -323,7 +324,7 @@ export function StoryDetails({ open, onClose, brief, badge, onWriteNote, stories
           )}
           {(brief.writtenBy || brief.writtenAt) && (
             <Fact label="Written">
-              <CalendarDays aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none text-[var(--tx2)]" />
+              <CalendarDays aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none text-muted-foreground" />
               <span className="truncate">{[sameWriter ? undefined : brief.writtenBy && `by ${brief.writtenBy}`, brief.writtenAt].filter(Boolean).join(", ")}</span>
             </Fact>
           )}
@@ -334,19 +335,19 @@ export function StoryDetails({ open, onClose, brief, badge, onWriteNote, stories
           )}
           {brief.repository && (
             <Fact label="Repository">
-              <FolderGit2 aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none text-[var(--tx2)]" />
+              <FolderGit2 aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none text-muted-foreground" />
               <span className="truncate font-mono">{brief.repository}</span>
             </Fact>
           )}
         </dl>
         {/* The reading bar: blue fills it as you read (DESIGN.md §3.1: progress bars are the one blue that isn't a
             button). Only when there's more than fits. */}
-        <div aria-hidden="true" className={`relative mt-4 h-px ${scrolls ? "bg-[var(--line)]" : ""}`}>
+        <div aria-hidden="true" className={`relative mt-4 h-px ${scrolls ? "bg-border" : ""}`}>
           {scrolls && (
             <div
               ref={barRef}
               style={{ transform: "scaleX(0)" }}
-              className="absolute inset-x-0 -top-px h-0.5 origin-left rounded-full bg-[var(--cta)] transition-transform duration-100 ease-linear motion-reduce:transition-none"
+              className="absolute inset-x-0 -top-px h-0.5 origin-left rounded-full bg-primary transition-transform duration-(--duration-instant) ease-linear motion-reduce:transition-none"
             />
           )}
         </div>
@@ -364,7 +365,7 @@ export function StoryDetails({ open, onClose, brief, badge, onWriteNote, stories
           <section className="flex flex-col gap-3">
             <div className="flex items-baseline gap-3">
               <h3 className={`${SECTION} flex-1`}>{brief.detail ? "Details" : "The story"}</h3>
-              <p className="m-0 text-xs text-[var(--tx2)] tabular-nums">
+              <p className="m-0 text-xs text-muted-foreground tabular-nums">
                 {words.toLocaleString("en-US")} words · {minutes} min read
               </p>
             </div>
@@ -379,7 +380,7 @@ export function StoryDetails({ open, onClose, brief, badge, onWriteNote, stories
             )}
           </section>
         )}
-        {!written && <p className={`${TEXT} m-0 text-[var(--tx2)]`}>Only the title was written. The rest of the story is in the chat.</p>}
+        {!written && <p className={`${TEXT} m-0 text-muted-foreground`}>Only the title was written. The rest of the story is in the chat.</p>}
         {brief.files && brief.files.length > 0 && (
           <section className="flex flex-col gap-2">
             <h3 className={SECTION}>Files</h3>
@@ -388,8 +389,8 @@ export function StoryDetails({ open, onClose, brief, badge, onWriteNote, stories
         )}
       </div>
 
-      <footer className={`flex flex-none items-center gap-3 px-6 py-4 max-sm:pb-[max(16px,env(safe-area-inset-bottom))] ${scrolls ? "border-t border-[var(--line)]" : ""}`}>
-        <p className="m-0 min-w-0 flex-1 text-sm text-[var(--tx2)]">To change something, say it in the chat.</p>
+      <footer className={`flex flex-none items-center gap-3 px-6 py-4 max-sm:pb-[max(16px,env(safe-area-inset-bottom))] ${scrolls ? "border-t border-border" : ""}`}>
+        <p className="m-0 min-w-0 flex-1 text-sm text-muted-foreground">To change something, say it in the chat.</p>
         <button type="button" onClick={onWriteNote} className={BTN_SECONDARY}>
           <PencilLine aria-hidden="true" size={16} strokeWidth={1.75} />
           Write a note

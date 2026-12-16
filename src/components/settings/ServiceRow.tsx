@@ -10,11 +10,11 @@ export function ServiceLogo({ service }: { service: ConnectionService }) {
   const copy = SERVICE_COPY[service];
   const [failed, setFailed] = useState(false);
   return (
-    <span className="flex size-10 flex-none items-center justify-center rounded-xl bg-white ring-1 ring-black/[0.08]">
+    <span className="flex size-10 flex-none items-center justify-center rounded-xl bg-card ring-1 ring-border">
       {copy.logo && !failed ? (
         <img src={copy.logo} alt="" width={20} height={20} className="size-5" onError={() => setFailed(true)} />
       ) : (
-        <span aria-hidden="true" className="text-sm font-semibold text-[var(--tx)]">
+        <span aria-hidden="true" className="text-sm font-semibold text-foreground">
           {copy.initial}
         </span>
       )}
@@ -78,7 +78,7 @@ export function ServiceRow({
   if (failed) {
     return (
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        <span className="text-[var(--tx)]">{name} didn't load.</span>
+        <span className="text-foreground">{name} didn't load.</span>
         <button type="button" onClick={onRetry} className={BTN_SECONDARY}>
           <RotateCw aria-hidden="true" size={14} strokeWidth={2} />
           Try again
@@ -103,11 +103,11 @@ export function ServiceRow({
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <ServiceLogo service={service} />
       <span className="min-w-0 flex-1 basis-56">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-[var(--tx)]">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-foreground">
           {name}
           <StateChip status={status} />
         </span>
-        <span className="block text-xs text-pretty text-[var(--tx2)]">{line}</span>
+        <span className="block text-xs text-pretty text-muted-foreground">{line}</span>
       </span>
       <button type="button" onClick={onOpen} className={status === "not_connected" && primary ? BTN_PRIMARY : BTN_SECONDARY}>
         {status === "connected" ? "Manage" : status === "needs_attention" ? "Reconnect" : connectLabel}

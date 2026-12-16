@@ -28,9 +28,9 @@ const IN_EFFECT = { plan: "max", host: "claude.ai" };
 const BTN_CLAUDE =
   `${TAP} ` +
   "inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-brand-claude px-3.5 text-sm font-medium whitespace-nowrap " +
-  "text-white transition-colors duration-[120ms] hover:bg-brand-claude-hover active:translate-y-px";
+  "text-white transition-colors duration-(--duration-instant) hover:bg-brand-claude-hover active:translate-y-px";
 
-const TAG = "inline-flex h-5 flex-none items-center rounded-md bg-field px-1.5 font-mono text-xs whitespace-nowrap text-[var(--tx)]";
+const TAG = "inline-flex h-5 flex-none items-center rounded-md bg-field px-1.5 font-mono text-xs whitespace-nowrap text-foreground";
 
 export function ClaudeSection({ project }: SectionProps) {
   const { loading, failed, get, reload, retry } = useConnections();
@@ -88,8 +88,8 @@ export function ClaudeSection({ project }: SectionProps) {
         title="Connect your Claude account"
         description={`Claude signs in on your workspace for ${project.name}. Each project has its own workspace, so connect once per project.`}
       >
-        <p className="m-0 text-sm font-medium text-[var(--tx)]">My workspace</p>
-        <p className="m-0 mt-0.5 text-sm text-pretty text-[var(--tx)]">
+        <p className="m-0 text-sm font-medium text-foreground">My workspace</p>
+        <p className="m-0 mt-0.5 text-sm text-pretty text-foreground">
           {asleep ? "Your workspace is asleep: it had nothing to do for a while. It wakes by itself when a story of yours needs it." : "Your workspace is awake."}
         </p>
         {settled && status !== "connected" && (
@@ -148,7 +148,7 @@ function Summary({
           Connected as <span className="font-mono">{claude?.account}</span>
         </p>
         {/* The live page prints the full date and time; here it's DESIGN.md §9.2's short one, with the full one in its tooltip. */}
-        <p className="m-0 mt-0.5 text-xs text-[var(--tx2)]">
+        <p className="m-0 mt-0.5 text-xs text-muted-foreground">
           As of <When at={project.workspace.reported} now={now} />, from your workspace{asleep && " (not connected right now)"}
         </p>
         <p className="m-0 mt-2 font-medium">Claude subscription · Max plan</p>
@@ -167,12 +167,12 @@ function Summary({
 /** One of the live page's cards, as a row: what it is, with its line under it, and its value on the right. */
 function Reported({ term, hint, children }: { term: string; hint?: string; children: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-1 border-b border-[var(--line)] py-3 first:pt-0 last:border-b-0 last:pb-0">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-1 border-b border-border py-3 first:pt-0 last:border-b-0 last:pb-0">
       <dt className="min-w-0 flex-1 basis-64">
-        <span className="block text-sm font-medium text-[var(--tx)]">{term}</span>
-        {hint && <span className="mt-0.5 block text-xs text-pretty text-[var(--tx2)]">{hint}</span>}
+        <span className="block text-sm font-medium text-foreground">{term}</span>
+        {hint && <span className="mt-0.5 block text-xs text-pretty text-muted-foreground">{hint}</span>}
       </dt>
-      <dd className="m-0 flex flex-wrap items-center gap-2 text-sm text-[var(--tx)]">{children}</dd>
+      <dd className="m-0 flex flex-wrap items-center gap-2 text-sm text-foreground">{children}</dd>
     </div>
   );
 }

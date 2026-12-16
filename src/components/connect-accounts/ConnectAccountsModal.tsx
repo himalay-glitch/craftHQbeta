@@ -18,14 +18,15 @@ export type ConnectAccountsModalProps = {
 
 type Load = { state: "loading" } | { state: "error" } | { state: "ready"; connections: Connection[] };
 
+// Width: max-w-xl, or max-w-3xl as Connectors, which lists nine services (DESIGN.md §6.6: more than four).
 const DIALOG =
-  "m-auto w-full max-w-xl overflow-y-auto rounded-2xl border-0 bg-card p-0 text-foreground shadow-overlay " +
+  "m-auto w-full overflow-y-auto rounded-2xl border-0 bg-card p-0 text-foreground shadow-overlay " +
   // The page behind is blurred as well as dimmed, so attention stays on finishing setup.
   "backdrop:bg-scrim backdrop:backdrop-blur-sm " +
   // Fade and scale in and out (DESIGN.md §3.7), using the dialog's top-layer transitions.
-  "opacity-0 scale-98 transition-all transition-discrete duration-200 ease-out " +
+  "opacity-0 scale-98 transition-all transition-discrete duration-(--duration-base) ease-out " +
   "open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-98 " +
-  "backdrop:opacity-0 backdrop:transition-all backdrop:transition-discrete backdrop:duration-200 " +
+  "backdrop:opacity-0 backdrop:transition-all backdrop:transition-discrete backdrop:duration-(--duration-base) " +
   "open:backdrop:opacity-100 starting:open:backdrop:opacity-0 " +
   "motion-reduce:transition-none motion-reduce:backdrop:transition-none " +
   // Phones: a bottom sheet (DESIGN.md §7.9).
@@ -106,6 +107,13 @@ export function ConnectAccountsModal({ open, onClose, variant = "setup" }: Conne
     busyCountRef.current += busy ? 1 : -1;
   }, []);
 
+  /** GitHub Issues needs GitHub first: bring the GitHub card into view and put the focus on it. */
+  function goToGitHub() {
+    const card = dialogRef.current?.querySelector<HTMLElement>('[data-service="github"]');
+    card?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    card?.querySelector<HTMLElement>("button, a")?.focus({ preventScroll: true });
+  }
+
   function retry() {
     setShowSkeleton(false);
     setLoad({ state: "loading" });
@@ -142,7 +150,7 @@ export function ConnectAccountsModal({ open, onClose, variant = "setup" }: Conne
       onCancel={handleCancel}
       onClose={handleNativeClose}
       onClick={handleClick}
-      className={DIALOG}
+      className={`${DIALOG} ${all ? "max-w-3xl" : "max-w-xl"}`}
     >
       <div className="flex flex-col">
         <header className="flex items-start gap-3 px-6 pt-6">
@@ -152,10 +160,10 @@ export function ConnectAccountsModal({ open, onClose, variant = "setup" }: Conne
             </h2>
             <p id={descriptionId} className="mt-1 text-sm text-balance text-muted-foreground">
               {!allConnected
-                ? "Connect GitHub first, then Claude. The robots can start once both are connected."
+                ? "Connect GitHub first, then Claude. The agents can start once both are connected."
                 : all
-                  ? "GitHub and Claude are connected, so the robots can work. Connect a ticket tool to import stories from it."
-                  : "GitHub and Claude are connected, so the robots can work."}
+                  ? "GitHub and Claude are connected, so the agents can work. Connect a ticket tool to bring its tickets in as stories."
+                  : "GitHub and Claude are connected, so the agents can work."}
             </p>
           </div>
           <IconButton label="Close" onClick={onClose} className="-mt-1 -mr-2">
@@ -193,23 +201,35 @@ export function ConnectAccountsModal({ open, onClose, variant = "setup" }: Conne
               </div>
             ) : (
               <ol aria-hidden="true" className={`grid list-none grid-cols-1 gap-2 sm:grid-cols-2 ${showSkeleton ? "" : "invisible"}`}>
-                <li className="h-[54px] animate-pulse rounded-xl bg-field motion-reduce:animate-none" />
-                <li className="h-[54px] animate-pulse rounded-xl bg-field motion-reduce:animate-none" />
+                <li className="h-13.5 animate-pulse rounded-xl bg-field motion-reduce:animate-none" />
+                <li className="h-13.5 animate-pulse rounded-xl bg-field motion-reduce:animate-none" />
               </ol>
             )}
           </section>
-          {all ? <TicketTools /> : null}
+          {all ? (
+            <TicketTools
+              github={connections.find((connection) => connection.service === "github")}
+              onBusyChange={trackBusy}
+              onNeedGitHub={goToGitHub}
+            />
+          ) : null}
         </div>
 
         <footer className="flex items-center gap-3 px-6 pb-6">
           <p aria-live="polite" className="min-w-0 flex-1 text-sm text-muted-foreground">
             {allConnected
-              ? "You're all set. The robots can start work."
+              ? "You're all set. The agents can start work."
               : load.state === "ready"
                 ? `${connectedCount} of ${required.length} connected`
                 : null}
           </p>
-          {allConnected ? (
+          {/* After sign-in it leads to the dashboard (DESIGN.md §6.6); opened from the sidebar, it closes back to the page
+              you were on. */}
+          {all ? (
+            <Button variant={allConnected ? "primary" : "secondary"} onClick={onClose}>
+              Done
+            </Button>
+          ) : allConnected ? (
             <Button variant="primary" data-autofocus onClick={onClose}>
               Go to dashboard
             </Button>

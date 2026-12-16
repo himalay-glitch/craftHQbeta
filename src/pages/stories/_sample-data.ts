@@ -20,17 +20,20 @@ export const finished: StoryItem[] = [
 // Robots at work right now, matching the dashboard's sample: two builds, and three replies on stories in review (its
 // "Agent run started" activity). Minutes, not times: this page is rendered ahead of time, and the browser turns them
 // into times. Then the Pull request column (Shubham, 26 Nov): hq-53's is ready for Deepak to merge. hq-26 and hq-25 are
-// the conflict example (Shubham, 27 Nov): hq-25 is Deepak's, already merged into main; hq-26 is yours, in review, and
-// changes the same lines. Creating its pull request checks it against main first, finds the 6 conflicts, and asks
-// once; then they're settled (both sides kept), the checks run again and the pull request is created. The refused
-// update ("Reconnect GitHub") is still shown on hq-35's demo. And stories that change the same part say so from the
-// start.
+// the conflict example ("Rebase to main", Shubham, 14 Dec, replacing the 27 Nov one): two stories change the same
+// lines. hq-25 is Skye's (his Ajay), in Pull request with Deepak; hq-26 is yours (his Vijay), in review. hq-26's demo
+// strip has Deepak merge hq-25: hq-26 is compared with main straight away, the conflict card shows while you review,
+// "Resolve conflict and rebuild" keeps both sides and rebuilds the preview, and creating the pull request tells Skye,
+// because it changes lines hq-25 wrote. The refused update ("Reconnect GitHub") is still shown on hq-35's demo. And
+// stories that change the same part say so from the start, on the board.
 export const working: Record<number, Partial<StoryItem>> = {
   57: { live: { phase: "implement", minutesAgo: 4 } },
   // Stalled (20 Nov notes: a story read "Working" an hour after its last activity): Builder started checking the screens
   // and then said nothing for 41 minutes. The page says it has gone quiet and offers a restart.
   54: { live: { phase: "ui-check", minutesAgo: 64, quietMinutes: 41 } },
-  34: { live: { phase: "reply", minutesAgo: 0 } },
+  // Esha's: in hq-100's demo it merges first and changes the same lines, so she's told when hq-100's pull request is
+  // created (14 Dec).
+  34: { live: { phase: "reply", minutesAgo: 0 }, owner: "E" },
   // hq-35, the live story from 17–25 Nov (Shubham, 26 Nov): back in review after a rebuild, waiting for you, with its pull
   // request #38 still on the version before it, as it was for Aakash. So it's under Mine on the dashboard, and its page
   // plays a demo of how main moving on under it is handled now (MainDemo), starting with "Update pull request".
@@ -53,17 +56,18 @@ export const working: Record<number, Partial<StoryItem>> = {
     waitingOn: "You",
     owner: "J",
     action: "Try the preview, then create the pull request.",
-    main: { behind: [25], checked: "1h ago", clashes: 6, onPush: true },
+    main: { behind: [], checked: "1h ago" },
+    overlaps: [25],
     updated: "6m ago",
     updatedMinutes: 6,
   },
   25: {
-    status: "done",
+    status: "pull_request",
     need: undefined,
     waitingOn: undefined,
-    owner: "DT",
-    outcome: "merged",
-    pr: { state: "merged", number: 175 },
+    owner: "S",
+    pr: { state: "open", number: 175, merge: "ready" },
+    overlaps: [26],
     updated: "20m ago",
     updatedMinutes: 20,
   },

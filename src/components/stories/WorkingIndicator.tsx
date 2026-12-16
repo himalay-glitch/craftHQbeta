@@ -24,5 +24,5 @@ export function WorkingIndicator({ size = 12 }: { size?: 12 | 16 }) {
     },
     [paused, reduce],
   );
-  return <LoaderCircle ref={turn} aria-hidden="true" size={size} strokeWidth={size === 12 ? 2 : 1.75} className="flex-none text-[var(--tx)]" />;
+  return <LoaderCircle ref={turn} aria-hidden="true" size={size} strokeWidth={size === 12 ? 2 : 1.75} className="flex-none text-foreground" />;
 }

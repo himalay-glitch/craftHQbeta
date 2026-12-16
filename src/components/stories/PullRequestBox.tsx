@@ -3,6 +3,7 @@ import { BTN_SECONDARY } from "./controls";
 import { SelectField } from "@/components/settings/ui";
 import { PanelSection } from "./PanelSection";
 
+import { Tip } from "./Tip";
 // The story's pull request, in place of the Code part (Shubham, 30 Nov, from screenshots of the live product's own
 // section: "title pull request, having the options, and each option changes the CTA"). The live section's parts, in
 // its order and its words: the repository and number, the state, who confirmed that state and when, a box to set the
@@ -24,13 +25,13 @@ const OPTIONS: { value: SetPrState; label: string }[] = [
 
 /** The state's chip: its word, in its tone (DESIGN.md §7.12: neutral, active, positive). */
 const CHIP: Record<SetPrState, { label: string; tone: string }> = {
-  draft: { label: "Draft", tone: "bg-field text-[var(--tx2)]" },
+  draft: { label: "Draft", tone: "bg-field text-muted-foreground" },
   open: { label: "Open", tone: "bg-selected text-primary-strong" },
   merged: { label: "Merged", tone: "bg-success-tint text-success-ink" },
-  closed: { label: "Closed", tone: "bg-field text-[var(--tx2)]" },
+  closed: { label: "Closed", tone: "bg-field text-muted-foreground" },
 };
 
-const NOTE = "m-0 text-xs text-pretty text-[var(--tx2)]";
+const NOTE = "m-0 text-xs text-pretty text-muted-foreground";
 
 interface PullRequestBoxProps {
   /** The repository's name: "we-pop". */
@@ -70,7 +71,7 @@ export function PullRequestBox({ repo, state, number, confirmed, built, locked, 
         {has && (
           <>
             <p className="m-0 flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex h-5 items-center rounded-md bg-field px-1.5 font-mono text-xs text-[var(--tx2)]">
+              <span className="inline-flex h-5 items-center rounded-md bg-field px-1.5 font-mono text-xs text-muted-foreground">
                 {repo} · #{number}
               </span>
               <span className={`inline-flex h-5 items-center rounded-full px-2 text-xs font-medium ${CHIP[state].tone}`}>{CHIP[state].label}</span>
@@ -95,16 +96,21 @@ export function PullRequestBox({ repo, state, number, confirmed, built, locked, 
         )}
         {has || built ? (
           <>
-            <button type="button" onClick={onPush} disabled={Boolean(locked)} title={locked} className={`${BTN_SECONDARY} self-start`}>
-              {live ? "Update PR" : "Create PR"}
-            </button>
+            {/* A disabled button gets no pointer events, so the reason's tooltip sits on a wrapper that keyboard focus can reach. */}
+            <Tip label={locked}>
+              <span className="self-start" tabIndex={locked ? 0 : undefined}>
+                <button type="button" onClick={onPush} disabled={Boolean(locked)} className={BTN_SECONDARY}>
+                  {live ? "Update PR" : "Create PR"}
+                </button>
+              </span>
+            </Tip>
             {live && <p className={NOTE}>Pushes the newest commits and refreshes its title and description.</p>}
             <p className={NOTE}>Your branch is on your workspace: it is checked when you press Create PR.</p>
           </>
         ) : (
           <p className={NOTE}>No pull request yet. It comes after the build.</p>
         )}
-        {code && <div className="border-t border-[var(--line)] pt-1.5">{code}</div>}
+        {code && <div className="border-t border-border pt-1.5">{code}</div>}
       </div>
     </PanelSection>
   );

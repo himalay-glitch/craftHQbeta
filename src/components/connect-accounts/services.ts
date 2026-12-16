@@ -25,15 +25,15 @@ export const SERVICE_COPY: Record<ConnectionService, ServiceCopy> = {
   github: {
     name: "GitHub",
     purpose: "CraftHQ opens pull requests as you, in repositories where the CraftHQ app is installed.",
-    short: "Your repositories",
+    short: "Pull requests",
     initial: "G",
     logo: "/connect-accounts/GitHub_Invertocat_Black.svg",
     brandButton: { variant: "inverse", mark: "/connect-accounts/GitHub_Invertocat_White.svg" },
   },
   claude: {
     name: "Claude",
-    purpose: "The robots do their work with your Claude account.",
-    short: "Powers the robots",
+    purpose: "The agents do their work with your Claude account.",
+    short: "Runs the agents",
     initial: "C",
     // Local preview only: this file is git-ignored on Shubham's machine. Anthropic supplies the official
     // logo on request (trademark guidelines), so the row shows the initial wherever the file is missing.

@@ -1,3 +1,4 @@
+import { MODES_ON } from "@/components/mode/mode";
 import type { StoryItem, ThreadEntry } from "@/types/stories";
 
 // The demo story (Shubham, 2 Dec: "build one dummy story where you can show all of the things at a time … from start to
@@ -52,7 +53,8 @@ export const DEMO_QUESTION: Omit<Extract<ThreadEntry, { kind: "question" }>, "id
 
 /** The stories that merge into main while this one is under way (they're on the board): each touches what it touches. */
 export const DEMO_MERGES = {
-  /** Merges while it's in review, and changes the same lines on the event page: found when the pull request is created. */
+  /** Merges while it's in review, and changes the same lines on the event page: compared straight away, so the conflict
+   *  card shows while you review (14 Dec, "Rebase to main"). Esha's (the sample's overlay), so she's told on the PR. */
   conflict: { id: 34, clashes: 3 },
   /** Merges while the pull request waits: the PM brings it in by itself. */
   upkeep: { id: 53, clashes: 2 },
@@ -87,7 +89,7 @@ const u = DEMO_MERGES.upkeep.id;
 const r = DEMO_MERGES.refused.id;
 
 /** Every step, in order. */
-export const JOURNEY: JourneyWords[] = [
+const ALL_STEPS: JourneyWords[] = [
   {
     key: "details",
     chapter: "The story",
@@ -170,20 +172,20 @@ export const JOURNEY: JourneyWords[] = [
   {
     key: "main1",
     chapter: "Pull request",
-    label: `hq-${c} merges into main while you review`,
-    look: `Nothing is asked yet. Pull request box: Latest main says hq-${c} is compared when you create the pull request. The whole app has hq-${c} in it too.`,
-  },
-  {
-    key: "createpr",
-    chapter: "Pull request",
-    label: "Create pull request",
-    look: `It’s compared with main first: hq-${c} changed the same lines in 3 places. Nothing goes to GitHub. One card says who merged first and what happens next.`,
+    label: `Esha’s hq-${c} merges into main while you review`,
+    look: `It’s compared straight away, not when you create the pull request: hq-${c} changed the same lines in 3 places. One card says the preview you’re trying isn’t what would ship. Nothing goes to GitHub.`,
   },
   {
     key: "settle",
     chapter: "Pull request",
     label: "Resolve conflict and rebuild",
-    look: (n) => `Developer keeps both sides and rebuilds, Tester runs every check, then pull request #${n} is created. Pull request box: Open, with Deepak to merge.`,
+    look: `Developer keeps both sides and rebuilds, Tester runs every check, hq-${c}’s too. It stays In review: try the preview again, it has both changes now.`,
+  },
+  {
+    key: "createpr",
+    chapter: "Pull request",
+    label: "Create pull request",
+    look: (n) => `Pull request #${n} is created, with Deepak to merge. Esha is told, because it changes lines hq-${c} wrote: the chat and the Pull request box say so.`,
   },
   {
     key: "changes",
@@ -247,6 +249,15 @@ export const JOURNEY: JourneyWords[] = [
     look: "Robots never merge: the one person with GitHub access does. Done, merged into main: Status, Decisions, Pull request and History all end there.",
   },
 ];
+
+/** Without Manual | Auto (mode.ts, MODES_ON): no switching steps, and the pull request is updated by you, as on Manual. */
+export const JOURNEY: JourneyWords[] = MODES_ON
+  ? ALL_STEPS
+  : ALL_STEPS.filter((w) => w.key !== "auto" && w.key !== "manual").map((w) =>
+      w.key === "autopr"
+        ? { ...w, label: (n: number) => `Update pull request #${n}`, look: (n: number) => `The new build is checked. Update #${n} from the card, and it goes back to Deepak to merge.` }
+        : w,
+    );
 
 /** What a step's words say for this story's pull request. */
 export const say = (w: string | ((n: number) => string), n: number) => (typeof w === "function" ? w(n) : w);

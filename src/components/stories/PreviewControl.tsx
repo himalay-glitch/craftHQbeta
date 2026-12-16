@@ -2,7 +2,7 @@ import type { KeyboardEvent } from "react";
 import { ArrowUpRight, LoaderCircle, Play, Square } from "lucide-react";
 import type { ActivityItem, Device, PreviewActions } from "@/types/stories";
 import { BTN_SECONDARY } from "./controls";
-import { Tip } from "@/components/dashboard/Tip";
+import { Tip } from "./Tip";
 
 // The preview's controls. They hold no state: the preview machine (off, starting, running) and its device live
 // on the activity item in the story page, so they survive the card handing over to the next job.
@@ -12,8 +12,8 @@ export const SMALL_BTN = `${BTN_SECONDARY} h-7 px-3 text-sm pointer-coarse:h-11`
 
 /** A round 28 px icon button in the same outline style (44 px on touch). */
 const ICON_SMALL_BTN =
-  "inline-flex size-7 flex-none items-center justify-center rounded-full border border-[var(--ctl)] bg-white text-[var(--tx)] transition-colors duration-[120ms] " +
-  "hover:border-[var(--ctl-h)] hover:bg-[var(--ctl-bg-h)] active:translate-y-px pointer-coarse:size-11";
+  "inline-flex size-7 flex-none items-center justify-center rounded-full border border-border-control bg-card text-foreground transition-colors duration-(--duration-instant) " +
+  "hover:border-border-control-hover hover:bg-hover active:translate-y-px pointer-coarse:size-11";
 
 const OPEN_SOON = "Previews open in a new tab once the build service is connected.";
 
@@ -60,7 +60,7 @@ export function DeviceSwitch({
           aria-checked={device === value}
           tabIndex={device === value ? 0 : -1}
           onClick={() => onChange(value)}
-          className={`flex items-center justify-center rounded-full text-xs pointer-coarse:min-w-11 ${compact ? "px-2" : "px-2.5"} transition-[background-color,color,box-shadow] duration-[120ms] ${device === value ? "bg-white font-medium text-[var(--tx)] ring-1 ring-black/[0.06]" : "text-[var(--tx2)] hover:text-[var(--tx)]"}`}
+          className={`flex items-center justify-center rounded-full text-xs pointer-coarse:min-w-11 ${compact ? "px-2" : "px-2.5"} transition-[background-color,color,box-shadow] duration-(--duration-instant) ${device === value ? "bg-card font-medium text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground"}`}
         >
           {label}
         </button>
@@ -72,8 +72,8 @@ export function DeviceSwitch({
 const BAR = "flex min-h-7 items-center gap-2 pointer-coarse:min-h-11";
 /** The row's button: 28 px, exactly as tall as the Web or Mobile switch beside it (the shared small button is 32 px). */
 const BAR_BTN =
-  "inline-flex h-7 flex-none items-center gap-1.5 rounded-full border border-[var(--ctl)] bg-white px-3 text-sm font-medium whitespace-nowrap text-[var(--tx)] " +
-  "transition-colors duration-[120ms] hover:border-[var(--ctl-h)] hover:bg-[var(--ctl-bg-h)] active:translate-y-px pointer-coarse:h-11";
+  "inline-flex h-7 flex-none items-center gap-1.5 rounded-full border border-border-control bg-card px-3 text-sm font-medium whitespace-nowrap text-foreground " +
+  "transition-colors duration-(--duration-instant) hover:border-border-control-hover hover:bg-hover active:translate-y-px pointer-coarse:h-11";
 
 /**
  * A preview's controls as one row, the same for the current preview and the final one (Shubham, 30 Nov: "the toggle and
@@ -87,8 +87,8 @@ export function PreviewBar({ item, preview, onSoon }: { item: ActivityItem; prev
   if (item.run === "on") {
     return (
       <div className={BAR}>
-        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-xs font-medium text-[var(--tx)]">
-          <span aria-hidden="true" className="size-1.5 flex-none rounded-full bg-[var(--green)]" />
+        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-xs font-medium text-foreground">
+          <span aria-hidden="true" className="size-1.5 flex-none rounded-full bg-success" />
           <span className="truncate">Running on {where}</span>
         </span>
         <Tip label={`Open ${name}`}>
@@ -107,7 +107,7 @@ export function PreviewBar({ item, preview, onSoon }: { item: ActivityItem; prev
   if (item.run === "starting") {
     return (
       <div className={BAR}>
-        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-[var(--tx2)]">
+        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted-foreground">
           <LoaderCircle aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none animate-spin [animation-duration:0.8s] motion-reduce:animate-none" />
           <span className="truncate">Starting on {where}…</span>
         </span>
@@ -152,7 +152,7 @@ export function PreviewButtons({ item, failed, preview, onSoon }: PreviewButtons
           <Square aria-hidden="true" size={12} strokeWidth={2} />
           Stop {word}
         </button>
-        <p className="m-0 w-full text-xs text-[var(--tx2)]">It stops by itself after 30 minutes unused.</p>
+        <p className="m-0 w-full text-xs text-muted-foreground">It stops by itself after 30 minutes unused.</p>
       </>
     );
   }
@@ -181,7 +181,7 @@ export function PreviewRow({ item, preview, onSoon, compact }: { item: ActivityI
   if (item.run === "starting") {
     return (
       <div className="flex min-h-7 w-full items-center gap-2 text-sm">
-        <LoaderCircle aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none animate-spin text-[var(--tx2)] [animation-duration:0.8s] motion-reduce:animate-none" />
+        <LoaderCircle aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none animate-spin text-muted-foreground [animation-duration:0.8s] motion-reduce:animate-none" />
         <span className="min-w-0 flex-1 truncate">
           Starting {app ? "the whole app" : "the preview"} on {where}…
         </span>
@@ -204,9 +204,9 @@ export function PreviewRow({ item, preview, onSoon, compact }: { item: ActivityI
   );
   return (
     <div className="flex min-h-7 w-full items-center gap-2 text-sm">
-      <span aria-hidden="true" className="size-2 flex-none rounded-full bg-[var(--green)]" />
+      <span aria-hidden="true" className="size-2 flex-none rounded-full bg-success" />
       <span className="min-w-0 flex-1 truncate">
-        {app ? "Whole app" : "Preview"} running<span className="text-[var(--tx2)]"> on {where}</span>
+        {app ? "Whole app" : "Preview"} running<span className="text-muted-foreground"> on {where}</span>
       </span>
       {compact ? <Tip label={`Open ${name}`}>{open}</Tip> : open}
       <button type="button" aria-label={`Stop ${name} on ${where}`} onClick={() => preview.stop(item.id)} className={SMALL_BTN}>
@@ -243,12 +243,12 @@ export function PreviewInline({ item, preview, onSoon }: { item: ActivityItem; p
   if (item.run === "starting") {
     return (
       <span className="relative flex flex-none items-center gap-1.5">
-        <LoaderCircle aria-hidden="true" size={14} strokeWidth={1.75} className="animate-spin text-[var(--tx2)] [animation-duration:0.8s] motion-reduce:animate-none" />
+        <LoaderCircle aria-hidden="true" size={14} strokeWidth={1.75} className="animate-spin text-muted-foreground [animation-duration:0.8s] motion-reduce:animate-none" />
         <button
           type="button"
           aria-label={`Cancel ${name} on ${where}`}
           onClick={() => preview.stop(item.id)}
-          className="h-7 rounded-full px-2 text-xs text-[var(--tx2)] hover:bg-black/[0.05] hover:text-[var(--tx)] pointer-coarse:h-11 pointer-coarse:px-3"
+          className="h-7 rounded-full px-2 text-xs text-muted-foreground hover:bg-field hover:text-foreground pointer-coarse:h-11 pointer-coarse:px-3"
         >
           Cancel
         </button>

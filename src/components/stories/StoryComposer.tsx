@@ -11,6 +11,7 @@ import chat from "./chat.module.css";
 import { nextAsk, type NextAskInput } from "./nextAsk";
 import { DICTATION_ERROR, useDictation } from "./dictation";
 
+import { Tip } from "./Tip";
 export const COMPOSER_INPUT_ID = "story-composer-input";
 /** The box's file picker, so a step outside it ("Add screens" in the welcome) can open it. */
 export const COMPOSER_FILES_ID = "story-composer-files";
@@ -66,7 +67,7 @@ const lineCount = (t: string) => t.split(/\r\n|\r|\n/).length;
 const FIELD_MAX = 160;
 
 /** A key, as DESIGN.md §7.18 draws it: muted on the field fill, at least 18 px square. */
-const KBD = "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-sm bg-field px-1 font-sans text-xs font-medium text-[var(--tx2)]";
+const KBD = "inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-sm bg-field px-1 font-sans text-xs font-medium text-muted-foreground";
 
 // A small, one-row box (Shubham, 30 Nov: "a small field instead of this big, like Grok"): "+" to attach on the left,
 // the words in the middle, the microphone and send on the right, all on one 48 px pill. It grows only as the words do,
@@ -258,7 +259,7 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
                 list.placeCaret(s.length);
                 update(s, s.length);
               }}
-              className="h-8 rounded-full border border-[var(--card-line)] bg-white px-3 text-sm text-[var(--tx)] transition-colors duration-[120ms] hover:border-[var(--ctl)] hover:bg-[var(--ctl-bg-h)]"
+              className="h-8 rounded-full border border-border-card bg-card px-3 text-sm text-foreground transition-colors duration-(--duration-instant) hover:border-border-control hover:bg-hover"
             >
               {s}
             </button>
@@ -267,8 +268,8 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
       )}
 
       {tagged.length > 0 && (
-        <p id={`${COMPOSER_INPUT_ID}-hint`} className="m-0 mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 px-3 text-xs text-[var(--tx)]">
-          <AtSign aria-hidden="true" size={12} strokeWidth={2} className="flex-none text-[var(--tx2)]" />
+        <p id={`${COMPOSER_INPUT_ID}-hint`} className="m-0 mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 px-3 text-xs text-foreground">
+          <AtSign aria-hidden="true" size={12} strokeWidth={2} className="flex-none text-muted-foreground" />
           <span>
             {names(tagged)} won’t see this. Messages here go to the agent; to reach {tagged.length === 1 ? "them" : "them all"}, use Messages.
           </span>
@@ -297,8 +298,8 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
           setDragging(false);
           addFiles(e.dataTransfer.files);
         }}
-        className={`relative rounded-[24px] border bg-white p-2 transition-[border-color] duration-[160ms] ${
-          dragging ? "border-[var(--cta)]" : "border-[var(--card-line)] focus-within:border-[var(--ctl)]"
+        className={`relative rounded-card border bg-card p-2 transition-[border-color] duration-(--duration-fast) ${
+          dragging ? "border-primary" : "border-border-card focus-within:border-border-control"
         }`}
       >
         {list.shown.length > 0 && (
@@ -314,21 +315,22 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
         {/* "Ask for changes": this message also rebuilds the story. Said in the box, with a way back to a plain note. */}
         {canRebuild && rebuild && (
           <div className={`flex px-1 pt-0.5 pb-1.5 ${chat.appear}`}>
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-[#E9F0FE] pr-1 pl-2.5 text-xs font-medium text-[#1F57C3]">
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-selected pr-1 pl-2.5 text-xs font-medium text-primary-strong">
               <RefreshCw aria-hidden="true" size={12} strokeWidth={2} />
               Sending this rebuilds the story
-              <button
-                type="button"
-                aria-label="Don’t rebuild, send it as a note"
-                title="Send it as a note instead"
-                onClick={() => {
-                  onRebuildChange(false);
-                  inputRef.current?.focus();
-                }}
-                className="inline-flex size-5 items-center justify-center rounded-full transition-colors duration-[120ms] hover:bg-[#DCE7FD]"
-              >
-                <X aria-hidden="true" size={12} strokeWidth={2} />
-              </button>
+              <Tip label="Send it as a note instead">
+                <button
+                  type="button"
+                  aria-label="Don’t rebuild, send it as a note"
+                  onClick={() => {
+                    onRebuildChange(false);
+                    inputRef.current?.focus();
+                  }}
+                  className="inline-flex size-5 items-center justify-center rounded-full transition-colors duration-(--duration-instant) hover:bg-selected-hover"
+                >
+                  <X aria-hidden="true" size={12} strokeWidth={2} />
+                </button>
+              </Tip>
             </span>
           </div>
         )}
@@ -349,33 +351,35 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
         {/* Long messages: grow the box to most of the window, or back (Esc too), as ChatGPT's box does. Top right, over
             the column where send sits at the foot. */}
         {(tall || expanded) && (
-          <button
-            type="button"
-            aria-label={expanded ? "Make the box smaller" : "Make the box bigger"}
-            aria-expanded={expanded}
-            aria-controls={COMPOSER_INPUT_ID}
-            title={expanded ? "Make the box smaller (Esc)" : "Make the box bigger"}
-            onClick={() => {
-              setExpanded((x) => !x);
-              inputRef.current?.focus();
-            }}
-            className={`${ICON_BTN_FIXED} absolute top-2 right-2 z-10 size-7`}
-          >
-            {expanded ? <Minimize2 aria-hidden="true" size={14} strokeWidth={1.75} /> : <Maximize2 aria-hidden="true" size={14} strokeWidth={1.75} />}
-          </button>
+          <Tip label={expanded ? "Make the box smaller (Esc)" : "Make the box bigger"}>
+            <button
+              type="button"
+              aria-label={expanded ? "Make the box smaller" : "Make the box bigger"}
+              aria-expanded={expanded}
+              aria-controls={COMPOSER_INPUT_ID}
+              onClick={() => {
+                setExpanded((x) => !x);
+                inputRef.current?.focus();
+              }}
+              className={`${ICON_BTN_FIXED} absolute top-2 right-2 z-(--z-sticky) size-7`}
+            >
+              {expanded ? <Minimize2 aria-hidden="true" size={14} strokeWidth={1.75} /> : <Maximize2 aria-hidden="true" size={14} strokeWidth={1.75} />}
+            </button>
+          </Tip>
         )}
 
         {/* One row: attach, the words, then the microphone and send. The buttons sit at the foot as the words grow. */}
         <div className="flex items-end gap-1">
-          <button
-            type="button"
-            onClick={() => pickerRef.current?.click()}
-            aria-label="Attach files"
-            title="Attach files, screenshots, recordings or logs (or paste, or drop them here)"
-            className={`${ICON_BTN} flex-none`}
-          >
-            <Plus aria-hidden="true" size={18} strokeWidth={1.75} />
-          </button>
+          <Tip label="Attach files, screenshots, recordings or logs (or paste, or drop them here)">
+            <button
+              type="button"
+              onClick={() => pickerRef.current?.click()}
+              aria-label="Attach files"
+              className={`${ICON_BTN} flex-none`}
+            >
+              <Plus aria-hidden="true" size={18} strokeWidth={1.75} />
+            </button>
+          </Tip>
           <label htmlFor={COMPOSER_INPUT_ID} className="sr-only">
             Tell PM about {storyRef(storyId)}
           </label>
@@ -417,12 +421,12 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
                 ? [tagged.length > 0 && `${COMPOSER_INPUT_ID}-hint`, (hint || canRebuild) && `${COMPOSER_INPUT_ID}-note`, ghost && `${COMPOSER_INPUT_ID}-ghost`].filter(Boolean).join(" ")
                 : undefined
             }
-            className={`field-sizing-content block min-h-6 w-full min-w-0 resize-none bg-transparent pointer-coarse:py-2.5 text-base text-[var(--tx)] transition-[max-height] duration-200 ease-[cubic-bezier(0.2,0,0,1)] placeholder:text-[var(--tx2)] focus:outline-none motion-reduce:transition-none [grid-area:1/1] ${
+            className={`field-sizing-content block min-h-6 w-full min-w-0 resize-none bg-transparent pointer-coarse:py-2.5 text-base text-foreground transition-[max-height] duration-(--duration-base) ease-out placeholder:text-muted-foreground focus:outline-none motion-reduce:transition-none [grid-area:1/1] ${
               expanded ? "max-h-[min(60vh,520px)]" : "max-h-40"
             }`}
           />
           {ghost && (
-            <p key={ghost} aria-hidden="true" className={`pointer-events-none m-0 line-clamp-2 pointer-coarse:my-2.5 text-base text-pretty text-[var(--tx2)] max-sm:line-clamp-1 [grid-area:1/1] ${chat.labelIn}`}>
+            <p key={ghost} aria-hidden="true" className={`pointer-events-none m-0 line-clamp-2 pointer-coarse:my-2.5 text-base text-pretty text-muted-foreground max-sm:line-clamp-1 [grid-area:1/1] ${chat.labelIn}`}>
               {ghost}
             </p>
           )}
@@ -430,73 +434,77 @@ export function StoryComposer({ storyId, people, stories, canRebuild, rebuild, o
           {/* A suggestion showing: the Tab key to use it (pressing it works too). Touch screens have no Tab key, so
               there it says Use. */}
           {ghost && (
-            <button
-              type="button"
-              onClick={takeGhost}
-              tabIndex={-1}
-              aria-label="Use suggestion"
-              title="Use suggestion (Tab)"
-              className={`inline-flex h-8 flex-none items-center rounded-full px-1.5 text-sm text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-hover hover:text-[var(--tx)] pointer-coarse:h-11 ${TAP}`}
-            >
-              <kbd className={`${KBD} pointer-coarse:hidden`}>Tab</kbd>
-              <span className="hidden px-1 pointer-coarse:inline">Use</span>
-            </button>
+            <Tip label="Use suggestion (Tab)">
+              <button
+                type="button"
+                onClick={takeGhost}
+                tabIndex={-1}
+                aria-label="Use suggestion"
+                className={`inline-flex h-8 flex-none items-center rounded-full px-1.5 text-sm text-muted-foreground transition-colors duration-(--duration-instant) hover:bg-hover hover:text-foreground pointer-coarse:h-11 ${TAP}`}
+              >
+                <kbd className={`${KBD} pointer-coarse:hidden`}>Tab</kbd>
+                <span className="hidden px-1 pointer-coarse:inline">Use</span>
+              </button>
+            </Tip>
           )}
           {/* Dictate, where the browser can turn speech into text. Listening, it turns into a blue pill with a meter
               that follows your voice and a stop square; where the words are made is in its tooltip and the
               placeholder. */}
           {dictation.supported &&
             (dictation.listening ? (
-              <button
-                type="button"
-                aria-pressed="true"
-                onClick={dictation.stop}
-                aria-label="Stop dictating"
-                title={`Stop dictating (Esc). ${dictation.onDevice ? "Your speech is turned into text on this device." : "Your browser’s speech service turns it into text."}`}
-                className={`inline-flex h-8 flex-none items-center gap-2 rounded-full bg-[#E9F0FE] px-3 text-[#1F57C3] transition-colors duration-[120ms] hover:bg-[#DCE7FD] ${chat.appear}`}
-              >
-                <span ref={meter} aria-hidden="true" className="flex h-3.5 items-center gap-0.5" style={{ "--level": 0 } as CSSProperties}>
-                  {[0.55, 1, 0.75, 0.4].map((k) => (
-                    <span
-                      key={k}
-                      className="h-full w-0.5 rounded-full bg-current transition-transform duration-75 ease-linear motion-reduce:transition-none"
-                      style={{ transform: `scaleY(calc(0.2 + var(--level) * ${0.8 * k}))` }}
-                    />
-                  ))}
-                </span>
-                <Square aria-hidden="true" size={10} strokeWidth={0} className="fill-current" />
-              </button>
+              <Tip label={`Stop dictating (Esc). ${dictation.onDevice ? "Your speech is turned into text on this device." : "Your browser’s speech service turns it into text."}`}>
+                <button
+                  type="button"
+                  aria-pressed="true"
+                  onClick={dictation.stop}
+                  aria-label="Stop dictating"
+                  className={`inline-flex h-8 flex-none items-center gap-2 rounded-full bg-selected px-3 text-primary-strong transition-colors duration-(--duration-instant) hover:bg-selected-hover ${chat.appear}`}
+                >
+                  <span ref={meter} aria-hidden="true" className="flex h-3.5 items-center gap-0.5" style={{ "--level": 0 } as CSSProperties}>
+                    {[0.55, 1, 0.75, 0.4].map((k) => (
+                      <span
+                        key={k}
+                        className="h-full w-0.5 rounded-full bg-current transition-transform duration-(--duration-instant) ease-linear motion-reduce:transition-none"
+                        style={{ transform: `scaleY(calc(0.2 + var(--level) * ${0.8 * k}))` }}
+                      />
+                    ))}
+                  </span>
+                  <Square aria-hidden="true" size={10} strokeWidth={0} className="fill-current" />
+                </button>
+              </Tip>
             ) : (
-              <button
-                type="button"
-                aria-pressed="false"
-                onClick={dictate}
-                aria-label="Dictate"
-                title="Dictate: speak, and the words appear here to check before you send"
-                className={`${ICON_BTN} flex-none`}
-              >
-                <Mic aria-hidden="true" size={16} strokeWidth={1.75} />
-              </button>
+              <Tip label="Dictate: speak, and the words appear here to check before you send">
+                <button
+                  type="button"
+                  aria-pressed="false"
+                  onClick={dictate}
+                  aria-label="Dictate"
+                  className={`${ICON_BTN} flex-none`}
+                >
+                  <Mic aria-hidden="true" size={16} strokeWidth={1.75} />
+                </button>
+              </Tip>
             ))}
           <span role="status" className="sr-only">
             {dictation.listening ? `Listening${dictation.onDevice ? " on this device" : ""}. Press Escape to stop.` : ""}
           </span>
-          <button
-            type="button"
-            onClick={send}
-            disabled={!canSend}
-            aria-label={canRebuild && rebuild ? "Send and rebuild" : "Send"}
-            title={canRebuild && rebuild ? "Send and rebuild (Enter)" : "Send (Enter)"}
-            className={`${TAP} inline-flex size-8 flex-none items-center justify-center rounded-full pointer-coarse:mb-1.5 bg-[var(--cta)] text-white transition-[background-color,color,transform] duration-[120ms] hover:bg-[var(--cta-h)] active:scale-95 disabled:bg-field disabled:text-faint`}
-          >
-            {canRebuild && rebuild ? <RefreshCw aria-hidden="true" size={16} strokeWidth={2} /> : <ArrowUp aria-hidden="true" size={16} strokeWidth={2} />}
-          </button>
+          <Tip label={canRebuild && rebuild ? "Send and rebuild (Enter)" : "Send (Enter)"}>
+            <button
+              type="button"
+              onClick={send}
+              disabled={!canSend}
+              aria-label={canRebuild && rebuild ? "Send and rebuild" : "Send"}
+              className={`${TAP} inline-flex size-8 flex-none items-center justify-center rounded-full pointer-coarse:mb-1.5 bg-primary text-white transition-[background-color,color,transform] duration-(--duration-instant) hover:bg-primary-hover active:scale-95 disabled:bg-field disabled:text-faint`}
+            >
+              {canRebuild && rebuild ? <RefreshCw aria-hidden="true" size={16} strokeWidth={2} /> : <ArrowUp aria-hidden="true" size={16} strokeWidth={2} />}
+            </button>
+          </Tip>
         </div>
 
         {dragging && (
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 flex items-center justify-center rounded-[24px] bg-white/90 text-sm font-medium text-[var(--cta)] ${chat.appear}`}
+            className={`pointer-events-none absolute inset-0 flex items-center justify-center rounded-card bg-card/90 text-sm font-medium text-primary-strong ${chat.appear}`}
           >
             Drop files to attach them
           </div>

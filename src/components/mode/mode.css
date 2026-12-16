@@ -4,7 +4,7 @@
    robot hues mean the robots), so the colours being on says the robots are driving. On Manual the same shapes stay in
    soft greys, lighter at the top left and a touch deeper at the bottom right, so the page keeps its depth and only the
    colour belongs to Auto. Registered as colours, so they can fade where the flow below isn't available.
-   The top left's grey is #f2f2f4, not near-white (Shubham, 30 Nov): the story page's cards have no outline, so the wash
+   The top left's grey is --wash-manual-cool (#f2f2f4), not near-white (Shubham, 30 Nov): the story page's cards have no outline, so the wash
    has to stay grey enough there for a white card's corner to show against it (#fbfbfc was 1.04:1 against white). */
 @property --wash-cool {
   syntax: "<color>";
@@ -18,20 +18,20 @@
 }
 
 html {
-  --wash-cool: #f2f2f4;
-  --wash-warm: #ececef;
+  --wash-cool: var(--wash-manual-cool);
+  --wash-warm: var(--wash-manual-warm);
 }
 /* data-auto: set before the first paint (ModeSwitch's inline script) and kept by the mode store. */
 html[data-auto] {
-  --wash-cool: #e9eefa;
-  --wash-warm: #fbe3d6;
+  --wash-cool: var(--wash-auto-cool);
+  --wash-warm: var(--wash-auto-warm);
 }
 /* The colours fade from one mode to the other. Only once the page is awake, so a page that loads on Auto doesn't
    fade in from grey. */
 html[data-wash-ready] {
   transition:
-    --wash-cool 400ms cubic-bezier(0.2, 0, 0, 1),
-    --wash-warm 400ms cubic-bezier(0.2, 0, 0, 1);
+    --wash-cool 400ms var(--ease-out),
+    --wash-warm 400ms var(--ease-out);
 }
 /* To Auto, the background takes its colours while the light below wraps the screen, so the two arrive together. */
 html[data-wash-ready][data-auto] {
@@ -61,16 +61,16 @@ html::after {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 54;
+  z-index: calc(var(--z-modal) + 4); /* over a modal's scrim, under a menu opened from a modal (DESIGN.md §3.5) */
   padding: 2px;
   pointer-events: none;
   opacity: 0;
-  background: conic-gradient(from 315deg, #7aa0ff, #ff9a62, #7aa0ff);
-  background: conic-gradient(from 315deg in oklch, #7aa0ff, #ff9a62, #7aa0ff);
+  background: conic-gradient(from 315deg, var(--auto-light-blue), var(--auto-light-orange), var(--auto-light-blue));
+  background: conic-gradient(from 315deg in oklch, var(--auto-light-blue), var(--auto-light-orange), var(--auto-light-blue));
   /* Only the 2 px of padding shows: the box minus its content box. */
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
   mask-composite: exclude;
 }
 html[data-auto]::after {
@@ -79,10 +79,10 @@ html[data-auto]::after {
 /* Once the page is awake: leaving Auto it fades away; coming to Auto it waits for the light to finish wrapping and
    takes over from it. */
 html[data-wash-ready]::after {
-  transition: opacity 300ms cubic-bezier(0.2, 0, 0, 1);
+  transition: opacity var(--duration-slow) var(--ease-out);
 }
 html[data-wash-ready][data-auto]::after {
-  transition: opacity 600ms cubic-bezier(0.2, 0, 0, 1) 1400ms;
+  transition: opacity var(--duration-highlight) var(--ease-out) 1400ms;
 }
 
 /* The light that wraps the screen when Auto is picked: one element per switch (ModeSwitch). The mask is two fans
@@ -91,15 +91,15 @@ html[data-wash-ready][data-auto]::after {
   --edge-from: 45deg;
   position: fixed;
   inset: 0;
-  z-index: 56;
+  z-index: calc(var(--z-modal) + 6);
   pointer-events: none;
   -webkit-mask-image:
-    conic-gradient(from var(--edge-from) at 50% 50%, #000 calc(var(--edge-s) - 18deg), transparent var(--edge-s)),
-    conic-gradient(from var(--edge-from) at 50% 50%, transparent calc(360deg - var(--edge-s)), #000 calc(378deg - var(--edge-s)));
+    conic-gradient(from var(--edge-from) at 50% 50%, black calc(var(--edge-s) - 18deg), transparent var(--edge-s)),
+    conic-gradient(from var(--edge-from) at 50% 50%, transparent calc(360deg - var(--edge-s)), black calc(378deg - var(--edge-s)));
   mask-image:
-    conic-gradient(from var(--edge-from) at 50% 50%, #000 calc(var(--edge-s) - 18deg), transparent var(--edge-s)),
-    conic-gradient(from var(--edge-from) at 50% 50%, transparent calc(360deg - var(--edge-s)), #000 calc(378deg - var(--edge-s)));
-  animation: mode-edge-wrap 1100ms cubic-bezier(0.4, 0, 0.2, 1) both;
+    conic-gradient(from var(--edge-from) at 50% 50%, black calc(var(--edge-s) - 18deg), transparent var(--edge-s)),
+    conic-gradient(from var(--edge-from) at 50% 50%, transparent calc(360deg - var(--edge-s)), black calc(378deg - var(--edge-s)));
+  animation: mode-edge-wrap 1100ms var(--ease-in-out) both;
 }
 @keyframes mode-edge-wrap {
   from { --edge-s: 0deg; }
@@ -114,11 +114,11 @@ html[data-wash-ready][data-auto]::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: conic-gradient(from 315deg, #7aa0ff, #ff9a62, #7aa0ff);
-  background: conic-gradient(from 315deg in oklch, #7aa0ff, #ff9a62, #7aa0ff);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  background: conic-gradient(from 315deg, var(--auto-light-blue), var(--auto-light-orange), var(--auto-light-blue));
+  background: conic-gradient(from 315deg in oklch, var(--auto-light-blue), var(--auto-light-orange), var(--auto-light-blue));
+  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
   mask-composite: exclude;
 }
 .mode-edge .mode-edge-line::before {
@@ -130,10 +130,10 @@ html[data-wash-ready][data-auto]::after {
 /* The blur is on the part's own box, so it softens the ring after it's cut. */
 .mode-edge .mode-edge-glow {
   filter: blur(16px);
-  animation: mode-edge-glow 2200ms cubic-bezier(0.2, 0, 0, 1) both;
+  animation: mode-edge-glow 2200ms var(--ease-out) both;
 }
 .mode-edge .mode-edge-line {
-  animation: mode-edge-line 2200ms cubic-bezier(0.2, 0, 0, 1) both;
+  animation: mode-edge-line 2200ms var(--ease-out) both;
 }
 /* Bright while it wraps, then it eases off: the glow goes, and the line hands over to the line at rest. */
 @keyframes mode-edge-glow {
@@ -156,6 +156,6 @@ html[data-wash-ready][data-auto]::after {
     transition-delay: 0ms;
   }
   html[data-wash-ready][data-auto]::after {
-    transition: opacity 300ms cubic-bezier(0.2, 0, 0, 1);
+    transition: opacity var(--duration-slow) var(--ease-out);
   }
 }

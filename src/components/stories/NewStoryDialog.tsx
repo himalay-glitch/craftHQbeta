@@ -26,24 +26,24 @@ export const NEW_STORY_TITLE_ID = "new-story-title";
 // Like the connect-accounts modal: a native <dialog>, 576 px, fading and scaling in, a bottom sheet on
 // phones (DESIGN.md §7.9). `open:flex` rather than `flex`, so the closed dialog stays hidden.
 const DIALOG =
-  "m-auto max-h-[min(90dvh,760px)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-0 bg-white p-0 " +
-  "text-[var(--tx)] ring-1 ring-black/[0.08] open:flex backdrop:bg-scrim " +
-  "opacity-0 scale-98 transition-all transition-discrete duration-200 ease-out " +
+  "m-auto max-h-[min(90dvh,760px)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-0 bg-card p-0 " +
+  "text-foreground ring-1 ring-border open:flex backdrop:bg-scrim " +
+  "opacity-0 scale-98 transition-all transition-discrete duration-(--duration-base) ease-out " +
   "open:opacity-100 open:scale-100 starting:open:opacity-0 starting:open:scale-98 " +
-  "backdrop:opacity-0 backdrop:transition-all backdrop:transition-discrete backdrop:duration-200 " +
+  "backdrop:opacity-0 backdrop:transition-all backdrop:transition-discrete backdrop:duration-(--duration-base) " +
   "open:backdrop:opacity-100 starting:open:backdrop:opacity-0 " +
   "motion-reduce:transition-none motion-reduce:backdrop:transition-none " +
   "max-sm:mb-0 max-sm:max-w-none max-sm:rounded-b-none";
 
 /** Characters after which a title no longer fits a board card's two lines. */
 const TITLE_LONG = 80;
-const LABEL = "block text-sm font-medium text-[var(--tx)]";
-const OPTIONAL = "font-normal text-[var(--tx2)]";
-const HINT = "mt-0.5 block text-xs text-[var(--tx2)]";
+const LABEL = "block text-sm font-medium text-foreground";
+const OPTIONAL = "font-normal text-muted-foreground";
+const HINT = "mt-0.5 block text-xs text-muted-foreground";
 const FIELD =
-  "mt-1.5 block w-full rounded-[8px] border border-[var(--ctl)] bg-white px-3 text-sm text-[var(--tx)] pointer-coarse:text-base " +
-  "transition-[border-color,box-shadow] duration-[120ms] hover:border-[var(--ctl-h)] focus:border-[var(--cta)] " +
-  "focus:shadow-[0_0_0_3px_rgb(47_111_237/0.16)] focus:outline-none";
+  "mt-1.5 block w-full rounded-lg border border-border-control bg-card px-3 text-sm text-foreground pointer-coarse:text-base " +
+  "transition-[border-color,box-shadow] duration-(--duration-instant) hover:border-border-control-hover focus:border-primary " +
+  "focus:shadow-focus focus:outline-none";
 
 const fileKey = (f: File) => `${f.name}:${f.size}:${f.lastModified}`;
 const draggingFiles = (e: DragEvent | globalThis.DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
@@ -231,21 +231,21 @@ export function NewStoryDialog({ open, onClose, people, viewerId, onCreate, onDi
             <h2 id={headingId} className="text-base font-semibold">
               New story
             </h2>
-            <p id={descriptionId} className="mt-1 text-sm text-[var(--tx2)]">
+            <p id={descriptionId} className="mt-1 text-sm text-muted-foreground">
               {mode === "write"
                 ? "Say what you want built, in your own words. The agent reads it and writes a plan first. Nothing is built until the plan is approved."
                 : "Bring in a ticket from where your team already writes them. You can edit it before creating the story."}
             </p>
             {/* Write it, or import it: the same pill switch as the story page's tabs. */}
-            <div role="group" aria-label="How to start" className="mt-3 inline-flex rounded-full bg-[#F4F4F5] p-1">
+            <div role="group" aria-label="How to start" className="mt-3 inline-flex rounded-full bg-field p-1">
               {(["write", "import"] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
                   aria-pressed={mode === m}
                   onClick={() => setMode(m)}
-                  className={`h-7 rounded-full px-3 text-sm font-medium transition-colors duration-[120ms] ${
-                    mode === m ? "bg-white text-[var(--tx)] ring-1 ring-black/[0.06]" : "text-[var(--tx2)] hover:text-[var(--tx)]"
+                  className={`h-7 rounded-full px-3 text-sm font-medium transition-colors duration-(--duration-instant) ${
+                    mode === m ? "bg-card text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {m === "write" ? "Write it" : "Import"}
@@ -270,7 +270,7 @@ export function NewStoryDialog({ open, onClose, people, viewerId, onCreate, onDi
         <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 pt-1 pb-6">
           {/* Imported: the ticket it came from, kept as a link on the story. */}
           {draft.source && (
-            <div className="flex items-center gap-2 rounded-[10px] bg-field px-3 py-2 text-xs text-[var(--tx2)]">
+            <div className="flex items-center gap-2 rounded-xl bg-field px-3 py-2 text-xs text-muted-foreground">
               {/* The tool's own mark, when it's one we have; otherwise a plain link mark. */}
               {(() => {
                 const logo = TOOLS.find((t) => t.name === draft.source?.tool)?.logo;
@@ -281,12 +281,12 @@ export function NewStoryDialog({ open, onClose, people, viewerId, onCreate, onDi
                 );
               })()}
               <span className="min-w-0 flex-1 truncate">
-                From <span className="font-medium text-[var(--tx)]">{draft.source.tool}</span> <span className="font-mono">{draft.source.key}</span> · the story links back to it
+                From <span className="font-medium text-foreground">{draft.source.tool}</span> <span className="font-mono">{draft.source.key}</span> · the story links back to it
               </span>
               <button
                 type="button"
                 onClick={() => setDraft({ source: null, attachments: [] })}
-                className="flex-none rounded-[4px] font-medium text-[var(--tx)] underline decoration-black/20 underline-offset-2 hover:decoration-current"
+                className="flex-none rounded-sm font-medium text-foreground underline decoration-border-control underline-offset-2 hover:decoration-current"
               >
                 Unlink
               </button>
@@ -367,14 +367,14 @@ export function NewStoryDialog({ open, onClose, people, viewerId, onCreate, onDi
                 <Paperclip aria-hidden="true" size={16} strokeWidth={1.75} />
                 Attach files
               </button>
-              <span className="text-xs text-[var(--tx2)]">or drop them anywhere here</span>
+              <span className="text-xs text-muted-foreground">or drop them anywhere here</span>
             </div>
             {draft.source && draft.attachments.length > 0 && (
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <span className="text-xs text-[var(--tx2)]">From {draft.source.tool}:</span>
+                <span className="text-xs text-muted-foreground">From {draft.source.tool}:</span>
                 {draft.attachments.map((a) => (
-                  <span key={a} className="inline-flex h-6 items-center gap-1 rounded-md bg-field px-2 text-xs text-[var(--tx)]">
-                    <Paperclip aria-hidden="true" size={12} strokeWidth={2} className="text-[var(--tx2)]" />
+                  <span key={a} className="inline-flex h-6 items-center gap-1 rounded-md bg-field px-2 text-xs text-foreground">
+                    <Paperclip aria-hidden="true" size={12} strokeWidth={2} className="text-muted-foreground" />
                     {a}
                   </span>
                 ))}
@@ -408,24 +408,24 @@ export function NewStoryDialog({ open, onClose, people, viewerId, onCreate, onDi
                 aria-hidden="true"
                 size={16}
                 strokeWidth={1.5}
-                className="pointer-events-none absolute top-1/2 right-3 mt-[3px] -translate-y-1/2 text-[var(--tx2)]"
+                className="pointer-events-none absolute top-1/2 right-3 mt-1 -translate-y-1/2 text-muted-foreground"
               />
             </span>
           </div>
         </div>
         )}
 
-        <footer className="flex flex-none flex-wrap items-center gap-x-3 gap-y-2 border-t border-[var(--line)] px-6 py-4">
-          <span className="flex min-w-0 flex-1 items-center gap-2 text-xs text-[var(--tx2)]">
+        <footer className="flex flex-none flex-wrap items-center gap-x-3 gap-y-2 border-t border-border px-6 py-4">
+          <span className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground">
             {hasContent ? (
               <>
-                <Check aria-hidden="true" size={14} strokeWidth={2} className="flex-none text-[var(--green)]" />
+                <Check aria-hidden="true" size={14} strokeWidth={2} className="flex-none text-success-ink" />
                 <span>Draft saved</span>
                 <span aria-hidden="true">·</span>
                 <button
                   type="button"
                   onClick={discard}
-                  className="rounded-[4px] font-medium text-[var(--tx)] underline-offset-2 hover:underline"
+                  className="rounded-sm font-medium text-foreground underline-offset-2 hover:underline"
                 >
                   Discard draft
                 </button>
@@ -465,7 +465,7 @@ export function NewStoryDialog({ open, onClose, people, viewerId, onCreate, onDi
         {dragDepth > 0 && (
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-2 flex items-center justify-center rounded-[12px] border-2 border-dashed border-[var(--cta)] bg-white/90 text-sm font-medium text-[var(--cta)] ${chat.appear}`}
+            className={`pointer-events-none absolute inset-2 flex items-center justify-center rounded-xl border-2 border-dashed border-primary bg-card/90 text-sm font-medium text-primary-strong ${chat.appear}`}
           >
             Drop files to attach them
           </div>

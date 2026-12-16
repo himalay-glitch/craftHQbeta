@@ -20,7 +20,7 @@ interface OwnerPickerProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-const RING = "rounded-full outline-offset-2 transition-shadow duration-[120ms] hover:shadow-[0_0_0_2px_var(--ctl-h)] data-[state=open]:shadow-[0_0_0_2px_var(--cta)]";
+const RING = "rounded-full outline-offset-2 transition-shadow duration-(--duration-instant) hover:ring-2 hover:ring-border-control-hover data-[state=open]:ring-2 data-[state=open]:ring-primary";
 
 /**
  * Who owns a story, and the way to change it: the avatar (or the dotted circle when nobody does) is a button
@@ -38,35 +38,35 @@ export function OwnerPicker({ owner, people, viewerInitials, onChange, storyLabe
     <DropdownMenu.Root modal={false} onOpenChange={onOpenChange}>
       <DropdownMenu.Trigger
         aria-label={owner ? `Owner of ${storyLabel}: ${name ?? owner}${ownerOnline ? ", online now" : ""}. Change owner` : `Add an owner to ${storyLabel}`}
-        className={`group inline-flex max-w-full items-center gap-2 ${withName ? "-mx-1 rounded-[6px] px-1 py-0.5 hover:bg-[var(--ctl-bg-h)] data-[state=open]:bg-[var(--ctl-bg-h)]" : RING}`}
+        className={`group inline-flex max-w-full items-center gap-2 ${withName ? "-mx-1 rounded-md px-1 py-0.5 hover:bg-hover data-[state=open]:bg-hover" : RING}`}
       >
         {owner ? (
           <PersonAvatar initials={owner} size={size} online={ownerOnline} />
         ) : (
           <span
             aria-hidden="true"
-            className={`flex ${dim} flex-none items-center justify-center rounded-full border border-dashed border-[var(--ctl-h)] text-[var(--tx2)] transition-colors duration-[120ms] group-hover:border-solid group-hover:border-[var(--tx2)] group-hover:text-[var(--tx)] group-data-[state=open]:border-solid group-data-[state=open]:border-[var(--cta)] group-data-[state=open]:text-[var(--cta)]`}
+            className={`flex ${dim} flex-none items-center justify-center rounded-full border border-dashed border-border-control-hover text-muted-foreground transition-colors duration-(--duration-instant) group-hover:border-solid group-hover:border-muted-foreground group-hover:text-foreground group-data-[state=open]:border-solid group-data-[state=open]:border-primary group-data-[state=open]:text-primary-strong`}
           >
             <UserRound size={size === 20 ? 11 : 12} strokeWidth={1.75} />
           </span>
         )}
         {withName && (
-          <span className={`truncate text-sm ${owner ? "text-[var(--tx)]" : "text-[var(--tx2)]"}`}>{name ?? owner ?? "Add an owner"}</span>
+          <span className={`truncate text-sm ${owner ? "text-foreground" : "text-muted-foreground"}`}>{name ?? owner ?? "Add an owner"}</span>
         )}
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content align="start" sideOffset={6} collisionPadding={8} className={MENU_CONTENT}>
-          <DropdownMenu.Label className="px-4 pt-1.5 pb-1 text-xs text-[var(--tx2)]">Owner</DropdownMenu.Label>
+        <DropdownMenu.Content align="start" sideOffset={4} collisionPadding={8} className={MENU_CONTENT}>
+          <DropdownMenu.Label className="px-2 pt-1.5 pb-1 text-caption text-muted-foreground">Owner</DropdownMenu.Label>
           <DropdownMenu.RadioGroup value={owner ?? ""} onValueChange={(v) => onChange(v || null)}>
             {ordered.map((p) => (
               <DropdownMenu.RadioItem key={p.id} value={p.initials} className={MENU_ITEM}>
                 <PersonAvatar initials={p.initials} online={isOnline(p.initials)} />
                 <span className="min-w-0 flex-1 truncate">
                   {p.name}
-                  {p.initials === viewerInitials && <span className="text-[var(--tx2)]"> (you)</span>}
+                  {p.initials === viewerInitials && <span className="text-muted-foreground"> (you)</span>}
                 </span>
                 {p.initials !== viewerInitials && seenText(p.initials) && (
-                  <span className={`flex-none text-xs ${isOnline(p.initials) ? "text-success-ink" : "text-[var(--tx2)]"}`}>
+                  <span className={`flex-none text-xs ${isOnline(p.initials) ? "text-success-ink" : "text-muted-foreground"}`}>
                     {isOnline(p.initials) ? "Online" : seenText(p.initials)?.replace("Last here ", "")}
                   </span>
                 )}
@@ -81,7 +81,7 @@ export function OwnerPicker({ owner, people, viewerInitials, onChange, storyLabe
           {owner && (
             <>
               <DropdownMenu.Separator className={MENU_SEPARATOR} />
-              <DropdownMenu.Item className={`${MENU_ITEM} text-[var(--tx2)]`} onSelect={() => onChange(null)}>
+              <DropdownMenu.Item className={`${MENU_ITEM} text-muted-foreground`} onSelect={() => onChange(null)}>
                 <UserRoundX aria-hidden="true" size={16} strokeWidth={1.75} />
                 No owner
               </DropdownMenu.Item>

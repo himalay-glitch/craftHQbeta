@@ -74,7 +74,7 @@ export function ProfileSection({ notify }: { notify: Notify }) {
     <div className="flex flex-col gap-6">
       <PageHeader scope={YOU} title="Profile">
         Your name is how your stories are labelled on the board and how your commits are signed when your loop does work for
-        you. Signed in as <span className="font-mono text-[var(--tx)]">{profile.email}</span>.
+        you. Signed in as <span className="font-mono text-foreground">{profile.email}</span>.
       </PageHeader>
       <form onSubmit={save} noValidate>
         <Field
@@ -146,11 +146,11 @@ export function TrackerSection() {
             const on = connected.includes(tool.id);
             const busy = connecting === tool.id;
             return (
-              <li key={tool.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[var(--line)] py-3 first:pt-0 last:border-b-0">
+              <li key={tool.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border py-3 first:pt-0 last:border-b-0">
                 <ToolLogo tool={tool} size={24} />
                 <span className="min-w-0 flex-1 basis-48">
-                  <span className="block text-sm font-medium text-[var(--tx)]">{tool.name}</span>
-                  <span className="block truncate text-xs text-[var(--tx2)]">{on ? tool.place : `${tool.maker} · reads ${tool.reads}`}</span>
+                  <span className="block text-sm font-medium text-foreground">{tool.name}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{on ? tool.place : `${tool.maker} · reads ${tool.reads}`}</span>
                 </span>
                 {on ? (
                   <span className="inline-flex h-5 items-center gap-1 rounded-full bg-success-tint px-2 text-xs font-medium text-success-ink">
@@ -324,8 +324,8 @@ export function TokensSection({ notify }: { notify: Notify }) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader scope={YOU} title="CraftHQ tokens">
-        A personal access token signs the <span className="font-mono text-[var(--tx)]">crafthq</span> CLI and its Claude Code
-        plugin in as <span className="font-semibold text-[var(--tx)]">you</span>: it can see and do exactly what you can here,
+        A personal access token signs the <span className="font-mono text-foreground">crafthq</span> CLI and its Claude Code
+        plugin in as <span className="font-semibold text-foreground">you</span>: it can see and do exactly what you can here,
         nothing more. A token lasts 90 days, or until you revoke it; it is shown once, at creation, so copy it then. Only its
         name and prefix stay visible here.
       </PageHeader>
@@ -374,14 +374,14 @@ export function TokensSection({ notify }: { notify: Notify }) {
         </form>
         {created && (
           <div className="mt-4 rounded-xl bg-success-tint p-4">
-            <p className="m-0 text-sm font-medium text-[var(--tx)]">Copy the token for {created.name} now. It won't be shown again.</p>
+            <p className="m-0 text-sm font-medium text-foreground">Copy the token for {created.name} now. It won't be shown again.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <input
                 aria-label={`Token for ${created.name}`}
                 value={created.value}
                 readOnly
                 onFocus={(e) => e.currentTarget.select()}
-                className={`${FIELD} min-w-0 flex-1 bg-white font-mono text-xs hover:bg-white`}
+                className={`${FIELD} min-w-0 flex-1 bg-card font-mono text-xs hover:bg-card`}
               />
               <button type="button" onClick={copy} className={BTN_SECONDARY}>
                 {copied ? <Check aria-hidden="true" size={14} strokeWidth={2} /> : <Copy aria-hidden="true" size={14} strokeWidth={2} />}
@@ -391,7 +391,7 @@ export function TokensSection({ notify }: { notify: Notify }) {
                 Done
               </button>
             </div>
-            <p className="m-0 mt-3 text-xs text-[var(--tx2)]">
+            <p className="m-0 mt-3 text-xs text-muted-foreground">
               Next, run <code className="font-mono">crafthq login</code> where you'll use it.
             </p>
           </div>
@@ -399,18 +399,18 @@ export function TokensSection({ notify }: { notify: Notify }) {
       </Group>
       <Group title="Your tokens">
         {listed.length === 0 ? (
-          <p className="m-0 text-sm text-[var(--tx2)]">No tokens yet. Make one for each place you use the CLI.</p>
+          <p className="m-0 text-sm text-muted-foreground">No tokens yet. Make one for each place you use the CLI.</p>
         ) : (
           <ul className="m-0 flex list-none flex-col p-0">
             {listed.map((t) => {
               const state = tokenState(t, today);
               return (
-                <li key={t.id} className="flex flex-wrap items-start gap-x-3 gap-y-2 border-b border-[var(--line)] py-3 first:pt-0 last:border-b-0 last:pb-0">
+                <li key={t.id} className="flex flex-wrap items-start gap-x-3 gap-y-2 border-b border-border py-3 first:pt-0 last:border-b-0 last:pb-0">
                   <span className="flex size-8 flex-none items-center justify-center rounded-lg bg-field">
-                    <KeyRound aria-hidden="true" size={16} strokeWidth={1.75} className="text-[var(--tx2)]" />
+                    <KeyRound aria-hidden="true" size={16} strokeWidth={1.75} className="text-muted-foreground" />
                   </span>
                   <span className="min-w-0 flex-1 basis-56">
-                    <span className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium ${state === "active" ? "text-[var(--tx)]" : "text-[var(--tx2)]"}`}>
+                    <span className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium ${state === "active" ? "text-foreground" : "text-muted-foreground"}`}>
                       {t.name}
                       <TokenPill state={state} />
                     </span>

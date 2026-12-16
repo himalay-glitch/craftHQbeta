@@ -33,6 +33,9 @@ export function addCreated(story: StoryItem) {
 
 export const findCreated = (id: number) => read().find((s) => s.id === id) ?? null;
 
+/** Every story created in this browser, newest first: for numbering the next one outside React. */
+export const createdStories = (): readonly StoryItem[] => read();
+
 function subscribe(onChange: () => void) {
   listeners.add(onChange);
   return () => listeners.delete(onChange);

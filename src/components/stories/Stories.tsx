@@ -12,7 +12,7 @@ import { Toast, type ToastMessage } from "@/components/dashboard/Toast";
 import { addCreated, useCreatedStories } from "./created";
 import { setDraft } from "./draft";
 import { BoardDemo, type DemoKind } from "./BoardDemo";
-import { setView, useEmptyOverride, useLiveDemo, useView } from "./hooks";
+import { BOARD_SHOWN, setView, useEmptyOverride, useLiveDemo, useView } from "./hooks";
 import { clearPatches, patchStory, useStoryPatches, withPatch, type StoryPatch } from "./live";
 import { ownerOf, setStoryOwner, useStoryOwners } from "./owners";
 import { NewStoryDialog } from "./NewStoryDialog";
@@ -291,16 +291,16 @@ export function Stories({ data }: { data: StoriesData }) {
       <div className={tokens.wash}>
       <main
         id="main"
-        className="mx-auto w-full max-w-[1344px] px-4 pt-6 pb-16 md:flex md:h-[calc(100dvh-var(--bar-h))] md:flex-col md:overflow-hidden md:px-8 md:pb-0"
+        className="mx-auto w-full max-w-content px-4 pt-6 pb-16 md:flex md:h-[calc(100dvh-var(--bar-h))] md:flex-col md:overflow-hidden md:px-8 md:pb-0"
       >
         <div className="flex flex-none items-center justify-between gap-4">
           <h1
             id="stories-title"
             tabIndex={-1}
-            className="flex items-baseline gap-2 text-xl font-semibold tracking-title text-[var(--tx)] outline-none"
+            className="flex items-baseline gap-2 text-xl font-semibold tracking-title text-foreground outline-none"
           >
             Stories
-            {!firstUse && <span className="text-sm font-normal tracking-normal text-[var(--tx2)] tabular-nums">{all.length}</span>}
+            {!firstUse && <span className="text-sm font-normal tracking-normal text-muted-foreground tabular-nums">{all.length}</span>}
           </h1>
           <button type="button" className={BTN_PRIMARY} onClick={() => setCreating(true)}>
             <Plus aria-hidden="true" size={16} strokeWidth={2} />
@@ -324,15 +324,16 @@ export function Stories({ data }: { data: StoriesData }) {
             />
             <div
               id="stories-view"
-              role="tabpanel"
-              aria-label={view === "board" ? "Board" : "List"}
+              // A tab's panel while there are view tabs; the list alone while the board is hidden (hooks.ts).
+              role={BOARD_SHOWN ? "tabpanel" : undefined}
+              aria-label={BOARD_SHOWN ? (view === "board" ? "Board" : "List") : undefined}
               className="md:flex md:min-h-0 md:flex-1 md:flex-col"
             >
               {shown.length === 0 ? (
-                <div className="mt-5 flex flex-col items-center rounded-[12px] border border-[var(--card-line)] px-4 py-16 text-center">
-                  <ListFilter aria-hidden="true" size={20} strokeWidth={1.5} className="text-[var(--tx2)]" />
+                <div className="mt-5 flex flex-col items-center rounded-xl border border-border-card px-4 py-16 text-center">
+                  <ListFilter aria-hidden="true" size={20} strokeWidth={1.5} className="text-muted-foreground" />
                   <p className="mt-3 text-base font-semibold">No stories match</p>
-                  <p className="mt-1 text-sm text-[var(--tx2)]">Try other words, or another owner.</p>
+                  <p className="mt-1 text-sm text-muted-foreground">Try other words, or another owner.</p>
                   <button type="button" onClick={clearFilters} className={`${BTN_SECONDARY} mt-4`}>
                     Clear filters
                   </button>

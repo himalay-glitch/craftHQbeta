@@ -56,10 +56,10 @@ export function RowStatus({ story }: { story: LiveRow }) {
     const started = runStart(story.live, loadedAt);
     const time = now && started !== undefined ? sinceShort(now - started) : null;
     return (
-      <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 text-sm text-[var(--tx)]">
+      <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 text-sm text-foreground">
         <WorkingIndicator />
         <span className="truncate">{PHASE_SHORT[story.live.phase] ?? "Working"}</span>
-        {time && <span className="flex-none text-xs text-[var(--tx2)] tabular-nums">· {time}</span>}
+        {time && <span className="flex-none text-xs text-muted-foreground tabular-nums">· {time}</span>}
       </span>
     );
   }
@@ -70,11 +70,11 @@ export function RowStatus({ story }: { story: LiveRow }) {
     if (stage.tone === "stuck")
       return <span className={`inline-flex h-6 max-w-full items-center truncate rounded-full px-2.5 text-xs font-medium ${CHIP.stuck}`}>{stage.text}</span>;
     return (
-      <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 text-sm text-[var(--tx)]">
+      <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 text-sm text-foreground">
         {stage.tone === "agent" ? (
           <WorkingIndicator />
         ) : (
-          <GitPullRequest aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none text-[var(--tx2)]" />
+          <GitPullRequest aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none text-muted-foreground" />
         )}
         <span className="truncate">{stage.text}</span>
       </span>
@@ -89,12 +89,12 @@ export function RowStatus({ story }: { story: LiveRow }) {
         Merged
       </span>
     ) : closed ? (
-      <span className="inline-flex items-center gap-1.5 text-sm text-[var(--tx2)]">
+      <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
         <GitPullRequestClosed aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none" />
         Closed, not merged
       </span>
     ) : (
-      <span className="inline-flex items-center gap-1.5 text-sm text-[var(--tx2)]">
+      <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
         <CircleCheck aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none" />
         Done
       </span>
@@ -102,15 +102,15 @@ export function RowStatus({ story }: { story: LiveRow }) {
   }
   if (story.status === "cancelled") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm text-[var(--tx2)]">
+      <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
         <CircleSlash aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none" />
         Cancelled
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-2 text-sm text-[var(--tx)]">
-      <span aria-hidden="true" className={`size-2 flex-none rounded-full ${story.status === "approved" ? "border-[1.5px] border-[var(--tx2)]" : "bg-[var(--tx)]"}`} />
+    <span className="inline-flex items-center gap-2 text-sm text-foreground">
+      <span aria-hidden="true" className={`size-2 flex-none rounded-full ${story.status === "approved" ? "border-[1.5px] border-muted-foreground" : "bg-foreground"}`} />
       {story.status === "approved" ? "Queued" : story.status === "in_progress" ? "Building" : story.status === "new" ? "Not planned yet" : "Planning"}
     </span>
   );

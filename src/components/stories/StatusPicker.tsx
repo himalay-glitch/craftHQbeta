@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Activity, Clock, RotateCcw } from "lucide-react";
 import type { NeedKind, StoryStatus as Status } from "@/types/dashboard";
 import { BTN_PRIMARY, TAP } from "./controls";
-import { Tip } from "@/components/dashboard/Tip";
+import { Tip } from "./Tip";
 import { useNow } from "./clock";
 import { SmoothHeight } from "./Collapse";
 import { BUILD_MINUTES, isStalled, minutesLeft, quietFor, robotOf, roughly, type RobotRun } from "./estimate";
@@ -51,19 +51,20 @@ export type Owner = "asker" | "builder" | "checker" | "you" | "person" | "succes
 // A status change fades instead of snapping (Shubham, 30 Nov: "dont make the jerk, make it smooth also the colour").
 // The panel's tint and everything drawn in its colour fade over 600 ms, as DESIGN.md §3.7 has a status change's
 // highlight fade; the words fade through (out quickly, in a beat later); the box glides to its new height.
-const INK_FADE = "transition-colors duration-[600ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none";
+const INK_FADE = "transition-colors duration-(--duration-highlight) ease-in-out motion-reduce:transition-none";
 const EASE_OUT = [0.2, 0, 0, 1] as const;
 const EASE_IN = [0.4, 0, 1, 1] as const;
 
 export const OWNER: Record<Owner, { tile: string; ink: string; dot: string }> = {
-  asker: { tile: "bg-bot-asker-bg", ink: "text-bot-asker", dot: "bg-bot-asker" },
-  builder: { tile: "bg-bot-builder-bg", ink: "text-bot-builder", dot: "bg-bot-builder" },
-  checker: { tile: "bg-bot-checker-bg", ink: "text-bot-checker", dot: "bg-bot-checker" },
+  // An agent at work is ink plus motion, never a colour (DESIGN.md §3.1, §7.12, decision 17).
+  asker: { tile: "bg-field", ink: "text-foreground", dot: "bg-foreground" },
+  builder: { tile: "bg-field", ink: "text-foreground", dot: "bg-foreground" },
+  checker: { tile: "bg-field", ink: "text-foreground", dot: "bg-foreground" },
   you: { tile: "bg-warning-tint", ink: "text-warning", dot: "bg-warning" },
-  person: { tile: "bg-field", ink: "text-[var(--tx)]", dot: "bg-[var(--tx)]" },
+  person: { tile: "bg-field", ink: "text-foreground", dot: "bg-foreground" },
   success: { tile: "bg-success-tint", ink: "text-success", dot: "bg-success" },
   danger: { tile: "bg-danger-tint", ink: "text-danger-ink", dot: "bg-danger-ink" },
-  neutral: { tile: "bg-field", ink: "text-[var(--tx2)]", dot: "bg-[var(--tx2)]" },
+  neutral: { tile: "bg-field", ink: "text-muted-foreground", dot: "bg-muted-foreground" },
 };
 
 /** What the panel shows for where the story is: its scene, whose colour, and who has it in a few words. */
@@ -294,22 +295,22 @@ export function StatusPicker({ status, need, turn, todo, detail, robotRun, dot, 
           the drawing looked hung up high): the stage first, top left, with what's happening right under it and no dot
           (the panel's colour already says whose turn it is); the drawing beside them, its top on the stage's line; the
           time and the strip across the panel under both. 16 px all round, 12 px between the parts. */}
-      <div className={`overflow-hidden rounded-[18px] p-4 ${look.tile} ${INK_FADE} ${boxed ? "mt-3" : ""}`}>
+      <div className={`overflow-hidden rounded-2xl p-4 ${look.tile} ${INK_FADE} ${boxed ? "mt-3" : ""}`}>
         <div className="flex items-start gap-3">
           <div className="relative min-w-0 flex-1">
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.div key={`${stageName}|${line ?? ""}|${words ?? ""}`} initial={{ opacity: 0 }} animate={fadeIn} exit={fadeOut}>
-                <p className="m-0 text-xl leading-7 font-semibold text-[var(--tx)]">{stageName}</p>
-                {line && <p className="m-0 mt-1 text-xs font-medium text-pretty text-[var(--tx)]">{line}</p>}
-                {words && <p className="m-0 mt-1 text-xs text-pretty text-[var(--tx2)]">{words}</p>}
+                <p className="m-0 text-xl leading-7 font-semibold text-foreground">{stageName}</p>
+                {line && <p className="m-0 mt-1 text-xs font-medium text-pretty text-foreground">{line}</p>}
+                {words && <p className="m-0 mt-1 text-xs text-pretty text-muted-foreground">{words}</p>}
               </motion.div>
             </AnimatePresence>
           </div>
-          <StatusScene scene={now.scene} still={stalled} className={`w-[104px] flex-none xl:w-[124px] ${look.ink} ${INK_FADE}`} />
+          <StatusScene scene={now.scene} still={stalled} className={`w-26 flex-none xl:w-31 ${look.ink} ${INK_FADE}`} />
         </div>
         {/* Under both, across the panel, so a longer line never runs into the scene. */}
         {(left !== undefined || buildAhead || heardAgo !== undefined) && (
-          <p className="m-0 mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[var(--tx)] tabular-nums">
+          <p className="m-0 mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-foreground tabular-nums">
             {left !== undefined && (
               <span className="inline-flex items-center gap-1 whitespace-nowrap">
                 <Clock aria-hidden="true" size={13} strokeWidth={1.75} className={`flex-none ${look.ink} ${INK_FADE}`} />
@@ -324,10 +325,12 @@ export function StatusPicker({ status, need, turn, todo, detail, robotRun, dot, 
               </span>
             )}
             {buildAhead && (
-              <span title={`Once approved, building takes ${roughly(BUILD_MINUTES)}`} className="inline-flex items-center gap-1 whitespace-nowrap">
-                <Clock aria-hidden="true" size={13} strokeWidth={1.75} className={`flex-none ${look.ink} ${INK_FADE}`} />
-                Build takes {roughly(BUILD_MINUTES)}
-              </span>
+              <Tip label={`Once approved, building takes ${roughly(BUILD_MINUTES)}`}>
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <Clock aria-hidden="true" size={13} strokeWidth={1.75} className={`flex-none ${look.ink} ${INK_FADE}`} />
+                  Build takes {roughly(BUILD_MINUTES)}
+                </span>
+              </Tip>
             )}
           </p>
         )}
@@ -344,7 +347,7 @@ export function StatusPicker({ status, need, turn, todo, detail, robotRun, dot, 
               Restart the build
             </button>
           </Tip>
-          <span className="text-xs text-[var(--tx2)]">Starts over from the story as it is now</span>
+          <span className="text-xs text-muted-foreground">Starts over from the story as it is now</span>
         </div>
       )}
 
@@ -374,7 +377,7 @@ export function StatusPicker({ status, need, turn, todo, detail, robotRun, dot, 
         >
           {/* The stages it can go to, then, after "or", what it can do without leaving this stage ("start a new
               build"), so the line never says "Move to … Move to Planning". */}
-          {ordered.some((m) => !sameStage(m)) && <span className="text-xs text-[var(--tx2)]">Move to</span>}
+          {ordered.some((m) => !sameStage(m)) && <span className="text-xs text-muted-foreground">Move to</span>}
           {ordered.map((m, i) => {
             const suggestedHere = m.move === suggestion?.move;
             const action = sameStage(m);
@@ -384,7 +387,7 @@ export function StatusPicker({ status, need, turn, todo, detail, robotRun, dot, 
               // and tablets, where each name is a 44 px tap target).
               <span key={m.move} className="inline-flex items-baseline gap-x-1.5 whitespace-nowrap">
                 {joiner && (
-                  <span aria-hidden={joiner === "·" ? true : undefined} className={joiner === "or" ? "text-xs text-[var(--tx2)]" : "text-[var(--tx2)]"}>
+                  <span aria-hidden={joiner === "·" ? true : undefined} className={joiner === "or" ? "text-xs text-muted-foreground" : "text-muted-foreground"}>
                     {joiner}
                   </span>
                 )}
@@ -400,8 +403,8 @@ export function StatusPicker({ status, need, turn, todo, detail, robotRun, dot, 
                     type="button"
                     data-spot={SPOT[m.move]}
                     onClick={() => run(m.move)}
-                    className={`rounded-[4px] font-medium underline decoration-1 underline-offset-[3px] transition-colors duration-[120ms] hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cta)] pointer-coarse:min-h-11 ${TAP} ${
-                      suggestedHere ? "text-primary-strong decoration-primary-strong/40" : "text-[var(--tx)] decoration-black/25"
+                    className={`rounded-sm font-medium underline decoration-1 underline-offset-[3px] transition-colors duration-(--duration-instant) hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11 ${TAP} ${
+                      suggestedHere ? "text-primary-strong decoration-primary-strong/40" : "text-foreground decoration-border-control-hover"
                     }`}
                   >
                     {action ? actionName(m, i === 0) : targetName(m)}
@@ -426,7 +429,7 @@ export function StatusPicker({ status, need, turn, todo, detail, robotRun, dot, 
             animate={fadeIn}
             exit={fadeOut}
             role={refused ? "alert" : undefined}
-            className="m-0 mt-3 rounded-[10px] bg-field px-3 py-2 text-xs text-pretty text-[var(--tx2)]"
+            className="m-0 mt-3 rounded-xl bg-field px-3 py-2 text-xs text-pretty text-muted-foreground"
           >
             {refused ?? locked}
           </motion.p>
@@ -446,24 +449,26 @@ export function StatusPicker({ status, need, turn, todo, detail, robotRun, dot, 
  */
 function Progress({ at, cancelled, fraction, className }: { at: number; cancelled: boolean; fraction?: number; className: string }) {
   return (
-    <span aria-hidden="true" className={`mt-3 -mb-[5px] flex gap-1 ${className}`}>
+    <span aria-hidden="true" className={`mt-3 -mb-1 flex gap-1 ${className}`}>
       {COLUMNS.map((c, i) => {
         const fill = cancelled ? 0 : i < at ? 1 : i === at ? (fraction ?? 1) : 0;
         return (
-          <span key={c.key} title={c.label} className="relative flex h-3 flex-1 items-center">
-            <span className="relative h-0.5 w-full rounded-full bg-current/20">
-              {/* Moved and stretched with transforms, so the line and its dot glide (DESIGN.md §3.7). */}
-              <span
-                className={`absolute inset-0 origin-left rounded-full bg-current transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none ${i < at ? "opacity-55" : ""}`}
-                style={{ transform: `scaleX(${fill})` }}
-              />
-              {!cancelled && i === at && (
-                <span className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none" style={{ transform: `translateX(${fill * 100}%)` }}>
-                  <span className="absolute top-1/2 left-0 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current" />
-                </span>
-              )}
+          <Tip key={c.key} label={c.label}>
+            <span className="relative flex h-3 flex-1 items-center">
+              <span className="relative h-0.5 w-full rounded-full bg-current/20">
+                {/* Moved and stretched with transforms, so the line and its dot glide (DESIGN.md §3.7). */}
+                <span
+                  className={`absolute inset-0 origin-left rounded-full bg-current transition-[transform,opacity] duration-(--duration-highlight) ease-out motion-reduce:transition-none ${i < at ? "opacity-55" : ""}`}
+                  style={{ transform: `scaleX(${fill})` }}
+                />
+                {!cancelled && i === at && (
+                  <span className="absolute inset-0 transition-transform duration-(--duration-highlight) ease-out motion-reduce:transition-none" style={{ transform: `translateX(${fill * 100}%)` }}>
+                    <span className="absolute top-1/2 left-0 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current" />
+                  </span>
+                )}
+              </span>
             </span>
-          </span>
+          </Tip>
         );
       })}
     </span>

@@ -3,6 +3,8 @@ import { Search } from "lucide-react";
 import type { StoriesView } from "@/types/stories";
 import { FilterPill, type FilterOption } from "@/components/dashboard/FilterPill";
 import { PauseToggle } from "./PauseToggle";
+import { BOARD_SHOWN } from "./hooks";
+import { TAP } from "./controls";
 
 interface StoriesToolbarProps {
   view: StoriesView;
@@ -15,12 +17,14 @@ interface StoriesToolbarProps {
   onClear: () => void;
 }
 
+// The Board tab is hidden while the board is (BOARD_SHOWN in hooks.ts); with one view left there are no tabs at all.
 const VIEWS: { key: StoriesView; label: string }[] = [
-  { key: "board", label: "Board" },
-  { key: "list", label: "List" },
-];
+  { key: "board" as const, label: "Board" },
+  { key: "list" as const, label: "List" },
+].filter((v) => BOARD_SHOWN || v.key !== "board");
 
-/** Header row 2 (DESIGN.md §4.5): view tabs on the left, search and Owner on the right, on one hairline. */
+/** Header row 2 (DESIGN.md §4.5): view tabs on the left (while there's more than one view), search and Owner on the
+ *  right, on one hairline. */
 export function StoriesToolbar({ view, onView, query, onQuery, owner, ownerOptions, onOwner, onClear }: StoriesToolbarProps) {
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -34,7 +38,8 @@ export function StoriesToolbar({ view, onView, query, onQuery, owner, ownerOptio
   };
 
   return (
-    <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4 border-b border-[var(--line)]">
+    <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4 border-b border-border">
+      {VIEWS.length > 1 && (
       <div role="tablist" aria-label="View" className="flex items-center gap-6">
         {VIEWS.map(({ key, label }, i) => {
           const selected = view === key;
@@ -51,8 +56,8 @@ export function StoriesToolbar({ view, onView, query, onQuery, owner, ownerOptio
               tabIndex={selected ? 0 : -1}
               onClick={() => onView(key)}
               onKeyDown={(e) => onTabKey(e, i)}
-              className={`-mb-px inline-flex h-10 items-center border-b-2 text-sm font-medium transition-colors duration-[120ms] ${
-                selected ? "border-[var(--tx)] text-[var(--tx)]" : "border-transparent text-[var(--tx2)] hover:text-[var(--tx)]"
+              className={`-mb-px inline-flex h-10 items-center border-b-2 text-sm font-medium transition-colors duration-(--duration-instant) ${
+                selected ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
               {label}
@@ -60,15 +65,16 @@ export function StoriesToolbar({ view, onView, query, onQuery, owner, ownerOptio
           );
         })}
       </div>
+      )}
 
-      <div className="flex flex-wrap items-center gap-2 pb-2">
+      <div className="ml-auto flex flex-wrap items-center gap-2 pb-2">
         <label className="relative">
           <span className="sr-only">Search stories</span>
           <Search
             aria-hidden="true"
             size={14}
             strokeWidth={1.75}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[var(--tx2)]"
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
           />
           <input
             type="search"
@@ -82,7 +88,7 @@ export function StoriesToolbar({ view, onView, query, onQuery, owner, ownerOptio
             }}
             placeholder="Search stories"
             autoComplete="off"
-            className="h-7 w-44 rounded-full border border-[var(--ctl)] bg-white pr-3 pl-8 text-sm text-[var(--tx)] pointer-coarse:h-11 pointer-coarse:text-base transition-[border-color,box-shadow,width] duration-[120ms] hover:border-[var(--ctl-h)] focus:w-56 focus:border-[var(--cta)] focus:shadow-[0_0_0_3px_rgb(47_111_237/0.16)] focus:outline-none"
+            className="h-7 w-44 rounded-full border border-border-control bg-card pr-3 pl-8 text-sm text-foreground pointer-coarse:h-11 pointer-coarse:text-base transition-[border-color,box-shadow,width] duration-(--duration-instant) hover:border-border-control-hover focus:w-56 focus:border-primary focus:shadow-focus focus:outline-none"
           />
         </label>
 
@@ -92,7 +98,7 @@ export function StoriesToolbar({ view, onView, query, onQuery, owner, ownerOptio
           <button
             type="button"
             onClick={onClear}
-            className="h-7 rounded-full px-2.5 text-sm text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/[0.04] hover:text-[var(--tx)]"
+            className={`${TAP} h-7 rounded-full px-2.5 text-sm text-muted-foreground transition-colors duration-(--duration-instant) hover:bg-hover hover:text-foreground`}
           >
             Clear
           </button>

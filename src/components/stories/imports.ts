@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import type { StoryItem } from "@/types/stories";
 
 // Ticket tools a story can be imported from (Shubham, 26 Nov: "import from Jira, any platform that supports stories or
 // tickets"), each with its real mark (the brand's own single-colour logo, from Simple Icons 16.37.0; GitHub's official
@@ -166,7 +167,7 @@ export const TOOLS: TicketTool[] = [
     reads: "open issues in the repository: titles, descriptions, labels and attachments",
     tickets: [
       {
-        key: "#214",
+        key: "#214", // tokens-ok: an issue key, not a colour
         title: "Share sheet missing on Android",
         kind: "Issue",
         status: "Open",
@@ -175,7 +176,7 @@ export const TOOLS: TicketTool[] = [
         updated: "1d ago",
       },
       {
-        key: "#209",
+        key: "#209", // tokens-ok: an issue key, not a colour
         title: "Pull to refresh on the home feed",
         kind: "Issue",
         status: "Open",
@@ -218,7 +219,15 @@ function read(): readonly string[] {
 }
 
 export function connectTool(id: string) {
-  const ids = [...new Set([...read(), id])];
+  save([...new Set([...read(), id])]);
+}
+
+/** Disconnects a tool (Connectors › the tool › Disconnect): its tickets stop showing in New story › Import. */
+export function disconnectTool(id: string) {
+  save(read().filter((x) => x !== id));
+}
+
+function save(ids: readonly string[]) {
   const raw = JSON.stringify(ids);
   try {
     window.localStorage.setItem(KEY, raw);
@@ -238,6 +247,14 @@ export const useConnectedTools = () =>
     read,
     () => DEFAULT,
   );
+
+/**
+ * The story a ticket already is, if any: linked in the sample, or brought in from this browser (New story › Import, or
+ * Connectors › sync). Never a second story from the same ticket.
+ */
+export function storyOf(tool: Pick<TicketTool, "name">, t: Pick<Ticket, "key" | "linkedStory">, created: readonly StoryItem[]) {
+  return t.linkedStory ?? created.find((s) => s.importedFrom?.tool === tool.name && s.importedFrom.key === t.key)?.id;
+}
 
 /** The story's "Anything else": the ticket's description, then its acceptance criteria. */
 export function detailOf(t: Ticket) {

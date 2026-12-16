@@ -1,0 +1,22 @@
+/* The tooltip fades in and out (DESIGN.md §3.7: 150 ms; with reduced motion, 120 ms). */
+.tip {
+  animation: tip-in var(--duration-fast) var(--ease-out);
+}
+.tip[data-state="closed"] {
+  animation: tip-out var(--duration-instant) var(--ease-in);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tip {
+    animation-duration: var(--duration-instant);
+  }
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tip-out {
+  to {
+    opacity: 0;
+  }
+}

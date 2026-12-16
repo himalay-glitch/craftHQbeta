@@ -13,7 +13,7 @@ interface Props {
 
 const { storyRef, title } = Astro.props;
 // Placeholders are the field wash (DESIGN.md §6.8), so they show on the white builder.
-const bar = "rounded-[8px] bg-field animate-pulse motion-reduce:animate-none";
+const bar = "rounded-lg bg-field animate-pulse motion-reduce:animate-none";
 // The builder's reading column (StoryPage.tsx `COLUMN`).
 const column = "md:mx-auto md:w-full md:max-w-[min(100%,max(1200px,70%))] md:px-4 lg:px-6";
 ---
@@ -22,16 +22,16 @@ const column = "md:mx-auto md:w-full md:max-w-[min(100%,max(1200px,70%))] md:px-
   id="main"
   aria-busy="true"
   aria-label="Opening the story"
-  class="md:relative md:flex md:h-[calc(100dvh-var(--bar-h))] md:overflow-hidden md:border-t md:border-[var(--line)]"
+  class="md:relative md:flex md:h-[calc(100dvh-var(--bar-h))] md:overflow-hidden md:border-t md:border-border"
 >
   <!-- The builder. -->
-  <div data-sk="builder" class="px-4 pt-4 pb-6 md:flex md:min-h-0 md:min-w-0 md:flex-1 md:flex-col md:bg-white md:p-0">
+  <div data-sk="builder" class="px-4 pt-4 pb-6 md:flex md:min-h-0 md:min-w-0 md:flex-1 md:flex-col md:bg-card md:p-0">
     <!-- The header row, as the page's: the trail and the story's name
          (real text, with the page's classes, so it wraps where the page's does), then Team, the page's buttons and the
          activity icon (768 px and wider) as placeholders of their size. -->
     <div class="flex flex-none flex-wrap items-center gap-x-3 gap-y-1.5 md:px-4 md:py-3 lg:h-14 lg:flex-nowrap lg:px-6 lg:py-0">
-      <nav aria-label="Breadcrumb" data-sk="trail" class="flex flex-none items-center gap-2 text-[13px] leading-[18px] text-[var(--tx2)]">
-        <a href="/stories" class="inline-flex items-center gap-1.5 rounded-[4px] hover:text-[var(--tx)]">
+      <nav aria-label="Breadcrumb" data-sk="trail" class="flex flex-none items-center gap-2 text-caption text-muted-foreground">
+        <a href="/stories" class="inline-flex items-center gap-1.5 rounded-sm hover:text-foreground">
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="m12 19-7-7 7-7"></path>
             <path d="M19 12H5"></path>
@@ -44,7 +44,7 @@ const column = "md:mx-auto md:w-full md:max-w-[min(100%,max(1200px,70%))] md:px-
       </nav>
       {
         title ? (
-          <h1 class="order-3 m-0 basis-full text-[20px] leading-7 font-semibold tracking-[-0.015em] text-[var(--tx)] lg:order-none lg:min-w-0 lg:basis-auto lg:truncate lg:text-[17px] lg:leading-6 lg:tracking-[-0.01em]">
+          <h1 class="order-3 m-0 basis-full text-xl leading-7 font-semibold text-foreground lg:order-none lg:min-w-0 lg:basis-auto lg:truncate lg:text-reading lg:leading-6">
             {title}
           </h1>
         ) : (
@@ -53,14 +53,14 @@ const column = "md:mx-auto md:w-full md:max-w-[min(100%,max(1200px,70%))] md:px-
       }
       <div class="hidden flex-1 lg:block"></div>
       <div class="ml-auto flex items-center gap-3 lg:ml-0">
-        <div class:list={[bar, "h-8 w-[88px] rounded-full"]}></div>
+        <div class:list={[bar, "h-8 w-22 rounded-full"]}></div>
         <div class:list={[bar, "h-5 w-32 opacity-60"]}></div>
-        <div data-sk="activity" class="hidden size-8 rounded-full border border-[var(--ctl)] bg-white md:block"></div>
+        <div data-sk="activity" class="hidden size-8 rounded-full border border-border-control bg-card md:block"></div>
       </div>
     </div>
 
     <!-- Phones: the folded Activity. -->
-    <div class="mt-3 flex h-[58px] items-center rounded-[12px] border border-[var(--card-line)] px-4 md:hidden">
+    <div class="mt-3 flex h-14.5 items-center rounded-xl border border-border-card px-4 md:hidden">
       <div class:list={[bar, "h-3.5 w-40"]}></div>
     </div>
 
@@ -75,19 +75,19 @@ const column = "md:mx-auto md:w-full md:max-w-[min(100%,max(1200px,70%))] md:px-
           <div class:list={[bar, "size-8 rounded-full"]}></div>
           <div class="flex flex-1 flex-col gap-1.5">
             <div class:list={[bar, "h-3.5 w-28"]}></div>
-            <div class:list={[bar, "h-16 w-[min(520px,90%)] rounded-[16px]"]}></div>
+            <div class:list={[bar, "h-16 w-[min(520px,90%)] rounded-2xl"]}></div>
           </div>
         </div>
         <div class="flex gap-2.5">
           <img src="/images/bots/builder.webp" width="32" height="32" alt="" class="size-8 flex-none object-contain opacity-60" />
           <div class="flex flex-1 flex-col gap-1.5">
             <div class:list={[bar, "h-3.5 w-20"]}></div>
-            <div class:list={[bar, "h-10 w-[min(440px,80%)] rounded-[16px]"]}></div>
-            <div class:list={[bar, "h-24 w-[min(300px,70%)] rounded-[16px]"]}></div>
+            <div class:list={[bar, "h-10 w-[min(440px,80%)] rounded-2xl"]}></div>
+            <div class:list={[bar, "h-24 w-[min(300px,70%)] rounded-2xl"]}></div>
           </div>
         </div>
         <div class="flex justify-end">
-          <div class:list={[bar, "h-10 w-[min(320px,60%)] rounded-[18px]"]}></div>
+          <div class:list={[bar, "h-10 w-[min(320px,60%)] rounded-2xl"]}></div>
         </div>
 
         <!-- The mascot opening the story. The words hold still, so they stay readable (DESIGN.md §11, 4.5:1). -->
@@ -97,12 +97,12 @@ const column = "md:mx-auto md:w-full md:max-w-[min(100%,max(1200px,70%))] md:px-
             <source src="/videos/bots/builder-idle.mp4" type="video/mp4" />
           </video>
           <img src="/images/bots/builder.webp" width="36" height="36" alt="" class="hidden size-9 flex-none object-contain motion-reduce:block" />
-          <span class="text-[13px] leading-[18px] text-[var(--tx2)]">Opening the story…</span>
+          <span class="text-caption text-muted-foreground">Opening the story…</span>
         </div>
       </div>
       <!-- The message box. -->
       <div data-sk="composer" class:list={["flex-none pt-2 pb-4", column]}>
-        <div class="h-12 rounded-[24px] border border-black/10 bg-white"></div>
+        <div class="h-12 rounded-card border border-border-card bg-card"></div>
       </div>
     </div>
   </div>

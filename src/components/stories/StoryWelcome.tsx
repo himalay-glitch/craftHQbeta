@@ -19,6 +19,7 @@ import { TAP } from "./controls";
 import type { StoryBrief } from "./StoryDetails";
 import type { Turn } from "./StatusPicker";
 
+import { Tip } from "./Tip";
 // The PM's welcome at the top of a story's chat (Shubham, 30 Nov, with five chat landing pages as references: "the agent
 // greets you … a big text … onboarding text … related to the story, and after that the chat continues"). Two kinds:
 // - StoryWelcome: a story nothing has happened on yet. Its chat was nearly empty (one grey line, the story, "Nothing has
@@ -38,11 +39,11 @@ import type { Turn } from "./StatusPicker";
 // card: one question, a quiet way into the story, and the first steps as three small pills.
 
 const EASE_OUT = [0.2, 0, 0, 1] as const;
-const TITLE = "m-0 text-[28px] leading-9 font-semibold tracking-[-0.025em] text-balance text-[var(--tx)] sm:text-[34px] sm:leading-10";
-const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cta)]";
-/** The main action of a first-use moment: 40 px (DESIGN.md §3.3), CraftHQ blue. */
-const BTN_MAIN = `inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[var(--cta)] px-5 text-sm font-medium whitespace-nowrap text-white transition-colors duration-[120ms] hover:bg-[var(--cta-h)] active:translate-y-px ${FOCUS}`;
-const BTN_QUIET = `inline-flex h-10 items-center rounded-full px-3 text-sm font-medium text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/5 hover:text-[var(--tx)] ${FOCUS}`;
+const TITLE = "m-0 text-display text-balance text-foreground";
+const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+/** The main action of a first-use moment: 40 px, 44 px on touch screens (DESIGN.md §3.3, §7.1), CraftHQ blue. */
+const BTN_MAIN = `inline-flex h-10 pointer-coarse:h-11 items-center justify-center gap-1.5 rounded-full bg-primary px-5 text-sm font-medium whitespace-nowrap text-white transition-colors duration-(--duration-instant) hover:bg-primary-hover active:translate-y-px ${FOCUS}`;
+const BTN_QUIET = `inline-flex h-10 pointer-coarse:h-11 items-center rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors duration-(--duration-instant) hover:bg-hover hover:text-foreground ${FOCUS}`;
 const FRAME = "mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 py-6 text-center sm:px-6 sm:py-10";
 
 const letter = (i: number) => String.fromCharCode(65 + i);
@@ -77,7 +78,7 @@ function wordsOf(brief: StoryBrief) {
 
 /** "Read the story ›", the story card's way in. */
 const ReadIt = ({ className }: { className: string }) => (
-  <span className={`ml-auto flex-none items-center gap-0.5 font-medium text-[var(--tx)] ${className}`}>
+  <span className={`ml-auto flex-none items-center gap-0.5 font-medium text-foreground ${className}`}>
     Read the story
     <ChevronRight aria-hidden="true" size={14} strokeWidth={1.75} />
   </span>
@@ -97,21 +98,21 @@ function StoryQuote({ brief, mine, part, className, onOpen }: { brief: StoryBrie
       {...part}
       type="button"
       onClick={onOpen}
-      className={`block w-full rounded-[18px] bg-field px-4 pt-3 pb-3.5 text-left transition-colors duration-[120ms] hover:bg-black/[0.07] ${FOCUS} ${className}`}
+      className={`block w-full rounded-2xl bg-field px-4 pt-3 pb-3.5 text-left transition-colors duration-(--duration-instant) hover:bg-pressed ${FOCUS} ${className}`}
     >
-      <span className="flex items-center gap-2 text-xs text-[var(--tx2)]">
+      <span className="flex items-center gap-2 text-xs text-muted-foreground">
         {brief.ownerInitials && <PersonAvatar initials={brief.ownerInitials} />}
         <span className="min-w-0 truncate">
-          <span className="font-medium text-[var(--tx)]">{writer}</span> wrote it
+          <span className="font-medium text-foreground">{writer}</span> wrote it
           {brief.writtenAt ? ` · ${brief.writtenAt}` : ""}
           {imported ? ` · ${imported}` : ""}
         </span>
         {/* Phones: under the words instead, so who wrote it keeps the line. */}
         <ReadIt className="hidden sm:inline-flex" />
       </span>
-      <span className="mt-1.5 line-clamp-2 text-sm text-pretty text-[var(--tx)] sm:line-clamp-3">{words}</span>
+      <span className="mt-1.5 line-clamp-2 text-sm text-pretty text-foreground sm:line-clamp-3">{words}</span>
       {/* Under the words: the files, if any, and on phones the way into the story. */}
-      <span className={`mt-2 flex items-center gap-3 text-xs text-[var(--tx2)] ${files > 0 ? "" : "sm:hidden"}`}>
+      <span className={`mt-2 flex items-center gap-3 text-xs text-muted-foreground ${files > 0 ? "" : "sm:hidden"}`}>
         {files > 0 && (
           <span className="inline-flex items-center gap-1">
             <Paperclip aria-hidden="true" size={12} strokeWidth={2} />
@@ -135,9 +136,9 @@ const STEPS: { key: StepKey; icon: LucideIcon; title: string; text: string; main
 ];
 
 /** A first step as a pill: writing the plan, the usual one, in the main colour; the others quiet. */
-const PILL = `${TAP} inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors duration-[120ms] pointer-coarse:h-11 ${FOCUS}`;
-const PILL_MAIN = "bg-[var(--cta)] text-white hover:bg-[var(--cta-h)]";
-const PILL_QUIET = "bg-white text-[var(--tx)] ring-1 ring-black/[0.08] hover:bg-hover";
+const PILL = `${TAP} inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors duration-(--duration-instant) pointer-coarse:h-11 ${FOCUS}`;
+const PILL_MAIN = "bg-primary text-white hover:bg-primary-hover";
+const PILL_QUIET = "bg-card text-foreground ring-1 ring-border hover:bg-hover";
 
 interface StoryWelcomeProps {
   brief: StoryBrief;
@@ -163,7 +164,7 @@ export function StoryWelcome({ onStep, onReadStory }: StoryWelcomeProps) {
         {...part(2)}
         type="button"
         onClick={onReadStory}
-        className={`${TAP} mt-2 inline-flex min-h-6 items-center gap-0.5 rounded-[4px] text-sm text-[var(--tx2)] transition-colors duration-[120ms] hover:text-[var(--tx)] ${FOCUS}`}
+        className={`${TAP} mt-2 inline-flex min-h-6 items-center gap-0.5 rounded-sm text-sm text-muted-foreground transition-colors duration-(--duration-instant) hover:text-foreground ${FOCUS}`}
       >
         Read the story
         <ChevronRight aria-hidden="true" size={14} strokeWidth={1.75} />
@@ -175,10 +176,12 @@ export function StoryWelcome({ onStep, onReadStory }: StoryWelcomeProps) {
           const Icon = s.icon;
           return (
             <li key={s.key}>
-              <button type="button" title={s.text} onClick={() => onStep(s.key)} className={`${PILL} ${s.main ? PILL_MAIN : PILL_QUIET}`}>
-                <Icon aria-hidden="true" size={16} strokeWidth={1.75} />
-                {s.title}
-              </button>
+              <Tip label={s.text}>
+                <button type="button" onClick={() => onStep(s.key)} className={`${PILL} ${s.main ? PILL_MAIN : PILL_QUIET}`}>
+                  <Icon aria-hidden="true" size={16} strokeWidth={1.75} />
+                  {s.title}
+                </button>
+              </Tip>
             </li>
           );
         })}
@@ -311,20 +314,20 @@ export function StoryVisitWelcome(props: StoryVisitWelcomeProps) {
       <motion.h2 {...part(1)} className={`${TITLE} mt-4`}>
         {brief.title} {said.phrase}
       </motion.h2>
-      <motion.p {...part(3)} className="m-0 mt-2 max-w-md text-sm text-pretty text-[var(--tx2)]">
+      <motion.p {...part(3)} className="m-0 mt-2 max-w-md text-sm text-pretty text-muted-foreground">
         {said.line}
       </motion.p>
 
       {/* What waits on you, in your turn's amber (red when it stopped), as the status pill and the Status box say it.
           Words only: the buttons under it are the way in. With nothing waiting, the story itself. */}
       {card && Icon ? (
-        <motion.div {...part(4)} className={`mt-6 w-full rounded-[18px] px-4 pt-3 pb-3.5 text-left ${card.stuck ? "bg-danger-tint" : "bg-warning-tint"}`}>
+        <motion.div {...part(4)} className={`mt-6 w-full rounded-2xl px-4 pt-3 pb-3.5 text-left ${card.stuck ? "bg-danger-tint" : "bg-warning-tint"}`}>
           <p className={`m-0 flex items-center gap-1.5 text-xs font-medium ${card.stuck ? "text-danger-ink" : "text-warning-ink"}`}>
             <Icon aria-hidden="true" size={14} strokeWidth={2} className="flex-none" />
             {card.label}
           </p>
-          <p className="m-0 mt-1 text-base font-semibold text-pretty text-[var(--tx)]">{card.title}</p>
-          {card.meta && <p className="m-0 mt-1 line-clamp-2 text-xs text-pretty text-[var(--tx2)]">{card.meta}</p>}
+          <p className="m-0 mt-1 text-base font-semibold text-pretty text-foreground">{card.title}</p>
+          {card.meta && <p className="m-0 mt-1 line-clamp-2 text-xs text-pretty text-muted-foreground">{card.meta}</p>}
         </motion.div>
       ) : (
         <StoryQuote part={part(4)} brief={brief} mine={mine} onOpen={onReadStory} className="mt-6" />
@@ -346,10 +349,11 @@ export function StoryVisitWelcome(props: StoryVisitWelcomeProps) {
 
 const SEEN = "crafthq:stories-welcomed";
 
-/** The person in this browser has opened the story before (its welcome was shown and they went in). */
-export function storySeen(id: number) {
+/** The person in this browser has opened a story before, any story. The first-visit welcome is for their first story
+ *  only (Shubham, 14 Dec: "only the 1st time user will see this"); every story after that opens on its chat. */
+export function seenAnyStory() {
   try {
-    return (JSON.parse(window.localStorage.getItem(SEEN) ?? "[]") as number[]).includes(id);
+    return (JSON.parse(window.localStorage.getItem(SEEN) ?? "[]") as number[]).length > 0;
   } catch {
     return true; // Storage blocked: no welcome, rather than one on every visit.
   }

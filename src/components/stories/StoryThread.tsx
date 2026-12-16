@@ -26,7 +26,6 @@ import type { AskCard, AskRefusal, Author, FileRef, LiveState, RunPhase, Segment
 import { BTN_PRIMARY, BTN_SECONDARY, MENU_CONTENT, MENU_ITEM, TAP } from "./controls";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { BotAvatar } from "@/components/ask/BotAvatar";
-import tokens from "@/components/dashboard/tokens.module.css";
 import { AUTO_BY, type AutoChange, type AutoLine } from "./auto";
 import chat from "./chat.module.css";
 import { plainText } from "./decisions";
@@ -44,6 +43,7 @@ import type { ColumnKey } from "./stage";
 import { replyPlan, STEP, STEP_MS } from "./stream";
 import { Refusal } from "./TeammateBanner";
 
+import { Tip } from "./Tip";
 interface StoryThreadProps {
   entries: ThreadEntry[];
   stories: { id: number; title: string }[];
@@ -85,12 +85,12 @@ interface StoryThreadProps {
 // a name with its time beside it, smaller and muted (Shubham, 26 Nov: a clear type hierarchy); yours
 // are a light grey bubble on the right. Cards: 18 px corners and a hairline ring, no shadow (Shubham, 26 Nov: clean).
 // `wrap-anywhere`: a long word (a preview's web address) breaks where it must rather than pushing a phone screen sideways.
-const TEXT = "text-base text-pretty whitespace-pre-wrap wrap-anywhere text-[var(--tx)]";
+const TEXT = "text-base text-pretty whitespace-pre-wrap wrap-anywhere text-foreground";
 const THEIR_TEXT = `max-w-full ${TEXT}`;
-const MINE_BUBBLE = `w-fit max-w-[80%] rounded-[20px] bg-[#F2F2F4] px-4 py-2.5 ${TEXT}`;
+const MINE_BUBBLE = `w-fit max-w-[80%] rounded-card bg-field px-4 py-2.5 ${TEXT}`;
 // A quiet text button beside a card's main ones ("Let the defaults stand", "Ask a question").
-const GHOST = `${TAP} h-8 rounded-full px-3 text-sm text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/[0.05] hover:text-[var(--tx)]`;
-const CARD = "w-full max-w-[460px] rounded-[18px] bg-white p-4 ring-1 ring-black/[0.08]";
+const GHOST = `${TAP} h-8 rounded-full px-3 text-sm text-muted-foreground transition-colors duration-(--duration-instant) hover:bg-field hover:text-foreground`;
+const CARD = "w-full max-w-115 rounded-2xl bg-card p-4 ring-1 ring-border";
 
 // Three kinds of line, each its own look (Shubham, 27 Nov: "there are many text types… they should differentiate"),
 // on DESIGN.md §3.2's roles:
@@ -99,14 +99,14 @@ const CARD = "w-full max-w-[460px] rounded-[18px] bg-white p-4 ring-1 ring-black
 // - The small lines, Caption, 12 px, at the start of the words' column, each looking like what it is (Shubham, 30 Nov;
 //   Lines.tsx): a finished run is an outlined capsule that opens, a stage change or hand-off is a plain line with its
 //   kind's icon, and the state now, at the chat's foot, is a filled pill.
-const HAPPENED = "m-0 flex items-start gap-1.5 text-xs text-pretty text-[var(--tx2)]";
+const HAPPENED = "m-0 flex items-start gap-1.5 text-xs text-pretty text-muted-foreground";
 /** The 12 px mark in front of a "what happened" line, as tall as its line. */
 const MARK = "flex h-4 w-3 flex-none items-center justify-center";
 
 /** A day's divider, centred. */
 function DayDivider({ day }: { day: string }) {
   return (
-    <p className="m-0 pt-4 pb-1 text-center text-xs font-medium text-[var(--tx2)]" role="separator">
+    <p className="m-0 pt-4 pb-1 text-center text-xs font-medium text-muted-foreground" role="separator">
       {day}
     </p>
   );
@@ -140,15 +140,15 @@ export function Files({ files, mine }: { files: FileRef[]; mine: boolean }) {
       {files.map((f, i) => {
         const Icon = f.kind === "image" ? FileImage : f.kind === "video" ? FilePlay : FileIcon;
         return (
-          <li key={`${f.name}-${i}`} className="w-[148px] overflow-hidden rounded-[12px] border border-[var(--card-line)] bg-white">
+          <li key={`${f.name}-${i}`} className="w-37 overflow-hidden rounded-xl border border-border-card bg-card">
             {f.preview ? (
               <img src={f.preview} alt="" width={148} height={96} className="block h-24 w-full object-cover" />
             ) : (
-              <span className="flex h-24 items-center justify-center bg-[#F7F7F5] text-[var(--tx2)]">
+              <span className="flex h-24 items-center justify-center bg-field text-muted-foreground">
                 <Icon aria-hidden="true" size={20} strokeWidth={1.75} />
               </span>
             )}
-            <span className="block truncate px-2.5 py-1.5 text-xs text-[var(--tx)]">{f.name}</span>
+            <span className="block truncate px-2.5 py-1.5 text-xs text-foreground">{f.name}</span>
           </li>
         );
       })}
@@ -177,9 +177,9 @@ function SaveDecision({ text, mine, onSave }: { text: string; mine: boolean; onS
           floating over the one above: under your bubble on the right, under theirs in line with the words. Its
           44 px tap area comes from an invisible ring around the chip (§3.3), so the chip itself stays small. */}
       <Popover.Trigger
-        className={`absolute -top-3 ${mine ? "left-12 pointer-coarse:ml-auto" : "right-2 pointer-coarse:ml-11"} z-10 inline-flex h-7 items-center gap-1.5 rounded-full border border-[var(--card-line)] bg-white px-2.5 text-xs font-medium text-[var(--tx)] opacity-0 transition-opacity duration-[120ms] group-hover/msg:opacity-100 hover:bg-[#F7F7F5] focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:relative pointer-coarse:inset-auto pointer-coarse:mt-2 pointer-coarse:flex pointer-coarse:w-fit pointer-coarse:opacity-100 pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 pointer-coarse:before:content-['']`}
+        className={`absolute -top-3 ${mine ? "left-12 pointer-coarse:ml-auto" : "right-2 pointer-coarse:ml-11"} z-(--z-sticky) inline-flex h-7 items-center gap-1.5 rounded-full border border-border-card bg-card px-2.5 text-xs font-medium text-foreground opacity-0 transition-opacity duration-(--duration-instant) group-hover/msg:opacity-100 hover:bg-hover focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:relative pointer-coarse:inset-auto pointer-coarse:mt-2 pointer-coarse:flex pointer-coarse:w-fit pointer-coarse:opacity-100 pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5 pointer-coarse:before:content-['']`}
       >
-        <BookmarkPlus aria-hidden="true" size={12} strokeWidth={2} className="text-[var(--tx2)]" />
+        <BookmarkPlus aria-hidden="true" size={12} strokeWidth={2} className="text-muted-foreground" />
         Save as decision
       </Popover.Trigger>
       <Popover.Portal>
@@ -187,7 +187,7 @@ function SaveDecision({ text, mine, onSave }: { text: string; mine: boolean; onS
           align={mine ? "start" : "end"}
           sideOffset={6}
           collisionPadding={8}
-          className={`${tokens.tokens} ${chat.pop} z-50 w-[min(340px,calc(100vw-16px))] rounded-[16px] bg-white p-4 ring-1 ring-black/[0.08] outline-none`}
+          className={`${chat.pop} z-(--z-popover) w-[min(340px,calc(100vw-16px))] rounded-lg bg-card p-4 shadow-floating outline-none`}
         >
           <form
             onSubmit={(e) => {
@@ -198,7 +198,7 @@ function SaveDecision({ text, mine, onSave }: { text: string; mine: boolean; onS
             }}
             className="flex flex-col gap-2"
           >
-            <label htmlFor={inputId} className="text-sm font-semibold text-[var(--tx)]">
+            <label htmlFor={inputId} className="text-sm font-semibold text-foreground">
               Save as a decision
             </label>
             <textarea
@@ -207,9 +207,9 @@ function SaveDecision({ text, mine, onSave }: { text: string; mine: boolean; onS
               onChange={(e) => setDraft(e.target.value)}
               rows={3}
               autoFocus
-              className="field-sizing-content max-h-40 min-h-16 w-full resize-none rounded-[10px] border border-[var(--ctl)] bg-white px-2.5 py-2 text-sm text-[var(--tx)] pointer-coarse:text-base outline-none focus:border-[var(--cta)]"
+              className="field-sizing-content max-h-40 min-h-16 w-full resize-none rounded-xl border border-border-control bg-card px-2.5 py-2 text-sm text-foreground pointer-coarse:text-base outline-none focus:border-primary"
             />
-            <p className="m-0 text-xs text-pretty text-[var(--tx2)]">
+            <p className="m-0 text-xs text-pretty text-muted-foreground">
               Write the outcome in one line. It’s kept on the story for good, with your name.
             </p>
             <div className="mt-1 flex justify-end gap-2">
@@ -248,17 +248,17 @@ function StoryCardButton({ card, onOpen }: { card: StoryCard; onOpen?: () => voi
       type="button"
       aria-haspopup="dialog"
       onClick={onOpen}
-      className="group flex w-full items-center gap-3 rounded-[14px] border border-[var(--card-line)] bg-white p-3 text-left transition-[border-color] duration-[120ms] hover:border-black/15"
+      className="group flex w-full items-center gap-3 rounded-2xl border border-border-card bg-card p-3 text-left transition-[border-color] duration-(--duration-instant) hover:border-border-strong"
     >
-      <span className="flex size-10 flex-none items-center justify-center rounded-[10px] bg-[#F7F7F5] text-[var(--tx2)]">
+      <span className="flex size-10 flex-none items-center justify-center rounded-xl bg-field text-muted-foreground">
         <FileText aria-hidden="true" size={20} strokeWidth={1.75} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium text-[var(--tx)]">Story details</span>
-        <span className="block truncate text-sm text-[var(--tx2)]">{card.preview}</span>
-        <span className="mt-0.5 block text-xs text-[var(--tx2)] tabular-nums">{card.meta}</span>
+        <span className="block text-sm font-medium text-foreground">Story details</span>
+        <span className="block truncate text-sm text-muted-foreground">{card.preview}</span>
+        <span className="mt-0.5 block text-xs text-muted-foreground tabular-nums">{card.meta}</span>
       </span>
-      <ChevronRight aria-hidden="true" size={16} strokeWidth={1.75} className="flex-none text-[var(--tx2)] transition-transform duration-[120ms] group-hover:translate-x-0.5" />
+      <ChevronRight aria-hidden="true" size={16} strokeWidth={1.75} className="flex-none text-muted-foreground transition-transform duration-(--duration-instant) group-hover:translate-x-0.5" />
     </button>
   );
 }
@@ -276,13 +276,13 @@ const TONE: Record<Tone, { ink: string; tile: string }> = {
   attention: { ink: "text-warning-ink", tile: "bg-warning-tint text-warning-ink" },
   stuck: { ink: "text-danger-ink", tile: "bg-danger-tint text-danger-ink" },
   // Decided on Auto: nobody has to act, so it's neutral (DESIGN.md §2.7: attention is for what needs a person).
-  settled: { ink: "text-[var(--tx2)]", tile: "bg-field text-[var(--tx)]" },
+  settled: { ink: "text-muted-foreground", tile: "bg-field text-foreground" },
 };
 
 /** A filled secondary button (DESIGN.md §7.1), quieter than the main one beside it. */
 const BTN_SOFT =
   `${TAP} ` +
-  "inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-field px-3.5 text-sm font-medium whitespace-nowrap text-[var(--tx)] transition-colors duration-[120ms] hover:bg-field-hover active:translate-y-px";
+  "inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-field px-3.5 text-sm font-medium whitespace-nowrap text-foreground transition-colors duration-(--duration-instant) hover:bg-field-hover active:translate-y-px";
 
 /** The stage a decision moves the story to, by the name its card uses. */
 const STAGE_OF: Record<string, ColumnKey> = { Planning: "planning", Approved: "building", Building: "building", "In review": "review", "Pull request": "pr", Done: "done" };
@@ -303,7 +303,7 @@ function actionIcon(label: string): ReactNode {
 function CardHead({ tone, tile, label, title, aside }: { tone: Tone; tile: ReactNode; label: string; title: string; aside?: ReactNode }) {
   return (
     <div className="flex items-start gap-3">
-      <span aria-hidden="true" className={`flex size-10 flex-none items-center justify-center rounded-[12px] ${TONE[tone].tile}`}>
+      <span aria-hidden="true" className={`flex size-10 flex-none items-center justify-center rounded-xl ${TONE[tone].tile}`}>
         {tile}
       </span>
       <div className="min-w-0 flex-1">
@@ -311,7 +311,7 @@ function CardHead({ tone, tile, label, title, aside }: { tone: Tone; tile: React
           <p className={`m-0 min-w-0 flex-1 text-xs font-medium ${TONE[tone].ink}`}>{label}</p>
           {aside}
         </div>
-        <p className="m-0 mt-0.5 text-base font-semibold text-pretty text-[var(--tx)]">{title}</p>
+        <p className="m-0 mt-0.5 text-base font-semibold text-pretty text-foreground">{title}</p>
       </div>
     </div>
   );
@@ -320,12 +320,12 @@ function CardHead({ tone, tile, label, title, aside }: { tone: Tone; tile: React
 /** What the decision moves: "In review → Pull request". */
 function MoveChip({ move }: { move: { from: string; to: string } }) {
   return (
-    <span className="hidden flex-none items-center gap-1 text-xs text-[var(--tx2)] sm:inline-flex">
+    <span className="hidden flex-none items-center gap-1 text-xs text-muted-foreground sm:inline-flex">
       <span className="sr-only">Moves it from </span>
       {move.from}
       <ArrowRight aria-hidden="true" size={12} strokeWidth={2} />
       <span className="sr-only"> to </span>
-      <span className="font-medium text-[var(--tx)]">{move.to}</span>
+      <span className="font-medium text-foreground">{move.to}</span>
     </span>
   );
 }
@@ -337,11 +337,11 @@ function MoveChip({ move }: { move: { from: string; to: string } }) {
  */
 export function Handoff({ people, onSend, joined = false }: NonNullable<AskCard["handoff"]> & { /** Under the Auto strip: no gap, a hairline between. */ joined?: boolean }) {
   return (
-    <div className={`-mx-4 -mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-[#FAFAFA] px-4 py-2.5 ${joined ? "border-t border-black/[0.06]" : "mt-4"}`}>
-      <span className="flex min-w-0 items-center gap-2.5 text-sm text-[var(--tx2)]">
+    <div className={`-mx-4 -mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-background px-4 py-2.5 ${joined ? "border-t border-border" : "mt-4"}`}>
+      <span className="flex min-w-0 items-center gap-2.5 text-sm text-muted-foreground">
         <span aria-hidden="true" className="flex flex-none -space-x-1.5">
           {people.slice(0, 3).map((p) => (
-            <span key={p.initials} className="flex rounded-full ring-2 ring-[#FAFAFA]">
+            <span key={p.initials} className="flex rounded-full ring-2 ring-background">
               <PersonAvatar initials={p.initials} />
             </span>
           ))}
@@ -349,14 +349,14 @@ export function Handoff({ people, onSend, joined = false }: NonNullable<AskCard[
         Someone else should decide?
       </span>
       <DropdownMenu.Root modal={false}>
-        <DropdownMenu.Trigger className={`${TAP} inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-medium whitespace-nowrap text-[var(--tx)] ring-1 ring-black/[0.08] transition-shadow duration-[120ms] hover:ring-black/[0.16] active:translate-y-px data-[state=open]:ring-black/[0.16]`}>
+        <DropdownMenu.Trigger className={`${TAP} inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-card px-3.5 text-sm font-medium whitespace-nowrap text-foreground ring-1 ring-border transition-shadow duration-(--duration-instant) hover:ring-border-strong active:translate-y-px data-[state=open]:ring-border-strong`}>
           <Forward aria-hidden="true" size={16} strokeWidth={1.75} />
           Send to someone
-          <ChevronDown aria-hidden="true" size={14} strokeWidth={1.75} className="-mr-1 text-[var(--tx2)]" />
+          <ChevronDown aria-hidden="true" size={14} strokeWidth={1.75} className="-mr-1 text-muted-foreground" />
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
-          <DropdownMenu.Content align="end" sideOffset={6} collisionPadding={8} className={MENU_CONTENT}>
-            <DropdownMenu.Label className="px-4 pt-1.5 pb-1 text-xs text-[var(--tx2)]">Send this story to</DropdownMenu.Label>
+          <DropdownMenu.Content align="end" sideOffset={4} collisionPadding={8} className={MENU_CONTENT}>
+            <DropdownMenu.Label className="px-2 pt-1.5 pb-1 text-caption text-muted-foreground">Send this story to</DropdownMenu.Label>
             {people.map((p) => (
               <DropdownMenu.Item key={p.initials} className={MENU_ITEM} onSelect={() => onSend(p.initials)}>
                 <PersonAvatar initials={p.initials} online={isOnline(p.initials)} />
@@ -381,13 +381,13 @@ export function Handoff({ people, onSend, joined = false }: NonNullable<AskCard[
  */
 function AutoStrip({ line, last }: { line: AutoLine; last: boolean }) {
   return (
-    <div className={`-mx-4 mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-[#FAFAFA] px-4 py-2.5 ${last ? "-mb-4" : ""}`}>
-      <p className="m-0 min-w-0 flex-1 basis-56 text-sm text-pretty text-[var(--tx2)]">{line.text}</p>
+    <div className={`-mx-4 mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-background px-4 py-2.5 ${last ? "-mb-4" : ""}`}>
+      <p className="m-0 min-w-0 flex-1 basis-56 text-sm text-pretty text-muted-foreground">{line.text}</p>
       {line.go && (
         <button
           type="button"
           onClick={line.go}
-          className="inline-flex h-8 flex-none items-center justify-center rounded-full bg-white px-3.5 text-sm font-medium whitespace-nowrap text-[var(--tx)] ring-1 ring-black/[0.08] transition-shadow duration-[120ms] hover:ring-black/[0.16] active:translate-y-px"
+          className="inline-flex h-8 flex-none items-center justify-center rounded-full bg-card px-3.5 text-sm font-medium whitespace-nowrap text-foreground ring-1 ring-border transition-shadow duration-(--duration-instant) hover:ring-border-strong active:translate-y-px"
         >
           Let the PM go ahead
         </button>
@@ -430,7 +430,7 @@ export function DecisionCard({
     // overflow-hidden: the strip at the foot keeps the card's round corners.
     <div className={`${className} overflow-hidden`}>
       <CardHead tone={tone} tile={tile} label={ask.label} title={ask.title} aside={ask.move ? <MoveChip move={ask.move} /> : undefined} />
-      {ask.meta && <p className="m-0 mt-2 text-sm text-pretty text-[var(--tx2)] sm:pl-13">{ask.meta}</p>}
+      {ask.meta && <p className="m-0 mt-2 text-sm text-pretty text-muted-foreground sm:pl-13">{ask.meta}</p>}
       {refusal && (
         <div className="sm:pl-13">
           <Refusal text={refusal.text} fix={refusal.fix} />
@@ -474,7 +474,7 @@ function Checklist({ items, fresh }: { items: string[]; fresh?: boolean }) {
               aria-hidden="true"
               size={14}
               strokeWidth={2}
-              className={`text-[var(--green)] ${fresh ? chat.check : ""}`}
+              className={`text-success-ink ${fresh ? chat.check : ""}`}
               style={fresh ? { animationDelay: `${i * 90}ms` } : undefined}
             />
           </span>
@@ -496,28 +496,28 @@ function Fold({ line, time, rows }: { line: string; time?: string; rows: { label
         onClick={() => setOpen((o) => !o)}
         // Done: an outlined capsule, since it opens (Lines.tsx). It hangs 8 px out so its tick lines up with the marks
         // of the lines around it.
-        className={`${TAP} -ml-2 inline-flex h-6 max-w-[calc(100%+8px)] items-center gap-1.5 rounded-full bg-white pr-1.5 pl-2 text-left text-xs text-[var(--tx2)] ring-1 ring-black/[0.08] transition-[box-shadow,color] duration-[120ms] hover:text-[var(--tx)] hover:ring-black/[0.16] aria-expanded:text-[var(--tx)] aria-expanded:ring-black/[0.16]`}
+        className={`${TAP} -ml-2 inline-flex h-6 max-w-[calc(100%+8px)] items-center gap-1.5 rounded-full bg-card pr-1.5 pl-2 text-left text-xs text-muted-foreground ring-1 ring-border transition-[box-shadow,color] duration-(--duration-instant) hover:text-foreground hover:ring-border-strong aria-expanded:text-foreground aria-expanded:ring-border-strong`}
       >
-        <Check aria-hidden="true" size={12} strokeWidth={2} className="flex-none text-[var(--green)]" />
+        <Check aria-hidden="true" size={12} strokeWidth={2} className="flex-none text-success-ink" />
         <span className="min-w-0 truncate">{line}</span>
         {time && (
           <>
-            <span aria-hidden="true" className="h-3 w-px flex-none bg-black/10" />
-            <span className="flex-none text-[var(--tx)] tabular-nums">{time}</span>
+            <span aria-hidden="true" className="h-3 w-px flex-none bg-pressed" />
+            <span className="flex-none text-foreground tabular-nums">{time}</span>
           </>
         )}
-        <ChevronRight aria-hidden="true" size={12} strokeWidth={2} className={`flex-none transition-transform duration-[120ms] ${open ? "rotate-90" : ""}`} />
+        <ChevronRight aria-hidden="true" size={12} strokeWidth={2} className={`flex-none transition-transform duration-(--duration-instant) ${open ? "rotate-90" : ""}`} />
       </button>
       <Collapse open={open}>
         {/* Its steps hang from the tick: the hairline runs down from under it. */}
-        <ol className="m-0 mt-1.5 ml-1.5 flex list-none flex-col gap-1.5 border-l border-[var(--line)] p-0 py-1 pl-3">
+        <ol className="m-0 mt-1.5 ml-1.5 flex list-none flex-col gap-1.5 border-l border-border p-0 py-1 pl-3">
           {rows.map((r, i) => (
             <li key={`${r.label}-${i}`} className="text-xs">
               <span className="flex items-baseline gap-2">
-                <span className="text-[var(--tx)]">{r.label}</span>
-                {r.time && <span className="text-[var(--tx2)] tabular-nums">{r.time}</span>}
+                <span className="text-foreground">{r.label}</span>
+                {r.time && <span className="text-muted-foreground tabular-nums">{r.time}</span>}
               </span>
-              {r.note && <span className="block text-[var(--tx2)]">{r.note}</span>}
+              {r.note && <span className="block text-muted-foreground">{r.note}</span>}
             </li>
           ))}
         </ol>
@@ -673,7 +673,7 @@ export function Question({
   const fallback = entry.fallback;
   const number =
     entry.number !== undefined ? (
-      <span className="flex-none rounded-md bg-field px-1.5 font-mono text-xs text-[var(--tx2)] tabular-nums">
+      <span className="flex-none rounded-md bg-field px-1.5 font-mono text-xs text-muted-foreground tabular-nums">
         <span className="sr-only">Decision </span>#{entry.number}
       </span>
     ) : undefined;
@@ -698,18 +698,18 @@ export function Question({
         <CardHead tone="settled" tile={<Check size={20} strokeWidth={1.75} />} label="Decided on Auto" title={entry.question} aside={number} />
         <p className="m-0 mt-3 flex items-start gap-3 sm:pl-13">
           {lettered && (
-            <span aria-hidden="true" className="inline-flex size-5 flex-none items-center justify-center rounded-md bg-[var(--tx)] text-xs font-medium text-white">
+            <span aria-hidden="true" className="inline-flex size-5 flex-none items-center justify-center rounded-md bg-foreground text-xs font-medium text-white">
               {letter(picked)}
             </span>
           )}
-          <span className="min-w-0 flex-1 text-sm text-pretty text-[var(--tx)]">
+          <span className="min-w-0 flex-1 text-sm text-pretty text-foreground">
             {lettered && <span className="sr-only">{letter(picked)}: </span>}
             {entry.options[picked]}
           </span>
         </p>
         {why && (
-          <p className="m-0 mt-2 text-xs text-pretty text-[var(--tx2)] sm:pl-13">
-            <span className="font-medium text-[var(--tx)]">Recommended.</span> {why}
+          <p className="m-0 mt-2 text-xs text-pretty text-muted-foreground sm:pl-13">
+            <span className="font-medium text-foreground">Recommended.</span> {why}
           </p>
         )}
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 sm:pl-13">
@@ -718,7 +718,7 @@ export function Question({
               Change
             </button>
           )}
-          <span className="min-w-0 text-xs text-pretty text-[var(--tx2)] tabular-nums">
+          <span className="min-w-0 text-xs text-pretty text-muted-foreground tabular-nums">
             {entry.answer.by} · {entry.answer.at}
             {autoChange?.locked ? ` · ${autoChange.locked}` : autoChange?.rebuilds ? " · Changing it starts a rebuild" : ""}
           </span>
@@ -732,21 +732,21 @@ export function Question({
       // Answered: the question as quiet context (14 px, muted), then the answer as said words with its tick, then who
       // answered and when, as a "what happened" line (Shubham, 27 Nov: fewer kinds of text).
       <div className={THEIR_TEXT}>
-        <p className="m-0 text-sm text-[var(--tx2)]">{entry.question}</p>
+        <p className="m-0 text-sm text-muted-foreground">{entry.question}</p>
         <p className="m-0 mt-1 flex items-start gap-2">
           <span className="flex h-6 flex-none items-center">
-            <Check aria-hidden="true" size={14} strokeWidth={2} className={`text-[var(--green)] ${entry.fresh ? chat.check : ""}`} />
+            <Check aria-hidden="true" size={14} strokeWidth={2} className={`text-success-ink ${entry.fresh ? chat.check : ""}`} />
           </span>
           <span className="min-w-0">
             <span className="block">
               {own ? `Something else: “${entry.answer.text}”` : `${lettered ? `${letter(entry.answer.option)} · ` : ""}${entry.options[entry.answer.option]}`}
             </span>
-            <span className="mt-0.5 block text-xs text-[var(--tx2)] tabular-nums">
+            <span className="mt-0.5 block text-xs text-muted-foreground tabular-nums">
               {entry.answer.by} · {entry.answer.at} ·{" "}
               <button
               type="button"
               onClick={change}
-              className={`${TAP} rounded-[4px] text-xs text-[var(--tx2)] underline-offset-2 hover:text-[var(--tx)] hover:underline`}
+              className={`${TAP} rounded-sm text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline`}
             >
               Change
               </button>
@@ -759,11 +759,11 @@ export function Question({
   const ready = choice !== null && (choice !== "other" || otherText.trim().length > 0);
   // A row: selected in the call-to-action blue (DESIGN.md §2.7), its mark a letter chip; the radio itself is hidden.
   const row = (picked: boolean) =>
-    `relative flex cursor-pointer items-start gap-3 rounded-[12px] border px-3 py-2.5 transition-colors duration-[120ms] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--cta)] ${
-      picked ? "border-[var(--cta)] bg-[var(--row-sel)]" : "border-[var(--card-line)] hover:bg-[var(--row-h)]"
+    `relative flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 transition-colors duration-(--duration-instant) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${
+      picked ? "border-primary bg-selected" : "border-border-card hover:bg-hover"
     }`;
   const mark = (picked: boolean) =>
-    `inline-flex size-5 flex-none items-center justify-center rounded-md text-xs font-medium ${picked ? "bg-[var(--cta)] text-white" : "bg-field text-[var(--tx2)]"}`;
+    `inline-flex size-5 flex-none items-center justify-center rounded-md text-xs font-medium ${picked ? "bg-primary text-white" : "bg-field text-muted-foreground"}`;
   return (
     <form
       // overflow-hidden: the Auto strip at the foot keeps the card's round corners.
@@ -790,7 +790,7 @@ export function Question({
         aside={number}
       />
       {/* What the agent found, before the choices (the live product's decision cards, Shubham 26 Nov). */}
-      {entry.context && <p className="m-0 mt-2 text-sm text-pretty text-[var(--tx2)] sm:pl-13">{entry.context}</p>}
+      {entry.context && <p className="m-0 mt-2 text-sm text-pretty text-muted-foreground sm:pl-13">{entry.context}</p>}
       <fieldset className="m-0 mt-3 flex flex-col gap-1.5 border-0 p-0 sm:pl-13">
         <legend className="sr-only">{entry.question}</legend>
         {entry.options.map((o, i) => {
@@ -806,15 +806,15 @@ export function Question({
               )}
               <span className="min-w-0 flex-1">
                 {/* Phones: the chip sits above the words, so it doesn't squeeze them into a narrow column. */}
-                {rec && <span className="mb-1 inline-flex h-5 items-center rounded-full bg-field px-2 text-xs font-medium text-[var(--tx)] sm:hidden">Recommended</span>}
-                <span className="block text-sm text-pretty text-[var(--tx)]">
+                {rec && <span className="mb-1 inline-flex h-5 items-center rounded-full bg-field px-2 text-xs font-medium text-foreground sm:hidden">Recommended</span>}
+                <span className="block text-sm text-pretty text-foreground">
                   {lettered && <span className="sr-only">{letter(i)}: </span>}
                   {o}
                 </span>
-                {rec && entry.recommended?.why && <span className="mt-1 block text-xs text-pretty text-[var(--tx2)]">{entry.recommended.why}</span>}
+                {rec && entry.recommended?.why && <span className="mt-1 block text-xs text-pretty text-muted-foreground">{entry.recommended.why}</span>}
               </span>
               {rec && (
-                <span aria-hidden="true" className="hidden h-5 flex-none items-center rounded-full bg-field px-2 text-xs font-medium text-[var(--tx)] sm:inline-flex">
+                <span aria-hidden="true" className="hidden h-5 flex-none items-center rounded-full bg-field px-2 text-xs font-medium text-foreground sm:inline-flex">
                   Recommended
                 </span>
               )}
@@ -838,7 +838,7 @@ export function Question({
               <span aria-hidden="true" className={mark(choice === "other")}>
                 <PencilLine size={12} strokeWidth={2} />
               </span>
-              <span className="text-sm text-[var(--tx)]">Something else…</span>
+              <span className="text-sm text-foreground">Something else…</span>
             </label>
             {choice === "other" && (
               <textarea
@@ -848,7 +848,7 @@ export function Question({
                 rows={2}
                 aria-label="Your own answer"
                 placeholder="Say what this story should do instead"
-                className="field-sizing-content block max-h-40 min-h-16 w-full resize-none rounded-[8px] border border-[var(--ctl)] bg-white px-2.5 py-2 text-sm text-[var(--tx)] pointer-coarse:text-base outline-none placeholder:text-[var(--tx2)] focus:border-[var(--cta)]"
+                className="field-sizing-content block max-h-40 min-h-16 w-full resize-none rounded-lg border border-border-control bg-card px-2.5 py-2 text-sm text-foreground pointer-coarse:text-base outline-none placeholder:text-muted-foreground focus:border-primary"
               />
             )}
           </div>
@@ -856,7 +856,7 @@ export function Question({
       </fieldset>
       {/* What happens with no answer is only said while it's still open: changing an answer, there already is one. */}
       {((fallback && !changing) || (entry.readMore && onReadMore)) && (
-        <p className="m-0 mt-3 text-xs text-pretty text-[var(--tx2)] sm:pl-13">
+        <p className="m-0 mt-3 text-xs text-pretty text-muted-foreground sm:pl-13">
           {fallback && !changing && (
             <>
               If nobody answers by {fallback.by}, {lettered ? letter(fallback.option) : `“${entry.options[fallback.option]}”`} goes ahead.
@@ -864,14 +864,15 @@ export function Question({
           )}
           {fallback && !changing && entry.readMore && onReadMore && " "}
           {entry.readMore && onReadMore && (
-            <button
-              type="button"
-              onClick={onReadMore}
-              title={`“${entry.readMore}”, in the plan`}
-              className={`${TAP} rounded-[4px] font-medium text-[var(--tx)] underline decoration-black/20 underline-offset-2 hover:decoration-current`}
-            >
-              Read more in the plan
-            </button>
+            <Tip label={`“${entry.readMore}”, in the plan`}>
+              <button
+                type="button"
+                onClick={onReadMore}
+                className={`${TAP} rounded-sm font-medium text-foreground underline decoration-border-control underline-offset-2 hover:decoration-current`}
+              >
+                Read more in the plan
+              </button>
+            </Tip>
           )}
         </p>
       )}
@@ -887,14 +888,15 @@ export function Question({
           </button>
         )}
         {onSkip && !changing && (
-          <button
-            type="button"
-            onClick={onSkip}
-            title={fallback ? `What happens if nobody answers: ${lettered ? letter(fallback.option) : entry.options[fallback.option]}` : "The agent picks the first option and finishes the plan"}
-            className={GHOST}
-          >
-            {fallback && lettered ? `Let ${letter(fallback.option)} stand` : "Let the defaults stand"}
-          </button>
+          <Tip label={fallback ? `What happens if nobody answers: ${lettered ? letter(fallback.option) : entry.options[fallback.option]}` : "The agent picks the first option and finishes the plan"}>
+            <button
+              type="button"
+              onClick={onSkip}
+              className={GHOST}
+            >
+              {fallback && lettered ? `Let ${letter(fallback.option)} stand` : "Let the defaults stand"}
+            </button>
+          </Tip>
         )}
         {onAsk && (
           <button type="button" onClick={onAsk} className={`${GHOST} sm:ml-auto`}>
@@ -926,11 +928,11 @@ function TheirRow({ author, head, at, children }: { author: Author; head: boolea
         {head && (
           // The name, then its time: smaller and muted, so the words lead (Shubham, 26 Nov).
           <p className="m-0 -mb-1.5 flex h-8 items-center gap-2">
-            <span className="text-sm font-medium text-[var(--tx)]">
+            <span className="text-sm font-medium text-foreground">
               {author.kind === "agent" ? "Agent" : author.name}
               {author.kind === "person" && isOnline(author.initials) && <span className="sr-only">, online</span>}
             </span>
-            <span className="text-xs text-[var(--tx2)] tabular-nums">{at}</span>
+            <span className="text-xs text-muted-foreground tabular-nums">{at}</span>
           </p>
         )}
         {children}
@@ -1060,7 +1062,7 @@ export function StoryThread({
             return card ? (
               <>
                 {card.lead && <div className={`${mine ? MINE_BUBBLE : THEIR_TEXT} ${land}`}>{card.lead}</div>}
-                <div className={`w-full max-w-[460px] ${land}`}>
+                <div className={`w-full max-w-115 ${land}`}>
                   <StoryCardButton card={card} onOpen={onReadStory} />
                 </div>
               </>
@@ -1080,8 +1082,8 @@ export function StoryThread({
                     {entry.report.details && shown > plan.starts.details && <Checklist items={entry.report.details} fresh={entry.fresh} />}
                     {entry.report.next && shown > plan.starts.next && (
                       // What you do next: smaller than the conversation, behind its tag (the tag is the plan's "Next" word).
-                      <p className={`m-0 flex max-w-full items-start gap-2 text-sm text-pretty wrap-anywhere text-[var(--tx)] ${land}`}>
-                        <span className="inline-flex h-5 flex-none items-center rounded-md bg-field px-1.5 text-xs font-medium text-[var(--tx2)]">
+                      <p className={`m-0 flex max-w-full items-start gap-2 text-sm text-pretty wrap-anywhere text-foreground ${land}`}>
+                        <span className="inline-flex h-5 flex-none items-center rounded-md bg-field px-1.5 text-xs font-medium text-muted-foreground">
                           Next<span className="sr-only">:</span>
                         </span>
                         <span className="min-w-0">{upTo(entry.report.next, plan.starts.next + 1)}</span>
@@ -1114,9 +1116,11 @@ export function StoryThread({
           };
           // Yours: the bubble alone, as in Ask PM; the day sits in the divider and the time in the tooltip.
           body = mine ? (
-            <div title={entry.at} className={`flex flex-col items-end gap-1.5 pl-12 ${head ? "mt-4" : ""}`}>
-              {bubbles(plan.total)}
-            </div>
+            <Tip label={entry.at}>
+              <div className={`flex flex-col items-end gap-1.5 pl-12 ${head ? "mt-4" : ""}`}>
+                {bubbles(plan.total)}
+              </div>
+            </Tip>
           ) : (
             <TheirRow author={entry.author} head={head} at={entry.at}>
               {entry.author.kind === "agent" ? (
@@ -1138,7 +1142,7 @@ export function StoryThread({
               <div
                 data-entry={entry.id}
                 key={entry.id === highlight ? `${entry.id}-lit` : entry.id}
-                className={`group/msg relative -mx-2 rounded-[14px] px-2 ${entry.id === highlight ? chat.flash : ""}`}
+                className={`group/msg relative -mx-2 rounded-2xl px-2 ${entry.id === highlight ? chat.flash : ""}`}
               >
                 {body}
                 {save}

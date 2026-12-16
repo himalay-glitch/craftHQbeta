@@ -3,17 +3,16 @@ import { Activity, ChevronDown, FileText, GitPullRequest, History, MonitorPlay, 
 import { Collapse } from "./Collapse";
 
 /** Each box's mark beside its name, so the column reads at a glance even folded (Shubham, 30 Nov: "they can easily
- *  catch where is what"). Coloured only where the colour means something (DESIGN.md §2.7): the pages are the Asker's
- *  work (blue), the preview the Builder's (orange); the rest stay a faint neutral, the pull request too (Shubham, 4 Dec: its
- *  black tile stood out against the faint ones). */
+ *  catch where is what"). All a faint neutral: an agent's coat appears only behind its face (DESIGN.md §3.1, 16 Dec), and
+ *  a dark tile stood out against the faint ones (Shubham, 4 Dec, the pull request's). */
 const MARK: Record<string, { icon: LucideIcon; tile: string }> = {
-  status: { icon: Activity, tile: "bg-field text-[var(--tx)]" },
-  decisions: { icon: Stamp, tile: "bg-field text-[var(--tx)]" },
-  pages: { icon: FileText, tile: "bg-bot-asker-bg text-bot-asker" },
-  preview: { icon: MonitorPlay, tile: "bg-bot-builder-bg text-bot-builder" },
-  pr: { icon: GitPullRequest, tile: "bg-field text-[var(--tx)]" },
-  files: { icon: Paperclip, tile: "bg-field text-[var(--tx)]" },
-  history: { icon: History, tile: "bg-field text-[var(--tx)]" },
+  status: { icon: Activity, tile: "bg-field text-foreground" },
+  decisions: { icon: Stamp, tile: "bg-field text-foreground" },
+  pages: { icon: FileText, tile: "bg-field text-foreground" },
+  preview: { icon: MonitorPlay, tile: "bg-field text-foreground" },
+  pr: { icon: GitPullRequest, tile: "bg-field text-foreground" },
+  files: { icon: Paperclip, tile: "bg-field text-foreground" },
+  history: { icon: History, tile: "bg-field text-foreground" },
 };
 
 // One section of the story page's right-hand side: Status, Decisions, Pages, Preview, Pull request, Files, History. From 1024 px
@@ -124,9 +123,9 @@ interface PanelSectionProps {
   children: ReactNode;
 }
 
-const TITLE = "m-0 flex min-w-0 items-center gap-1.5 text-xs font-medium text-[var(--tx2)]";
+const TITLE = "m-0 flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground";
 /** A box's name: dark and a size up from the parts' names inside tabs, next to its mark. */
-const HEAD = "m-0 flex min-w-0 items-center gap-1.5 text-sm font-semibold text-[var(--tx)]";
+const HEAD = "m-0 flex min-w-0 items-center gap-1.5 text-sm font-semibold text-foreground";
 
 export function PanelSection({ id, title, count, extra, summary, going, boxed = false, titleHidden = false, children }: PanelSectionProps) {
   const bodyId = useId();
@@ -174,7 +173,7 @@ export function PanelSection({ id, title, count, extra, summary, going, boxed = 
   const name = (
     <>
       {title}
-      {count !== undefined && <span className="font-normal text-[var(--tx2)] tabular-nums">· {count}</span>}
+      {count !== undefined && <span className="font-normal text-muted-foreground tabular-nums">· {count}</span>}
     </>
   );
 
@@ -199,13 +198,13 @@ export function PanelSection({ id, title, count, extra, summary, going, boxed = 
   // with the gap between boxes, already sets each apart. DESIGN.md §3.5: separate with one method at a time, never all
   // three. A line stays only where white sits on white or floats over the page (decision cards, menus, dialogs).
   return (
-    <section ref={box} id={`story-box-${id}`} aria-label={title} className="flex flex-none flex-col rounded-[24px] bg-white p-4">
+    <section ref={box} id={`story-box-${id}`} aria-label={title} className="flex flex-none flex-col rounded-card bg-card p-4">
       {/* The whole title row folds and opens it, the arrow included: the name is the button, stretched over the row
           (`after:`, above the arrow: a turned icon would otherwise sit on top of it and swallow the click), so a badge in
           the row stays a button of its own, above that. */}
       <div className="group/head relative flex h-7 items-center gap-2 pointer-coarse:h-11">
         {mark && (
-          <span aria-hidden="true" className={`flex size-7 flex-none items-center justify-center rounded-[9px] ${mark.tile}`}>
+          <span aria-hidden="true" className={`flex size-7 flex-none items-center justify-center rounded-lg ${mark.tile}`}>
             <mark.icon size={15} strokeWidth={1.75} />
           </span>
         )}
@@ -219,20 +218,20 @@ export function PanelSection({ id, title, count, extra, summary, going, boxed = 
               aria-expanded={open}
               aria-controls={bodyId}
               onClick={() => toggle(id, open)}
-              className="flex items-center gap-1.5 rounded-[4px] outline-none transition-colors duration-[120ms] group-hover/head:text-[var(--tx)] after:absolute after:-inset-x-2 after:-inset-y-1 after:z-[1] after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-[var(--cta)]"
+              className="flex items-center gap-1.5 rounded-sm outline-none transition-colors duration-(--duration-instant) group-hover/head:text-foreground after:absolute after:-inset-x-2 after:-inset-y-1 after:z-1 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-focus"
             >
               {name}
             </button>
           )}
         </h3>
-        <span className="min-w-0 flex-1 truncate text-right text-xs text-[var(--tx2)]">{!open && summary}</span>
-        {extra && <span className="relative z-10 flex flex-none items-center">{extra}</span>}
+        <span className="min-w-0 flex-1 truncate text-right text-xs text-muted-foreground">{!open && summary}</span>
+        {extra && <span className="relative z-(--z-sticky) flex flex-none items-center">{extra}</span>}
         {!fixed && (
           <ChevronDown
             aria-hidden="true"
             size={16}
             strokeWidth={1.75}
-            className={`pointer-events-none flex-none text-[var(--tx2)] transition-[transform,color] duration-[120ms] group-hover/head:text-[var(--tx)] motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+            className={`pointer-events-none flex-none text-muted-foreground transition-[transform,color] duration-(--duration-instant) group-hover/head:text-foreground motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
           />
         )}
       </div>

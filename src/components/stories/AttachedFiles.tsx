@@ -2,6 +2,7 @@ import { File as FileIcon, FileImage, FilePlay, FileText, PencilLine, X } from "
 import { fileSize } from "./stage";
 import chat from "./chat.module.css";
 
+import { Tip } from "./Tip";
 export interface Attachment {
   id: number;
   file: File;
@@ -30,40 +31,43 @@ export function AttachedFiles({ files, onRemove, onEdit }: { files: Attachment[]
         return (
           <li
             key={id}
-            className={`flex h-11 max-w-[280px] items-center gap-2 rounded-[8px] border border-[var(--card-line)] bg-white py-1 pr-1 pl-1.5 ${chat.appear}`}
+            className={`flex h-11 max-w-70 items-center gap-2 rounded-lg border border-border-card bg-card py-1 pr-1 pl-1.5 ${chat.appear}`}
           >
             {preview ? (
-              <img src={preview} alt="" width={32} height={32} className="size-8 flex-none rounded-[4px] object-cover" />
+              <img src={preview} alt="" width={32} height={32} className="size-8 flex-none rounded-sm object-cover" />
             ) : (
-              <span className="flex size-8 flex-none items-center justify-center rounded-[4px] bg-[var(--av-bg)] text-[var(--tx2)]">
+              <span className="flex size-8 flex-none items-center justify-center rounded-sm bg-hover text-muted-foreground">
                 <Icon aria-hidden="true" size={16} strokeWidth={1.75} />
               </span>
             )}
             <span className="min-w-0">
               {/* A pasted text is named by its first line, so you can tell which paste it is. */}
-              <span className="block truncate text-xs font-medium text-[var(--tx)]" title={pasted ? undefined : file.name}>
-                {pasted ? (pasted.text.split(/\r?\n/).find((l) => l.trim())?.trim() ?? "Pasted text") : file.name}
-              </span>
-              <span className="block text-xs text-[var(--tx2)] tabular-nums">
+              <Tip label={pasted ? undefined : file.name}>
+                <span className="block truncate text-xs font-medium text-foreground">
+                  {pasted ? (pasted.text.split(/\r?\n/).find((l) => l.trim())?.trim() ?? "Pasted text") : file.name}
+                </span>
+              </Tip>
+              <span className="block text-xs text-muted-foreground tabular-nums">
                 {pasted ? `Pasted text · ${pasted.lines.toLocaleString()} lines · ${fileSize(file.size)}` : fileSize(file.size)}
               </span>
             </span>
             {pasted && onEdit && (
-              <button
-                type="button"
-                aria-label="Edit as text"
-                title="Edit as text"
-                onClick={() => onEdit(id)}
-                className="inline-flex size-7 flex-none items-center justify-center rounded-full text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/5 hover:text-[var(--tx)]"
-              >
-                <PencilLine aria-hidden="true" size={14} strokeWidth={1.75} />
-              </button>
+              <Tip label="Edit as text">
+                <button
+                  type="button"
+                  aria-label="Edit as text"
+                  onClick={() => onEdit(id)}
+                  className="inline-flex size-7 flex-none items-center justify-center rounded-full text-muted-foreground transition-colors duration-(--duration-instant) hover:bg-hover hover:text-foreground"
+                >
+                  <PencilLine aria-hidden="true" size={14} strokeWidth={1.75} />
+                </button>
+              </Tip>
             )}
             <button
               type="button"
               aria-label={`Remove ${file.name}`}
               onClick={() => onRemove(id)}
-              className="inline-flex size-7 flex-none items-center justify-center rounded-full text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/5 hover:text-[var(--tx)]"
+              className="inline-flex size-7 flex-none items-center justify-center rounded-full text-muted-foreground transition-colors duration-(--duration-instant) hover:bg-hover hover:text-foreground"
             >
               <X aria-hidden="true" size={14} strokeWidth={1.75} />
             </button>

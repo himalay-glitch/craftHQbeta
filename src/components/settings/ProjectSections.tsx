@@ -52,7 +52,7 @@ export const isAdmin = (p: ProjectSettings) => p.yourRole === "admin";
 const adminNames = (p: ProjectSettings) => p.members.filter((m) => m.role === "admin" && m.id !== ME).map((m) => m.name);
 
 const LINK = "font-medium text-primary-strong underline decoration-current/30 underline-offset-2 hover:decoration-current";
-export const GHOST = `${TAP} h-8 rounded-full px-3 text-sm font-medium whitespace-nowrap text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-hover hover:text-[var(--tx)]`;
+export const GHOST = `${TAP} h-8 rounded-full px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-(--duration-instant) hover:bg-hover hover:text-foreground`;
 
 /** The live settings say plainly when a tab isn't yours to change, and who can. */
 export function MemberNote({ project }: { project: ProjectSettings }) {
@@ -95,10 +95,10 @@ export function GeneralSection({ project, notify }: SectionProps) {
       <GeneralForm key={project.id} project={project} notify={notify} />
 
       <Group scope={youIn(project)} title="Your role">
-        <p className="m-0 text-sm text-[var(--tx)]">
+        <p className="m-0 text-sm text-foreground">
           <span className="font-medium">{ROLE_LABEL[project.yourRole]}</span> · {ROLE_DOES[project.yourRole]}
         </p>
-        <p className="m-0 mt-1.5 text-xs text-[var(--tx2)]">
+        <p className="m-0 mt-1.5 text-xs text-muted-foreground">
           A project admin changes roles under{" "}
           <a href={`/settings?tab=people&project=${encodeURIComponent(project.id)}`} className={LINK}>
             People
@@ -115,10 +115,10 @@ export function GeneralSection({ project, notify }: SectionProps) {
         <ul className="m-0 flex list-none flex-col p-0">
           <li className={AT_ONCE_ROW}>
             <div className="min-w-0 flex-1 basis-64">
-              <p id="building-at-once" className="m-0 text-sm font-medium text-[var(--tx)]">
+              <p id="building-at-once" className="m-0 text-sm font-medium text-foreground">
                 Building at the same time
               </p>
-              <p className="m-0 mt-0.5 text-xs text-pretty text-[var(--tx2)]">
+              <p className="m-0 mt-0.5 text-xs text-pretty text-muted-foreground">
                 How many stories each person's robots can build at the same time (6 to 8). Approved stories past that stay
                 Queued. More than 6 at once may slow down screenshots on the standard machine.
               </p>
@@ -139,13 +139,13 @@ export function GeneralSection({ project, notify }: SectionProps) {
           <li className={AT_ONCE_ROW}>
             <div className="min-w-0 flex-1 basis-64">
               {edit ? (
-                <label htmlFor="planning-at-once" className="block text-sm font-medium text-[var(--tx)]">
+                <label htmlFor="planning-at-once" className="block text-sm font-medium text-foreground">
                   Planning at the same time
                 </label>
               ) : (
-                <p className="m-0 text-sm font-medium text-[var(--tx)]">Planning at the same time</p>
+                <p className="m-0 text-sm font-medium text-foreground">Planning at the same time</p>
               )}
-              <p id="planning-at-once-hint" className="m-0 mt-0.5 text-xs text-pretty text-[var(--tx2)]">
+              <p id="planning-at-once-hint" className="m-0 mt-0.5 text-xs text-pretty text-muted-foreground">
                 How many stories each person's robots can plan, or answer notes on, at the same time (1 to 8).
               </p>
             </div>
@@ -174,9 +174,9 @@ export function GeneralSection({ project, notify }: SectionProps) {
   );
 }
 
-const AT_ONCE_ROW = "flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[var(--line)] py-3 first:pt-0 last:border-b-0 last:pb-0";
+const AT_ONCE_ROW = "flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border py-3 first:pt-0 last:border-b-0 last:pb-0";
 /** Read-only, for members: the number alone, as on the live page. */
-const AT_ONCE_VALUE = "flex-none text-sm font-medium tabular-nums text-[var(--tx)]";
+const AT_ONCE_VALUE = "flex-none text-sm font-medium tabular-nums text-foreground";
 
 function GeneralForm({ project, notify }: SectionProps) {
   const edit = isAdmin(project);
@@ -243,15 +243,15 @@ function GeneralForm({ project, notify }: SectionProps) {
                 className={`${FIELD} field-sizing-content h-auto max-h-72 min-h-20 resize-y py-2`}
               />
             ) : (
-              <p id="project-description" className="m-0 text-sm text-pretty text-[var(--tx)]">
+              <p id="project-description" className="m-0 text-sm text-pretty text-foreground">
                 {project.description || "Nothing written yet."}
               </p>
             )}
           </Field>
           {edit ? (
             <fieldset className="m-0 border-0 p-0">
-              <legend className="p-0 text-sm font-medium text-[var(--tx)]">Colour</legend>
-              <p className="m-0 mt-0.5 text-xs text-[var(--tx2)]">Beside the project's name wherever it's listed.</p>
+              <legend className="p-0 text-sm font-medium text-foreground">Colour</legend>
+              <p className="m-0 mt-0.5 text-xs text-muted-foreground">Beside the project's name wherever it's listed.</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {PROJECT_COLOURS.map((c) => (
                   <label key={c.value} className="relative flex size-8 cursor-pointer items-center justify-center rounded-lg hover:bg-hover">
@@ -268,18 +268,18 @@ function GeneralForm({ project, notify }: SectionProps) {
                     <span
                       aria-hidden="true"
                       style={{ background: c.value }}
-                      className="size-4 rounded-sm ring-offset-2 peer-checked:ring-2 peer-checked:ring-[var(--tx)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-[var(--focus)]"
+                      className="size-4 rounded-sm ring-offset-2 peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-focus"
                     />
                   </label>
                 ))}
               </div>
-              <p className="m-0 mt-1 text-xs text-[var(--tx2)]">{colour?.name}</p>
+              <p className="m-0 mt-1 text-xs text-muted-foreground">{colour?.name}</p>
             </fieldset>
           ) : (
             // Read-only: just the colour it has, as a value.
             <div>
-              <p className="m-0 text-sm font-medium text-[var(--tx)]">Colour</p>
-              <p className="m-0 mt-1.5 flex items-center gap-2 text-sm text-[var(--tx)]">
+              <p className="m-0 text-sm font-medium text-foreground">Colour</p>
+              <p className="m-0 mt-1.5 flex items-center gap-2 text-sm text-foreground">
                 <span aria-hidden="true" style={{ background: project.colour }} className="size-4 rounded-sm" />
                 {colour?.name ?? "Custom"}
               </p>
@@ -424,14 +424,14 @@ export function PeopleSection({ project, notify }: SectionProps) {
             const you = m.id === ME;
             const shown = nameOf(m);
             return (
-              <li key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[var(--line)] py-3 first:pt-0 last:border-b-0">
+              <li key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border py-3 first:pt-0 last:border-b-0">
                 <PersonAvatar initials={shown.initials} size={32} />
                 <span className="min-w-0 flex-1 basis-48">
-                  <span className="block truncate text-sm font-medium text-[var(--tx)]">
+                  <span className="block truncate text-sm font-medium text-foreground">
                     {shown.name}
-                    {you && <span className="font-normal text-[var(--tx2)]"> (you)</span>}
+                    {you && <span className="font-normal text-muted-foreground"> (you)</span>}
                   </span>
-                  <span className="block truncate text-xs text-[var(--tx2)]">{m.email}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{m.email}</span>
                 </span>
                 {edit && !you ? (
                   <span className="flex items-center gap-2">
@@ -447,7 +447,7 @@ export function PeopleSection({ project, notify }: SectionProps) {
                     </button>
                   </span>
                 ) : (
-                  <span className="text-xs text-[var(--tx2)]">{ROLE_LABEL[m.role]}</span>
+                  <span className="text-xs text-muted-foreground">{ROLE_LABEL[m.role]}</span>
                 )}
               </li>
             );
@@ -458,13 +458,13 @@ export function PeopleSection({ project, notify }: SectionProps) {
         <Group title="Invitations">
           <ul className="m-0 flex list-none flex-col p-0">
             {project.invites.map((inv) => (
-              <li key={inv.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[var(--line)] py-3 first:pt-0 last:border-b-0">
+              <li key={inv.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border py-3 first:pt-0 last:border-b-0">
                 <span className="flex size-8 flex-none items-center justify-center rounded-full bg-field">
-                  <Mail aria-hidden="true" size={14} strokeWidth={2} className="text-[var(--tx2)]" />
+                  <Mail aria-hidden="true" size={14} strokeWidth={2} className="text-muted-foreground" />
                 </span>
                 <span className="min-w-0 flex-1 basis-48">
-                  <span className="block truncate text-sm text-[var(--tx)]">{inv.email}</span>
-                  <span className="block text-xs text-[var(--tx2)]">
+                  <span className="block truncate text-sm text-foreground">{inv.email}</span>
+                  <span className="block text-xs text-muted-foreground">
                     {ROLE_LABEL[inv.role]} · invited {formatDate(inv.sent)}
                   </span>
                 </span>
@@ -508,7 +508,7 @@ export function PeopleSection({ project, notify }: SectionProps) {
 
 const ACCESS_VIA = { app: "App", account: "Account", token: "Token" } as const;
 /** A neutral tag (DESIGN.md §7.12): a value, not a state. */
-const TAG = "inline-flex h-5 flex-none items-center rounded-md bg-field px-1.5 text-xs font-medium whitespace-nowrap text-[var(--tx)]";
+const TAG = "inline-flex h-5 flex-none items-center rounded-md bg-field px-1.5 text-xs font-medium whitespace-nowrap text-foreground";
 
 export function GitHubAccessSection({ project, notify }: SectionProps) {
   const edit = isAdmin(project);
@@ -526,13 +526,13 @@ export function GitHubAccessSection({ project, notify }: SectionProps) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader scope={scopeOf(project)} title="GitHub access">
-        What CraftHQ may do on GitHub for <span className="font-semibold text-[var(--tx)]">{project.name}</span>. A project admin chooses the
+        What CraftHQ may do on GitHub for <span className="font-semibold text-foreground">{project.name}</span>. A project admin chooses the
         level; your own cap, if you set one, can only lower it for your work.
       </PageHeader>
 
       <Group>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="m-0 text-sm font-medium text-[var(--tx)]">What CraftHQ may do on GitHub</p>
+          <p className="m-0 text-sm font-medium text-foreground">What CraftHQ may do on GitHub</p>
           <span className={TAG}>{levelLabel(project.githubLevel)}</span>
           <button type="button" aria-expanded={open} aria-controls="github-levels" onClick={() => setOpen(!open)} className={BTN_SECONDARY}>
             {open ? "Close" : "See levels"}
@@ -540,7 +540,7 @@ export function GitHubAccessSection({ project, notify }: SectionProps) {
         </div>
         {/* The spacing only while it's open: a display class would win over the `hidden` attribute. */}
         <div id="github-levels" hidden={!open} className={open ? "mt-4" : undefined}>
-          <p className="m-0 text-xs text-[var(--tx2)]">A project admin chooses the level.</p>
+          <p className="m-0 text-xs text-muted-foreground">A project admin chooses the level.</p>
           <ul
             role={edit ? "radiogroup" : undefined}
             aria-label={edit ? "What CraftHQ may do on GitHub" : undefined}
@@ -552,13 +552,13 @@ export function GitHubAccessSection({ project, notify }: SectionProps) {
               const id = `github-level-${project.id}-${level}`;
               const title = (
                 <>
-                  <span className="text-xs font-medium text-[var(--tx2)]">Level {level}</span>
-                  <span className="text-sm font-semibold text-[var(--tx)]">{l.name}</span>
+                  <span className="text-xs font-medium text-muted-foreground">Level {level}</span>
+                  <span className="text-sm font-semibold text-foreground">{l.name}</span>
                 </>
               );
               return (
                 // A card (DESIGN.md §7.16): white, a hairline, 16 px. The current one has the stronger hairline and says so.
-                <li key={level} className={`rounded-xl bg-white p-4 ring-1 ring-inset ${current ? "ring-black/[0.2]" : "ring-black/[0.08]"}`}>
+                <li key={level} className={`rounded-xl bg-card p-4 ring-1 ring-inset ${current ? "ring-border-control" : "ring-border"}`}>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     {edit && (
                       <input
@@ -585,13 +585,13 @@ export function GitHubAccessSection({ project, notify }: SectionProps) {
                     )}
                   </div>
                   <div className={edit ? "pl-6" : undefined}>
-                    <p id={`${id}-summary`} className="m-0 mt-1 text-sm text-[var(--tx)]">
+                    <p id={`${id}-summary`} className="m-0 mt-1 text-sm text-foreground">
                       {l.summary}
                     </p>
-                    <p className="m-0 mt-3 text-xs font-medium text-[var(--tx2)]">{l.heading}</p>
+                    <p className="m-0 mt-3 text-xs font-medium text-muted-foreground">{l.heading}</p>
                     <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">
                       {l.allows.map((a) => (
-                        <li key={a} className="flex items-start gap-2 text-sm text-[var(--tx)]">
+                        <li key={a} className="flex items-start gap-2 text-sm text-foreground">
                           <span className="flex h-5 flex-none items-center">
                             <Plus aria-hidden="true" size={14} strokeWidth={2} className="text-success-ink" />
                           </span>
@@ -599,7 +599,7 @@ export function GitHubAccessSection({ project, notify }: SectionProps) {
                         </li>
                       ))}
                     </ul>
-                    <p className="m-0 mt-3 text-xs text-pretty text-[var(--tx2)]">{l.limits}</p>
+                    <p className="m-0 mt-3 text-xs text-pretty text-muted-foreground">{l.limits}</p>
                   </div>
                 </li>
               );
@@ -610,18 +610,18 @@ export function GitHubAccessSection({ project, notify }: SectionProps) {
 
       <Group scope={youIn(project)} title="Your access to this project's repositories">
         {yours.length === 0 ? (
-          <p className="m-0 text-sm text-[var(--tx2)]">Your access is not added to any repository of this project yet.</p>
+          <p className="m-0 text-sm text-muted-foreground">Your access is not added to any repository of this project yet.</p>
         ) : (
           <ul className="m-0 flex list-none flex-col p-0">
             {yours.map((r) => (
-              <li key={r.name} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[var(--line)] py-2.5 first:pt-0 last:border-b-0 last:pb-0">
-                <span className="min-w-0 flex-1 font-mono text-sm break-all text-[var(--tx)]">{r.name}</span>
+              <li key={r.name} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border py-2.5 first:pt-0 last:border-b-0 last:pb-0">
+                <span className="min-w-0 flex-1 font-mono text-sm break-all text-foreground">{r.name}</span>
                 <span className={TAG}>{ACCESS_VIA[r.reachedBy?.via ?? "app"]}</span>
               </li>
             ))}
           </ul>
         )}
-        <p className="m-0 mt-3 text-xs text-[var(--tx2)]">
+        <p className="m-0 mt-3 text-xs text-muted-foreground">
           Your credentials and your own cap are in{" "}
           <a href="/settings?tab=github" className={LINK}>
             Your settings › GitHub
@@ -737,19 +737,19 @@ function TrackerForm({ project, notify }: SectionProps) {
         <Group title="Statuses" description={`The status in ${tool.name} that matches each column of the board.`}>
           <table className="w-full max-w-md border-collapse">
             <thead>
-              <tr className="border-b border-[var(--card-line)]">
-                <th scope="col" className="h-8 w-40 pr-3 text-left text-xs font-medium text-[var(--tx2)]">
+              <tr className="border-b border-border-card">
+                <th scope="col" className="h-8 w-40 pr-3 text-left text-xs font-medium text-muted-foreground">
                   On the board
                 </th>
-                <th scope="col" className="h-8 text-left text-xs font-medium text-[var(--tx2)]">
+                <th scope="col" className="h-8 text-left text-xs font-medium text-muted-foreground">
                   In {tool.name}
                 </th>
               </tr>
             </thead>
             <tbody>
               {FLOW_COLUMNS.map((c) => (
-                <tr key={c.id} className="border-b border-[var(--line)] last:border-b-0">
-                  <th scope="row" className="py-2 pr-3 text-left text-sm font-normal text-[var(--tx)]">
+                <tr key={c.id} className="border-b border-border last:border-b-0">
+                  <th scope="row" className="py-2 pr-3 text-left text-sm font-normal text-foreground">
                     {c.label}
                   </th>
                   <td className="py-2">
