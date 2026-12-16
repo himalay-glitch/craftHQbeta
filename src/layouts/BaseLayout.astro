@@ -3,21 +3,50 @@
 // Inter is self-hosted with its optical-size axis: at headline sizes the browser switches to the
 // display cut automatically (font-optical-sizing: auto), the closest open match to the tight
 // grotesque used on muse.ai.
-// The login is designed as a near-white page, so the site is light-only. The dark tokens in
-// globals.css are kept for reference but not applied.
+// Theme (DESIGN-SYSTEM.md §3.1, Dark mode): an inline script sets data-theme on <html> before the first paint, so the
+// page never flashes the wrong theme. The choice is "light", "dark" or "system", kept in localStorage under
+// crafthq.theme; `?theme=dark` (or light, or system) in the address sets it, for trying it out. Until every area is on
+// tokens, the default is light, so nobody lands in a half-dark app. A page whose art is made for white (the login's
+// Builder clip) passes lightOnly and stays light whatever was picked.
 import "@fontsource-variable/inter/opsz.css";
 import "@/styles/globals.css";
 
 interface Props {
   title?: string;
   description?: string;
+  /** Always light, whatever theme was picked: for pages whose art is rendered on white. */
+  lightOnly?: boolean;
 }
 
-const { title = "CraftHQ", description = "Your robot build team, shipping 10× faster." } = Astro.props;
+const { title = "CraftHQ", description = "Your robot build team, shipping 10× faster.", lightOnly = false } = Astro.props;
 ---
 
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-light-only={lightOnly ? "" : undefined}>
   <head>
+    <script is:inline>
+      {
+        const KEY = "crafthq.theme";
+        const root = document.documentElement;
+        const dark = window.matchMedia("(prefers-color-scheme: dark)");
+        const read = () => {
+          try {
+            const asked = new URLSearchParams(location.search).get("theme");
+            if (asked === "light" || asked === "dark" || asked === "system") localStorage.setItem(KEY, asked);
+            return localStorage.getItem(KEY) || "light";
+          } catch {
+            return "light";
+          }
+        };
+        const apply = () => {
+          const pick = read();
+          const on = !root.hasAttribute("data-light-only") && (pick === "dark" || (pick === "system" && dark.matches));
+          root.dataset.theme = on ? "dark" : "light";
+        };
+        apply();
+        // "system" follows the device while the page is open.
+        dark.addEventListener("change", apply);
+      }
+    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
