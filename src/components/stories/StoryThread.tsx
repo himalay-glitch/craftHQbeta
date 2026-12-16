@@ -23,7 +23,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import type { AskCard, AskRefusal, Author, FileRef, LiveState, RunPhase, Segment, ThreadEntry } from "@/types/stories";
-import { BTN_PRIMARY, BTN_SECONDARY, MENU_CONTENT, MENU_ITEM, TAP } from "./controls";
+import { BTN_PRIMARY, BTN_SECONDARY, CONTROL_RESET, MENU_CONTENT, MENU_ITEM, TAP } from "./controls";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { BotAvatar } from "@/components/ask/BotAvatar";
 import { AUTO_BY, type AutoChange, type AutoLine } from "./auto";
@@ -187,7 +187,7 @@ function SaveDecision({ text, mine, onSave }: { text: string; mine: boolean; onS
           align={mine ? "start" : "end"}
           sideOffset={6}
           collisionPadding={8}
-          className={`${chat.pop} z-(--z-popover) w-[min(340px,calc(100vw-16px))] rounded-lg bg-card p-4 shadow-floating outline-none`}
+          className={`${CONTROL_RESET} ${chat.pop} z-(--z-popover) w-[min(340px,calc(100vw-16px))] rounded-lg bg-card p-4 shadow-floating outline-none`}
         >
           <form
             onSubmit={(e) => {

@@ -1,3 +1,28 @@
+/* The control reset the app shell gives its page (AppLayout), for anything that renders outside it: popovers and
+   menus portalled into <body>, and pages without the shell. The site has no preflight (globals.css), so without this
+   a button shows the browser's grey border and system font. Base layer, so every utility class still wins. */
+@layer base {
+  .reset :where(button, input, textarea, select) {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+  .reset :where(button) {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-align: inherit;
+  }
+  .reset :where(input, textarea, select) {
+    background: none;
+    border: 0;
+  }
+  .reset :where(input, textarea)::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+}
 /* Menus open with a short fade and drop, and close with a quicker fade (DESIGN.md §3.7). */
 .menu[data-state="open"] {
   animation: menu-in var(--duration-instant) var(--ease-out);

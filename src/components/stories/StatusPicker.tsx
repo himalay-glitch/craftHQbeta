@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Activity, Clock, RotateCcw } from "lucide-react";
+import { Activity, CircleCheck, ClipboardList, Clock, Eye, GitPullRequest, Hammer, RotateCcw, type LucideIcon } from "lucide-react";
 import type { NeedKind, StoryStatus as Status } from "@/types/dashboard";
 import { BTN_PRIMARY, TAP } from "./controls";
 import { Tip } from "./Tip";
@@ -56,13 +56,16 @@ const EASE_OUT = [0.2, 0, 0, 1] as const;
 const EASE_IN = [0.4, 0, 1, 1] as const;
 
 export const OWNER: Record<Owner, { tile: string; ink: string; dot: string }> = {
-  // An agent at work is ink plus motion, never a colour (DESIGN.md §3.1, §7.12, decision 17).
+  // An agent at work is ink plus motion, never a colour (DESIGN-SYSTEM.md §3.1, §7.12, decision 17). What's drawn on a
+  // tint (the scene, the stages' track, the clock, a badge's icon) takes the tone's ink shade, not its mark: marks are
+  // for card and background, and on their tints amber-600 and green-600 measured 2.86:1 and 2.95:1 in light, under the
+  // 3:1 graphics need (WCAG 1.4.11); the inks reach 6.4:1 in light and are lighter still in dark (16 Dec).
   asker: { tile: "bg-field", ink: "text-foreground", dot: "bg-foreground" },
   builder: { tile: "bg-field", ink: "text-foreground", dot: "bg-foreground" },
   checker: { tile: "bg-field", ink: "text-foreground", dot: "bg-foreground" },
-  you: { tile: "bg-warning-tint", ink: "text-warning", dot: "bg-warning" },
+  you: { tile: "bg-warning-tint", ink: "text-warning-ink", dot: "bg-warning" },
   person: { tile: "bg-field", ink: "text-foreground", dot: "bg-foreground" },
-  success: { tile: "bg-success-tint", ink: "text-success", dot: "bg-success" },
+  success: { tile: "bg-success-tint", ink: "text-success-ink", dot: "bg-success" },
   danger: { tile: "bg-danger-tint", ink: "text-danger-ink", dot: "bg-danger-ink" },
   neutral: { tile: "bg-field", ink: "text-muted-foreground", dot: "bg-muted-foreground" },
 };
@@ -225,6 +228,9 @@ export function StatusPicker({ status, need, turn, todo, detail, robotRun, dot, 
   const cancelled = status === "cancelled";
   const suggestion = suggested ? moves.find((m) => m.move === suggested) : undefined;
   const stageName = cancelled ? "Cancelled" : COLUMNS[at]?.label;
+  // Where it is, in words, under the track: "Step 3 of 5 · Next: Pull request".
+  const nextStage = COLUMNS[at + 1]?.label;
+  const stepWords = `Step ${at + 1} of ${COLUMNS.length}${nextStage ? ` · Next: ${nextStage}` : ""}`;
 
   // Whose turn, in words.
   const tag =
@@ -289,8 +295,10 @@ export function StatusPicker({ status, need, turn, todo, detail, robotRun, dot, 
           show what exactly is going on). The stage in big type, who has it, what's under way, and the time the robots
           still need as plain words beside a clock (as a dark pill it "looks like a button"; Shubham, 30 Nov). Beside
           them a scene of it, as large as the box allows and the same distance from the edge as the words, so it sits
-          with them and not against the side. All of it in the colour of whoever has the story: the robot's hue while a
-          robot works, amber when it's your turn, green once merged, red when it stopped. */}
+          with them and not against the side. All of it in the colour of whose move it is: ink while an agent works,
+          amber when it's your turn, green once merged, red when it stopped (decision 17). Where the story is never rests
+          on that colour: the track under it shows each stage by its icon, and a line says the step and what's next
+          (Shubham, 16 Dec: "where am I", the same in light and dark). */}
       {/* Laid out as one block (Shubham, 1 Dec: the small line came first and wrapped, so the stage sat in the middle and
           the drawing looked hung up high): the stage first, top left, with what's happening right under it and no dot
           (the panel's colour already says whose turn it is); the drawing beside them, its top on the stage's line; the
@@ -334,7 +342,16 @@ export function StatusPicker({ status, need, turn, todo, detail, robotRun, dot, 
             )}
           </p>
         )}
-        <Progress at={at} cancelled={cancelled} fraction={fraction} className={`${look.ink} ${INK_FADE}`} />
+        <Progress at={at} cancelled={cancelled} fraction={fraction} hereTone={now.owner === "neutral" ? "text-foreground" : ""} className={`${look.ink} ${INK_FADE}`} />
+        {/* The same in words, for anyone the icons don't speak to (and for screen readers: the track is hidden from
+            them). It fades through like the stage's name when the story moves. Not for a cancelled story. */}
+        {!cancelled && (
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.p key={stepWords} className="m-0 mt-2 text-xs text-muted-foreground" initial={{ opacity: 0 }} animate={fadeIn} exit={fadeOut}>
+              {stepWords}
+            </motion.p>
+          </AnimatePresence>
+        )}
       </div>
 
       {/* A stalled run, started again in one click (20 Nov notes: "one-click Resume"). A new build from the story as it
@@ -444,24 +461,39 @@ export function StatusPicker({ status, need, turn, todo, detail, robotRun, dot, 
  * How far along the story is, as one strip of its five stages: the ones behind it filled, the one it's on in full (or
  * as far as the robots' estimate has got while they work), the ones ahead faint. Hairlines, with one small dot where the
  * story is (Shubham, 30 Nov: the 6 px bars "look very bulky"): the same weight as the lines in the scene beside it. In
- * the panel's colour; each stage names itself on hover (its row is taller than its line, so it's easy to point at).
- * Drawn only: the list of stages for screen readers is beside it.
+ * the panel's colour; each stage names itself on hover.
+ *
+ * Above each part, its stage's icon (Shubham, 16 Dec: "where am I", and how it looks in dark), so where the story is
+ * reads by shape and place, not by colour (WCAG 1.4.1): the one it's on in the panel's colour with a heavier line, the
+ * ones done muted, the ones ahead faint. The same lucide shapes as StageIcon. Drawn only: the step in words is under it.
+ * `hereTone`: the stage it's on when the panel's own colour is the muted grey of a neutral box (not planned, done
+ * without a merge), which would match the stages done: ink instead, so where the story is always stands out.
  */
-function Progress({ at, cancelled, fraction, className }: { at: number; cancelled: boolean; fraction?: number; className: string }) {
+const STAGE_ICON: Record<ColumnKey, LucideIcon> = { planning: ClipboardList, building: Hammer, review: Eye, pr: GitPullRequest, done: CircleCheck };
+
+function Progress({ at, cancelled, fraction, hereTone, className }: { at: number; cancelled: boolean; fraction?: number; hereTone: string; className: string }) {
+  const last = COLUMNS.length - 1;
   return (
-    <span aria-hidden="true" className={`mt-3 -mb-1 flex gap-1 ${className}`}>
+    <span aria-hidden="true" className={`mt-3 flex gap-1 ${className}`}>
       {COLUMNS.map((c, i) => {
         const fill = cancelled ? 0 : i < at ? 1 : i === at ? (fraction ?? 1) : 0;
+        const here = !cancelled && i === at;
+        const Icon = STAGE_ICON[c.key];
         return (
           <Tip key={c.key} label={c.label}>
-            <span className="relative flex h-3 flex-1 items-center">
+            <span className="flex flex-1 flex-col items-center gap-1.5">
+              <Icon
+                size={16}
+                strokeWidth={here ? 2.25 : 1.75}
+                className={`flex-none transition-colors duration-(--duration-highlight) ease-in-out motion-reduce:transition-none ${here ? hereTone : !cancelled && i < at ? "text-muted-foreground" : "text-faint"}`}
+              />
               <span className="relative h-0.5 w-full rounded-full bg-current/20">
                 {/* Moved and stretched with transforms, so the line and its dot glide (DESIGN.md §3.7). */}
                 <span
                   className={`absolute inset-0 origin-left rounded-full bg-current transition-[transform,opacity] duration-(--duration-highlight) ease-out motion-reduce:transition-none ${i < at ? "opacity-55" : ""}`}
                   style={{ transform: `scaleX(${fill})` }}
                 />
-                {!cancelled && i === at && (
+                {here && i < last && (
                   <span className="absolute inset-0 transition-transform duration-(--duration-highlight) ease-out motion-reduce:transition-none" style={{ transform: `translateX(${fill * 100}%)` }}>
                     <span className="absolute top-1/2 left-0 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current" />
                   </span>

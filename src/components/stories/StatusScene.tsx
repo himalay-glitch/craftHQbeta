@@ -36,9 +36,14 @@ export type SceneKey =
 
 const EASE = [0.2, 0, 0, 1] as const;
 const LINE = { fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round" } as const;
-/** A sheet, a window or a phone: white, with a hairline of the scene's colour. */
-const PANEL = { fill: "white", stroke: "currentColor", strokeOpacity: 0.28, strokeWidth: 1.5 } as const;
-const WHITE_TICK = { fill: "none", stroke: "white", strokeLinecap: "round", strokeLinejoin: "round" } as const;
+/** The paper: every sheet, window, phone, pen, pointer, bubble and seal is the card's own colour, white in light and the
+ *  card's night grey in dark, so a scene follows the theme and never glares (DESIGN-SYSTEM.md §3.1, Dark mode). */
+const PAPER = "var(--card)";
+/** A sheet, a window or a phone: paper, with a hairline of the scene's colour. */
+const PANEL = { fill: PAPER, stroke: "currentColor", strokeOpacity: 0.28, strokeWidth: 1.5 } as const;
+/** A tick on a filled seal, in the paper's colour, as if cut out of it: white on a dark seal in light, dark on a light
+ *  seal in dark. */
+const TICK = { fill: "none", stroke: PAPER, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 /** A stroke. With `k`, the stylesheet's keyframes of that name draw it (the path is measured as 1 long). */
 function Stroke({ d, k, w = 3.5, o = 0.5 }: { d: string; k?: string; w?: number; o?: number }) {
@@ -142,11 +147,11 @@ function Screens() {
       <g className={css.screensMarks}>
         <g className={css.screensTickA}>
           <circle cx="73" cy="15" r="7.5" fill="currentColor" />
-          <path {...WHITE_TICK} d="M69.6 15l2.4 2.4 4.6-4.9" strokeWidth={1.9} />
+          <path {...TICK} d="M69.6 15l2.4 2.4 4.6-4.9" strokeWidth={1.9} />
         </g>
         <g className={css.screensTickB}>
           <circle cx="111" cy="11" r="7.5" fill="currentColor" />
-          <path {...WHITE_TICK} d="M107.6 11l2.4 2.4 4.6-4.9" strokeWidth={1.9} />
+          <path {...TICK} d="M107.6 11l2.4 2.4 4.6-4.9" strokeWidth={1.9} />
         </g>
       </g>
     </>
@@ -186,7 +191,7 @@ function Scene({ scene }: { scene: SceneKey }) {
           </g>
           {/* The pencil, its tip on the end of the line it's writing. */}
           <g className={css.writingPen}>
-            <path d="M0 0l1.1-3.9 7.4-7.4a1.9 1.9 0 0 1 2.7 0l.1.1a1.9 1.9 0 0 1 0 2.7l-7.4 7.4z" fill="white" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" />
+            <path d="M0 0l1.1-3.9 7.4-7.4a1.9 1.9 0 0 1 2.7 0l.1.1a1.9 1.9 0 0 1 0 2.7l-7.4 7.4z" fill={PAPER} stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" />
             <path {...LINE} d="M1.1-3.9l2.8 2.8" strokeWidth={1.2} />
           </g>
         </>
@@ -203,7 +208,7 @@ function Scene({ scene }: { scene: SceneKey }) {
           <g className={css.askBubble}>
             <path
               d="M79 22H95A9 9 0 0 1 104 31V41A9 9 0 0 1 95 50H79A9 9 0 0 1 70 41L62 45 70 36V31A9 9 0 0 1 79 22Z"
-              fill="white"
+              fill={PAPER}
               stroke="currentColor"
               strokeWidth={2}
               strokeLinejoin="round"
@@ -226,7 +231,7 @@ function Scene({ scene }: { scene: SceneKey }) {
           <circle className={css.planRing} cx="84" cy="64" r="13" fill="none" stroke="currentColor" strokeWidth={1.5} />
           <g className={css.planSeal}>
             <circle cx="84" cy="64" r="13" fill="currentColor" />
-            <path className={css.planTick} pathLength={1} {...WHITE_TICK} d="M78.5 64l3.8 3.8 7.4-7.8" strokeWidth={2.4} />
+            <path className={css.planTick} pathLength={1} {...TICK} d="M78.5 64l3.8 3.8 7.4-7.8" strokeWidth={2.4} />
           </g>
         </>
       );
@@ -239,7 +244,7 @@ function Scene({ scene }: { scene: SceneKey }) {
           <rect className={css.queueGhost0} x="6" y="28" width="16" height="32" rx="5" {...PANEL} strokeOpacity={0.16} />
           <rect className={css.queueGhost1} x="27" y="26" width="18" height="36" rx="6" {...PANEL} strokeOpacity={0.2} />
           <g className={css.queueBench}>
-            <rect x="86" y="22" width="28" height="42" rx="7" fill="white" fillOpacity={0.5} stroke="currentColor" strokeOpacity={0.5} strokeWidth={1.5} strokeDasharray="3 4" />
+            <rect x="86" y="22" width="28" height="42" rx="7" fill={PAPER} fillOpacity={0.5} stroke="currentColor" strokeOpacity={0.5} strokeWidth={1.5} strokeDasharray="3 4" />
             {/* A hammer: Builder's. */}
             <path {...LINE} d="M94 53l8.5-8.5" strokeWidth={2.4} />
             <path {...LINE} d="M98.5 40.5l8 8" strokeWidth={4.6} />
@@ -292,7 +297,7 @@ function Scene({ scene }: { scene: SceneKey }) {
           <path {...LINE} d="M24 19h20" strokeWidth={4.5} strokeOpacity={0.9} />
           {[33, 47, 61].map((y, i) => (
             <g key={y}>
-              <rect x="24" y={y - 6} width="12" height="12" rx="3.5" fill="white" stroke="currentColor" strokeOpacity={0.45} strokeWidth={1.5} />
+              <rect x="24" y={y - 6} width="12" height="12" rx="3.5" fill={PAPER} stroke="currentColor" strokeOpacity={0.45} strokeWidth={1.5} />
               <path {...LINE} d={`M43 ${y}h${[32, 24, 28][i]}`} strokeWidth={3.5} strokeOpacity={0.4} />
             </g>
           ))}
@@ -300,16 +305,16 @@ function Scene({ scene }: { scene: SceneKey }) {
             {[33, 47, 61].map((y, i) => (
               <g key={y}>
                 <rect className={css[`verifyBox${i}`]} x="24" y={y - 6} width="12" height="12" rx="3.5" fill="currentColor" />
-                <path className={css[`verifyTick${i}`]} pathLength={1} {...WHITE_TICK} d={`M27 ${y}l2.2 2.2 4.4-4.6`} strokeWidth={1.8} />
+                <path className={css[`verifyTick${i}`]} pathLength={1} {...TICK} d={`M27 ${y}l2.2 2.2 4.4-4.6`} strokeWidth={1.8} />
               </g>
             ))}
             <g className={css.verifySeal}>
               <circle cx="92" cy="14" r="10" fill="currentColor" />
-              <path className={css.verifySealTick} pathLength={1} {...WHITE_TICK} d="M87.6 14l3.1 3.1 5.9-6.3" strokeWidth={2.1} />
+              <path className={css.verifySealTick} pathLength={1} {...TICK} d="M87.6 14l3.1 3.1 5.9-6.3" strokeWidth={2.1} />
             </g>
           </g>
           <g className={css.verifyGlass}>
-            <circle r="8.5" fill="white" fillOpacity={0.6} stroke="currentColor" strokeWidth={2} />
+            <circle r="8.5" fill={PAPER} fillOpacity={0.6} stroke="currentColor" strokeWidth={2} />
             <path {...LINE} d="M6.2 6.2l5.3 5.3" strokeWidth={3} />
           </g>
         </>
@@ -328,7 +333,7 @@ function Scene({ scene }: { scene: SceneKey }) {
           <path {...LINE} d="M58 34h30M58 42h22" strokeWidth={3.5} strokeOpacity={0.35} />
           <rect className={css.tryButton} x="58" y="51" width="30" height="11" rx="5.5" fill="currentColor" fillOpacity={0.85} />
           <circle className={css.tryRipple} cx="76" cy="58" r="7" fill="none" stroke="currentColor" strokeWidth={1.5} />
-          <path className={css.tryPointer} d="M76 58l0 14 4-4 3.4 6.4 2.6-1.4-3.4-6.2 5.6-.6z" fill="white" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round" />
+          <path className={css.tryPointer} d="M76 58l0 14 4-4 3.4 6.4 2.6-1.4-3.4-6.2 5.6-.6z" fill={PAPER} stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round" />
         </>
       );
 
@@ -350,13 +355,13 @@ function Scene({ scene }: { scene: SceneKey }) {
           {[40, 51].map((y, i) => (
             <g key={y}>
               <circle className={css[`prCheck${i}`]} cx="17" cy={y} r="3.8" fill="currentColor" />
-              <path className={css[`prTick${i}`]} pathLength={1} {...WHITE_TICK} d={`M15.1 ${y}l1.4 1.4 2.9-3`} strokeWidth={1.6} />
+              <path className={css[`prTick${i}`]} pathLength={1} {...TICK} d={`M15.1 ${y}l1.4 1.4 2.9-3`} strokeWidth={1.6} />
             </g>
           ))}
           <rect className={css.prButton} x="15" y="59" width="32" height="10" rx="5" fill="currentColor" fillOpacity={0.85} />
           <path className={css.prLink} {...LINE} d="M51 64h14c9 0 15-2.6 21-6.6" strokeWidth={1.6} strokeOpacity={0.45} strokeDasharray="2.5 3.5" />
           <g className={css.prPerson}>
-            <circle cx="103" cy="52" r="11" fill="white" stroke="currentColor" strokeOpacity={0.5} strokeWidth={1.5} />
+            <circle cx="103" cy="52" r="11" fill={PAPER} stroke="currentColor" strokeOpacity={0.5} strokeWidth={1.5} />
             <circle cx="103" cy="48.5" r="3.8" fill="currentColor" fillOpacity={0.55} />
             <path d="M96.1 60.6c1.4-3.9 4-6 6.9-6s5.5 2.1 6.9 6a11 11 0 0 1-13.8 0z" fill="currentColor" fillOpacity={0.55} />
           </g>
@@ -376,12 +381,12 @@ function Scene({ scene }: { scene: SceneKey }) {
           <Stroke k="mergeMain" d="M10 60h100" w={2.2} o={0.35} />
           <Stroke k="mergeBranch" d="M26 60c0-15 8-27 22-27h20c14 0 22 12 22 27" w={2.2} o={1} />
           <circle cx="26" cy="60" r="4" fill="currentColor" />
-          <circle className={css.mergeC0} cx="50" cy="33" r="4" fill="white" stroke="currentColor" strokeWidth={2} />
-          <circle className={css.mergeC1} cx="68" cy="33" r="4" fill="white" stroke="currentColor" strokeWidth={2} />
+          <circle className={css.mergeC0} cx="50" cy="33" r="4" fill={PAPER} stroke="currentColor" strokeWidth={2} />
+          <circle className={css.mergeC1} cx="68" cy="33" r="4" fill={PAPER} stroke="currentColor" strokeWidth={2} />
           <circle className={css.mergePulse} cx="90" cy="60" r="11" fill="none" stroke="currentColor" strokeWidth={1.5} />
           <g className={css.mergeTarget}>
             <circle cx="90" cy="60" r="11" fill="currentColor" />
-            <path className={css.mergeTick} pathLength={1} {...WHITE_TICK} d="M85 60l3.4 3.4 6.6-7" strokeWidth={2.2} />
+            <path className={css.mergeTick} pathLength={1} {...TICK} d="M85 60l3.4 3.4 6.6-7" strokeWidth={2.2} />
           </g>
         </>
       );
@@ -391,7 +396,7 @@ function Scene({ scene }: { scene: SceneKey }) {
       return (
         <>
           <circle className={css.doneRipple} cx="60" cy="42" r="26" fill="none" stroke="currentColor" strokeWidth={1.5} />
-          <circle cx="60" cy="42" r="26" fill="white" />
+          <circle cx="60" cy="42" r="26" fill={PAPER} />
           <circle className={css.doneRing} pathLength={1} cx="60" cy="42" r="26" fill="none" stroke="currentColor" strokeOpacity={0.35} strokeWidth={1.8} strokeLinecap="round" transform="rotate(-90 60 42)" />
           <Stroke k="doneTick" d="M48 42l8 8 16-17" w={3.2} o={1} />
         </>
@@ -401,7 +406,7 @@ function Scene({ scene }: { scene: SceneKey }) {
     case "stuck":
       return (
         <g className={css.stuckShake}>
-          <path className={css.stuckSign} d="M60 14L88 66H32z" fill="white" stroke="currentColor" strokeWidth={2.2} strokeLinejoin="round" />
+          <path className={css.stuckSign} d="M60 14L88 66H32z" fill={PAPER} stroke="currentColor" strokeWidth={2.2} strokeLinejoin="round" />
           <Stroke k="stuckBar" d="M60 33v15" w={3} o={1} />
           <circle className={css.stuckDot} cx="60" cy="56" r="2" fill="currentColor" />
         </g>
@@ -411,7 +416,7 @@ function Scene({ scene }: { scene: SceneKey }) {
     case "cancelled":
       return (
         <>
-          <circle cx="60" cy="42" r="24" fill="white" />
+          <circle cx="60" cy="42" r="24" fill={PAPER} />
           <circle className={css.cancelRing} pathLength={1} cx="60" cy="42" r="24" fill="none" stroke="currentColor" strokeOpacity={0.45} strokeWidth={2} strokeLinecap="round" transform="rotate(-90 60 42)" />
           <Stroke k="cancelSlash" d="M43 59l34-34" w={2} o={0.45} />
         </>

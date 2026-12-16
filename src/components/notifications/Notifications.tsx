@@ -3,7 +3,7 @@ import { Popover } from "radix-ui";
 import { Bell } from "lucide-react";
 import { BotAvatar } from "@/components/ask/BotAvatar";
 import { TEAM } from "@/components/ask/team";
-import { ICON_BTN, TAP_AREA } from "@/components/stories/controls";
+import { CONTROL_RESET, ICON_BTN, TAP_AREA } from "@/components/stories/controls";
 import { storyRef } from "@/components/dashboard/format";
 import { PersonAvatar } from "@/components/dashboard/PersonAvatar";
 import { Tip } from "@/components/stories/Tip";
@@ -110,7 +110,7 @@ export function Notifications() {
           sideOffset={8}
           collisionPadding={8}
           aria-label="Notifications"
-          className={`z-(--z-popover) flex max-h-[min(600px,calc(100dvh-var(--bar-h)-24px))] w-[min(420px,calc(100vw-16px))] flex-col overflow-hidden rounded-card bg-card shadow-floating outline-none`}
+          className={`${CONTROL_RESET} z-(--z-popover) flex max-h-[min(600px,calc(100dvh-var(--bar-h)-24px))] w-[min(420px,calc(100vw-16px))] flex-col overflow-hidden rounded-card bg-card shadow-floating outline-none`}
         >
           <div className="flex h-12 flex-none items-center gap-2 pr-3 pl-5">
             <h2 className="m-0 flex-1 text-body leading-5 font-semibold text-foreground">Notifications</h2>
