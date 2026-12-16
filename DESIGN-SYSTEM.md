@@ -330,7 +330,59 @@ Rules:
 
 #### Dark mode
 
-Dark mode isn't designed yet. The app is light-only (`data-theme="light"`). The dark block in `globals.css` is a leftover from the old site, not a theme: don't use it, and don't add `dark:` classes. When dark mode is designed, every semantic token gets a dark value as one set (the primitives stay), and the chart colours are validated again.
+Dark mode is the same tokens with a second value. `html[data-theme="dark"]` in `globals.css` overrides only the semantic tokens that change; light (`:root`) is the base, so anything that's the same in both, such as the Claude button and the chart colours, is written once. Components never change for it: no `dark:` classes, no theme checks in code. Anything a component types by hand (a hex, `bg-white`, a black shadow) stays light, which is why the token check (§12) comes first.
+
+**Principles** (from the research behind the plan: Linear, Vercel Geist, Radix, Apple, Material, GitHub Primer, Atlassian, Slack and Figma):
+
+- **Near-black, never black.** The darkest grey is `#0e0f11`; pure black glows and smears light text.
+- **Higher is lighter.** The wash, then the canvas, then cards and sheets, then menus each step up a little in lightness.
+- **Rings, not shadows.** Shadows don't show on dark. Every edge is a white ring at 8 to 16%, which also keeps v0.4's "no drop shadows" in both themes.
+- **Off-white text in three tiers,** checked with WCAG and with APCA, which judges light-on-dark text more truthfully. Secondary text reaches APCA Lc 60.
+- **Hues move to their lighter steps** for text and marks. The primary fill stays blue-500, so white text on it keeps 4.55:1.
+- **State layers stay translucent** (white instead of black), so one value works on every surface.
+
+**Night greys**, the only new primitives (`--night-*`, numbered like the neutrals: higher is darker):
+
+| Step | 950 | 900 | 850 | 800 | 750 | 400 | 300 | 50 |
+|---|---|---|---|---|---|---|---|---|
+| Value | `#0e0f11` | `#121316` | `#18191c` | `#1f2024` | `#26272b` | `#868990` | `#b0b3ba` | `#ecedef` |
+
+**Dark values.** Contrast is on a card (`#18191c`); on the canvas it's slightly higher, on a menu slightly lower.
+
+| Token | Light | Dark | Dark contrast |
+|---|---|---|---|
+| `--wash-base` | `#f0f0f3` | night-950 | the darkest layer |
+| `--bg` | neutral-25 | night-900 | |
+| `--card` | white | night-850 | |
+| `--overlay` (*new*, `bg-overlay`) | white | night-800 | menus, popovers, modals: one step above a card |
+| `--inverse` / `--on-inverse` | neutral-900 / white | night-750 / night-50 | 12.7:1. Tooltips and toasts stay a dark surface, so code cards keep their green and red |
+| `--text` | neutral-900 | night-50 | 15.0:1 |
+| `--muted` | neutral-700 | night-300 | 8.4:1, APCA Lc 60 |
+| `--faint` | neutral-600 | night-400 | 5.0:1, still never for text people need to read |
+| `--link` (*new*, `text-primary-strong`) | blue-600 | blue-300 | 9.4:1. Blue text no longer shares the primary hover's token |
+| `--border`, `--border-card`, `--border-strong` | as above | white 8%, 10%, 18% | |
+| `--border-control` / hover | neutral-400 / 500 | white 20% / 30% | |
+| `--ring` / `--ring-drag` (*new*, in the shadow tokens) | black 8% / 12% | white 10% / 16% | |
+| `--hover`, `--pressed`, `--field-bg`, `--field-bg-hover` | black 4%, 7%, 5%, 7% | white 5%, 8%, 6%, 9% | |
+| `--field-bg-focus` | white | night-900 | |
+| `--selected` / hover | blue-500 8% / 12% | blue-400 16% / 22% | |
+| `--focus` / `--focus-ring` | blue-500 / 16% | blue-400 / 28% | 6.0:1 |
+| `--scrim` | `rgb(17 17 18 / 0.32)` | black 60% | |
+| `--cta`, hover, active | blue-500, 600, 700 | the same | white on it 4.55:1 |
+| Positive: mark, ink, tint | green-600, 800, 600 at 10% | green-500, 300, 500 at 15% | ink 9.7:1, mark 6.0:1 on the tint |
+| Attention: mark, ink, tint | amber-600, 800, 600 at 10% | amber-400, 300, 500 at 15% | ink 9.3:1, mark 8.0:1 |
+| Negative: ink (and mark), tint | red-700, 700 at 8% | red-300, 500 at 16% | 7.8:1 |
+| Agent tints | each agent's tint | the coat at 18% in night-850 | the coats stay |
+| The wash, Manual | `#f2f2f4`, `#ececef` | night-900, night-950 | a barely lighter top left |
+| The wash, Auto | `#e9eefa`, `#fbe3d6` | the Auto light's blue at 10%, orange at 8%, in night-950 | |
+
+**Choosing it.** An inline script in `BaseLayout.astro` sets `data-theme` on `<html>` before the first paint, so no page flashes the wrong theme. The choice is "light", "dark" or "system" in `localStorage` (`crafthq.theme`); `?theme=dark`, `light` or `system` in the address sets it. "System" follows the device live. Until every area passes the token check, the default is light, so nobody lands in a half-dark app; then it becomes "system", with Light, Dark and System in the account menu.
+
+**Art.** Pages whose art is rendered on white pass `lightOnly` to `BaseLayout` and stay light whatever was picked: today the login (its Builder clip is blended with `darken`). The agents' stills and loops are rendered on white and blended with `multiply`, which turns them dark on a dark page. Until they're re-rendered with transparent backgrounds and a soft rim light (WebP and WebM with alpha), an agent in dark sits on its own tint (`bg-agent-*-tint`), where `multiply` still works. People's own screenshots and previews are never filtered; they get a hairline frame.
+
+**Still to do:** the chart colours are validated on dark before any chart ships; the PM's glow gets its dark version (its own warm amber, blended with `screen` so it adds light) when Ask PM moves to tokens.
+
+**In plain words:** "Dark mode is the same app at night: the same colours mean the same things, the layers are told apart by light instead of shadow, and nothing glares."
 
 **In plain words:** "We use colour sparingly, so when something is coloured it means something: blue is for things you can click, amber means it's your turn, red means something's stuck and green means it's done."
 
@@ -1604,7 +1656,7 @@ From the phase 1 design-system audit (16 Dec 2026), which scanned the 203 code f
 | `dashboard/FilterPill` | 28 to 30 px tall on phones (the stories page uses it for Owner) | 44 px on touch screens (§3.3) | himalay-glitch |
 | `dashboard/Tip`, `TOOLTIP`, `SKELETON` | sizes, radius, colour and layer typed by hand (`max-w-[260px]`, `rounded-[6px]`, `bg-[var(--ink)]`, `z-50`); `Tip` needs a provider above it | §7.8; token-only versions are in `stories/Tip.tsx` and `stories/controls.ts` on the demo, ready to move to `ui/` | himalay-glitch |
 | `src/components/ui/` | doesn't exist yet: `Tip` and the button, menu, tooltip and skeleton classes live in `stories/` on the demo, built from tokens only | move them to `ui/` in one shared PR once radix-ui (PR #8) is on main (§15, decision 5) | shared |
-| `globals.css` | the dark block and `--radius` leftovers; `.rebus-chip` uses a hex | retire them when dark mode or the login is next touched | shared |
+| `globals.css` | the `--radius` leftover; `.rebus-chip` uses a hex (the old dark block is now the dark theme, §3.1) | retire them when the login is next touched | shared |
 | `LoginForm.tsx` | two error messages start lowercase (`sign-in failed`, and `network error`, which also uses an em dash) | use sentence case and no em dash (§9) | login owner |
 | `LoginForm.tsx` | arbitrary sizes (`h-[54px]`, `rounded-[20px]`, `text-[16px]`) | allowed on a brand surface; move them to tokens when the file is next touched | login owner |
 | `LoginForm.tsx` | while either field is empty, the "Sign in" button is faded (white text on pale blue, 1.63:1), but it's still clickable; §11 needs 4.5:1 | keep it full blue all the time (4.55:1), or use dark text in the faded state | login owner |
@@ -1627,7 +1679,7 @@ Agreed on 19 Nov 2026, in the review of the pull request that added this documen
 | 6 | Ticket stages and statuses | the list in §7.12 of v0.3. *Superseded by 17.* | list, board, statuses |
 | 7 | List density | 36 px rows, with a 32 px compact option later | lists, tables |
 | 8 | Celebrations | on, at milestones only, and can be turned off | §8.6 |
-| 9 | Dark mode | after v1, designed as a full set | none |
+| 9 | Dark mode | designed as a full set (§3.1, Dark mode): night greys, one dark value per semantic token, light by default until every area passes the token check | none |
 | 10 | Spelling in the UI | US English | copy |
 | 11 | Who owns the app shell (the top bar, the rail and the signed-in layout) | **himalay-glitch**: `src/layouts/AppLayout.astro` and `src/components/shell/` (see `CLAUDE.md`) | the shell |
 
