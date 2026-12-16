@@ -5,6 +5,10 @@ import { BotAvatar } from "./BotAvatar";
 import { TEAM, TEAM_ORDER } from "./team";
 import styles from "./ask.module.css";
 
+// The agents are hidden for now (Himalay, 16 Dec): you talk to the PM, and it brings in the others. So no Team tab and
+// no agent faces on past chats. Set to true to show them again.
+const SHOW_TEAM = false;
+
 /** "now", "4m", "1h 5m": how long a bot has been at it. */
 function since(ms: number) {
   const m = Math.floor(ms / 60000);
@@ -13,7 +17,7 @@ function since(ms: number) {
 }
 
 /** "just now", "12m ago", "3h ago", "Yesterday", "3 days ago": when a chat was last touched. */
-function ago(ms: number) {
+export function ago(ms: number) {
   const m = Math.floor(ms / 60000);
   if (m < 1) return "just now";
   if (m < 60) return `${m}m ago`;
@@ -23,7 +27,7 @@ function ago(ms: number) {
 }
 
 /** The last thing a bot said in a chat, for the line under its title. */
-function lastLine(messages: ChatMessage[]) {
+export function lastLine(messages: ChatMessage[]) {
   for (let i = messages.length - 1; i >= 0; i--) {
     const m = messages[i];
     if (m.from === "me") continue;
@@ -43,7 +47,7 @@ function botsIn(messages: ChatMessage[]): BotId[] {
 export type ListedChat = SavedChat & { agoMinutes?: number };
 
 /** When a chat was last touched: stored chats carry a time, the examples an age. */
-const touched = (c: ListedChat, now: number) => c.updatedAt || now - (c.agoMinutes ?? 0) * 60000;
+export const touched = (c: ListedChat, now: number) => c.updatedAt || now - (c.agoMinutes ?? 0) * 60000;
 
 /** "Today", "Yesterday" or "Earlier", by the calendar. */
 function dayGroup(t: number, now: number) {
@@ -100,25 +104,27 @@ export function AskPanel({
   const TAB = "h-8 flex-1 rounded-full px-3 text-[13px] leading-[18px] font-medium transition-colors duration-[120ms]";
   return (
     <aside
-      aria-label="Chats and agents"
+      aria-label={SHOW_TEAM ? "Chats and agents" : "Chats"}
       className="hidden w-[300px] flex-none flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_rgb(0_0_0/0.05)] ring-1 ring-black/[0.04] lg:flex"
     >
       <div className="px-4 pt-4">
-        <div role="tablist" aria-label="Show" className="flex rounded-full bg-[#F4F4F5] p-1">
-          {(["chats", "bots"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              role="tab"
-              aria-selected={tab === t}
-              onClick={() => setTab(t)}
-              className={`${TAB} ${tab === t ? "bg-white text-[var(--tx)] shadow-[0_1px_2px_rgb(0_0_0/0.08)]" : "text-[var(--tx2)] hover:text-[var(--tx)]"}`}
-            >
-              {t === "chats" ? "Chats" : "Agents"}
-            </button>
-          ))}
-        </div>
-        <label className="mt-3 flex h-9 items-center gap-2 rounded-full border border-[var(--card-line)] px-3 transition-colors focus-within:border-[var(--ctl)]">
+        {SHOW_TEAM && (
+          <div role="tablist" aria-label="Show" className="mb-3 flex rounded-full bg-[#F4F4F5] p-1">
+            {(["chats", "bots"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                aria-selected={tab === t}
+                onClick={() => setTab(t)}
+                className={`${TAB} ${tab === t ? "bg-white text-[var(--tx)] shadow-[0_1px_2px_rgb(0_0_0/0.08)]" : "text-[var(--tx2)] hover:text-[var(--tx)]"}`}
+              >
+                {t === "chats" ? "Chats" : "Agents"}
+              </button>
+            ))}
+          </div>
+        )}
+        <label className="flex h-9 items-center gap-2 rounded-full border border-[var(--card-line)] px-3 transition-colors focus-within:border-[var(--ctl)]">
           <Search aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none text-[var(--tx2)]" />
           <span className="sr-only">{tab === "chats" ? "Search chats" : "Search the agents"}</span>
           <input
@@ -155,12 +161,15 @@ export function AskPanel({
                     <span className="block truncate pr-6 text-[14px] leading-5 font-medium text-[var(--tx)]">{c.title}</span>
                     <span className="mt-0.5 block truncate text-[12px] leading-4 text-[var(--tx2)]">{lastLine(c.messages)}</span>
                     <span className="mt-2 flex items-center justify-between">
-                      <span className="flex -space-x-1.5">
-                        {bots.map((id) => (
-                          <BotAvatar key={id} id={id} size={22} className="ring-2 ring-white" />
-                        ))}
-                      </span>
-                      <span className="text-[11px] leading-4 text-[var(--tx2)] tabular-nums">{now === null ? "" : ago(now - t)}</span>
+                      {/* The bots it brought in. Hidden with the agents for now. */}
+                      {SHOW_TEAM && (
+                        <span className="flex -space-x-1.5">
+                          {bots.map((id) => (
+                            <BotAvatar key={id} id={id} size={22} className="ring-2 ring-white" />
+                          ))}
+                        </span>
+                      )}
+                      <span className="ml-auto text-[11px] leading-4 text-[var(--tx2)] tabular-nums">{now === null ? "" : ago(now - t)}</span>
                     </span>
                   </button>
                   <button

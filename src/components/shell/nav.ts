@@ -1,4 +1,4 @@
-import { BookOpen, LayoutDashboard, ListTodo, MessageCircle, PanelsTopLeft, Settings, type LucideIcon } from "lucide-react";
+import { BookOpen, ListTodo, MessageCircle, PanelsTopLeft, Settings, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -8,11 +8,11 @@ export interface NavItem {
   foot?: boolean;
 }
 
-// Ask PM first: the one place to ask what's happening. Then the prototype's links; Feature pages and Docs
-// lead nowhere yet. The bots follow in the sidebar itself (Sidebar.tsx).
+// Chats first: the PM chat, the one place to ask what's happening. It's the dashboard since 16 Dec (Himalay), so it
+// lives at /dashboard, where sign-in lands, and there's no separate Dashboard link. Then the prototype's links;
+// Feature pages and Docs lead nowhere yet. The bots follow in the sidebar itself (Sidebar.tsx), hidden for now.
 export const NAV: NavItem[] = [
-  { href: "/ask", label: "Ask PM", icon: MessageCircle },
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Chats", icon: MessageCircle },
   { href: "/stories", label: "Stories", icon: ListTodo },
   { href: "/pages", label: "Feature pages", icon: PanelsTopLeft },
   { href: "/docs", label: "Docs", icon: BookOpen },

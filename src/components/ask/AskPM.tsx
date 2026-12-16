@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowDown, History, SquarePen } from "lucide-react";
-import { DropdownMenu } from "radix-ui";
-import { MENU_CONTENT, MENU_ITEM } from "@/components/dashboard/classes";
+import { ArrowDown, CircleAlert, CircleX, GitMerge, GitPullRequest, Hammer, ListChecks, PenTool, SquarePen, type LucideIcon } from "lucide-react";
 import type { Activity, AskData, BotId, ChatMessage, Turn } from "@/types/ask";
 import { AskPanel, type ListedChat } from "./AskPanel";
+import { ChatsMenu } from "./ChatsMenu";
 import type { BlockActions } from "./Blocks";
 import { answerAs, pickDesign, understands } from "./brain";
 import { BotWelcome } from "./BotWelcome";
@@ -38,13 +37,24 @@ function startingActivity(t: number): Record<BotId, Activity> {
   };
 }
 
-// The welcome's three cards, each fronted by the bot who takes it (the reference's 3D icons).
-const STARTERS: { bot: BotId; title: string; text: string; ask: string }[] = [
-  { bot: "pm", title: "What’s happening?", text: "A quick read on every story, and what needs you", ask: "What’s happening right now?" },
-  { bot: "designer", title: "Design a screen", text: "Three directions to pick from, in minutes", ask: "Design a settings page" },
-  { bot: "developer", title: "Build something", text: "Turn an idea into a story and get it started", ask: "Build check-in reminders" },
+// The welcome's three cards. Kept calm: no lists or labels here; the work itself happens behind the PM. Each had the
+// face of the agent the PM gives it to; the agents are hidden for now (Himalay, 16 Dec), so each has an icon instead,
+// and the PM is the only face on the page.
+const STARTERS: { icon: LucideIcon; title: string; text: string; ask: string }[] = [
+  { icon: ListChecks, title: "What’s happening?", text: "A quick read on every story, and what needs you", ask: "What’s happening right now?" },
+  { icon: PenTool, title: "Design a screen", text: "Three directions to pick from, in minutes", ask: "Design a settings page" },
+  { icon: Hammer, title: "Build something", text: "Turn an idea into a story and get it started", ask: "Build check-in reminders" },
 ];
-const MORE = ["What merged this week?", "What’s stuck, and why?", "Who’s on the team?"];
+
+// Under the cards, where three questions were: where things stand, as small counts (Himalay, 16 Dec). Each is still a
+// question: clicking one asks the PM about it. The icon takes its status tone's mark (DESIGN.md §3.1, §7.12); "need
+// you" is the person's own queue, not a status. A count of 0 isn't shown.
+const COUNTS: { icon: LucideIcon; mark: string; label: string; ask: string; count: (d: AskData) => number }[] = [
+  { icon: CircleAlert, mark: "text-warning", label: "need you", ask: "What’s happening right now?", count: (d) => d.needsYou.length },
+  { icon: GitPullRequest, mark: "text-warning", label: "to review", ask: "What needs my review?", count: (d) => d.review.length },
+  { icon: CircleX, mark: "text-danger-ink", label: "stuck", ask: "What’s stuck, and why?", count: (d) => d.stuck.length },
+  { icon: GitMerge, mark: "text-success", label: "merged this week", ask: "What merged this week?", count: (d) => d.merged.length },
+];
 
 /** The empty state: the PM over a soft glow, a greeting, three things to start with. */
 function Welcome({ data, onAsk }: { data: AskData; onAsk: (q: string) => void }) {
@@ -70,24 +80,30 @@ function Welcome({ data, onAsk }: { data: AskData; onAsk: (q: string) => void })
             onClick={() => onAsk(s.ask)}
             className="flex flex-col rounded-[18px] bg-white p-4 text-left shadow-[0_1px_2px_rgb(0_0_0/0.04),0_6px_20px_rgb(0_0_0/0.05)] ring-1 ring-black/[0.04] transition-[transform,box-shadow] duration-[160ms] hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgb(0_0_0/0.04),0_12px_28px_rgb(0_0_0/0.08)] motion-reduce:hover:translate-y-0"
           >
-            <BotAvatar id={s.bot} size={40} bare className="-ml-1" />
+            <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-[12px] bg-[#F4F4F5] text-[var(--tx)]">
+              <s.icon size={20} strokeWidth={1.75} />
+            </span>
             <span className="mt-6 text-[14px] leading-5 font-semibold text-[var(--tx)]">{s.title}</span>
             <span className="mt-1 text-[13px] leading-[18px] text-pretty text-[var(--tx2)]">{s.text}</span>
           </button>
         ))}
       </div>
-      <div className="mt-4 flex flex-wrap justify-center gap-1.5">
-        {MORE.map((q) => (
-          <button
-            key={q}
-            type="button"
-            onClick={() => onAsk(q)}
-            className="h-8 rounded-full px-3 text-[13px] leading-[18px] text-[var(--tx2)] transition-colors hover:bg-white hover:text-[var(--tx)]"
-          >
-            {q}
-          </button>
+      <ul aria-label="Where things stand" className="mt-4 flex list-none flex-wrap justify-center gap-1.5">
+        {COUNTS.filter((c) => c.count(data) > 0).map((c) => (
+          <li key={c.label}>
+            <button
+              type="button"
+              onClick={() => onAsk(c.ask)}
+              title={c.ask}
+              className="inline-flex h-7 items-center gap-1.5 rounded-full bg-white pr-2.5 pl-2 text-[12px] leading-4 text-[var(--tx2)] ring-1 ring-black/[0.06] transition-[color,box-shadow] duration-[120ms] hover:text-[var(--tx)] hover:ring-black/[0.12]"
+            >
+              <c.icon aria-hidden="true" size={13} strokeWidth={2} className={c.mark} />
+              <span className="font-semibold text-[var(--tx)] tabular-nums">{c.count(data)}</span>
+              {c.label}
+            </button>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }
@@ -105,9 +121,13 @@ function filesNote(files: Files): Turn {
   };
 }
 
+// The panel beside the chat (past chats by day, and the team) is hidden for now (Himalay, 16 Dec): the chat takes
+// the whole width, and past chats open from the clock icon at the top, next to New chat. Set to true to bring it back.
+const SHOW_PANEL = false;
+
 /**
- * Ask PM (demo): the one place to ask what's happening. The bots answer for themselves, the PM routes new work,
- * and the panel beside the chat keeps every past chat and shows the bots at work.
+ * Ask PM (demo): the one place to ask what's happening. The bots answer for themselves and the PM routes new work.
+ * New chat and every past chat sit at the top.
  */
 export function AskPM({
   data,
@@ -235,7 +255,7 @@ export function AskPM({
   );
   const ask = useCallback((q: string) => send(q), [send]);
 
-  // Arriving from a bot in the sidebar (/ask?about=developer): ask it what it's doing, once, and tidy the URL.
+  // Arriving from a bot in the sidebar (/dashboard?about=developer): ask it what it's doing, once, and tidy the URL.
   const arrived = useRef(false);
   useEffect(() => {
     if (arrived.current) return;
@@ -330,43 +350,21 @@ export function AskPM({
           aria-label="Ask PM"
           className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-[24px] bg-white/85 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_rgb(0_0_0/0.05)] ring-1 ring-black/[0.04] backdrop-blur-xl"
         >
-          {/* Which chat this is. On narrow screens, where the panel is hidden, past chats and New chat live here. */}
-          {(messages.length > 0 || chats.length > 0) && (
-            <div className={`flex h-12 flex-none items-center gap-2 px-5 ${messages.length ? "" : "lg:hidden"}`}>
-              <p className="min-w-0 flex-1 truncate text-[14px] leading-5 font-medium text-[var(--tx)]" title={title}>
-                {title}
-              </p>
-              <DropdownMenu.Root>
-                <DropdownMenu.Trigger
-                  aria-label="Past chats"
-                  title="Past chats"
-                  className="inline-flex size-8 items-center justify-center rounded-full text-[var(--tx2)] transition-colors hover:bg-[#F4F4F5] hover:text-[var(--tx)] lg:hidden"
-                >
-                  <History aria-hidden="true" size={16} strokeWidth={1.75} />
-                </DropdownMenu.Trigger>
-                <DropdownMenu.Portal>
-                  <DropdownMenu.Content align="end" sideOffset={6} className={`${MENU_CONTENT} w-72`}>
-                    {chats.slice(0, 12).map((c) => (
-                      <DropdownMenu.Item key={c.id} className={`${MENU_ITEM} h-10`} onSelect={() => openChat(c)}>
-                        <span className="truncate">{c.title}</span>
-                      </DropdownMenu.Item>
-                    ))}
-                  </DropdownMenu.Content>
-                </DropdownMenu.Portal>
-              </DropdownMenu.Root>
-              {messages.length > 0 && (
-                <button
-                  type="button"
-                  onClick={reset}
-                  aria-label="New chat"
-                  title="New chat"
-                  className="inline-flex size-8 items-center justify-center rounded-full text-[var(--tx2)] transition-colors hover:bg-[#F4F4F5] hover:text-[var(--tx)] lg:hidden"
-                >
-                  <SquarePen aria-hidden="true" size={16} strokeWidth={1.75} />
-                </button>
-              )}
-            </div>
-          )}
+          {/* Which chat this is, then New chat and every past chat (the clock), at every width. */}
+          <div className="flex h-14 flex-none items-center gap-2 px-5">
+            <p className="min-w-0 flex-1 truncate text-[14px] leading-5 font-medium text-[var(--tx)]" title={title}>
+              {title}
+            </p>
+            <button
+              type="button"
+              onClick={reset}
+              className="inline-flex h-8 flex-none items-center gap-1.5 rounded-lg bg-field px-3 text-[14px] leading-5 font-medium text-[var(--tx)] transition-colors duration-[120ms] hover:bg-field-hover active:translate-y-px"
+            >
+              <SquarePen aria-hidden="true" size={16} strokeWidth={1.75} />
+              New chat
+            </button>
+            <ChatsMenu chats={chats} currentId={chatId} onOpen={openChat} onDelete={removeChat} />
+          </div>
 
           <div className="relative min-h-0 flex-1">
             <div ref={scroller} onScroll={onScroll} className="h-full overflow-y-auto">
@@ -425,16 +423,18 @@ export function AskPM({
           </div>
         </section>
 
-        <AskPanel
-          chats={chats}
-          currentId={chatId}
-          onOpenChat={openChat}
-          onDeleteChat={removeChat}
-          activity={activity}
-          onAskAbout={(id) => window.location.assign(id === "pm" ? "/ask" : `/ask/${id}`)}
-          currentBot={bot}
-          onNewChat={reset}
-        />
+        {SHOW_PANEL && (
+          <AskPanel
+            chats={chats}
+            currentId={chatId}
+            onOpenChat={openChat}
+            onDeleteChat={removeChat}
+            activity={activity}
+            onAskAbout={(id) => window.location.assign(id === "pm" ? "/dashboard" : `/ask/${id}`)}
+            currentBot={bot}
+            onNewChat={reset}
+          />
+        )}
       </div>
 
       <p className="sr-only" aria-live="polite">

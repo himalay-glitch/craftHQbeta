@@ -3,9 +3,9 @@ import { AnimatePresence } from "framer-motion";
 import { Tooltip } from "radix-ui";
 import { Plus } from "lucide-react";
 import { ConnectAccountsModal } from "@/components/connect-accounts";
-import type { DashboardData, DashboardStateOverride, NeedKind, Story, StoryStatus } from "@/types/dashboard";
+import type { DashboardData, DashboardStateOverride, NeedKind, Story } from "@/types/dashboard";
 import { BTN_PRIMARY } from "./classes";
-import { clearStoryParam, NEEDS, readStoryParam, sortQueue, storyRef, URL_EVENT, writeStoryParam, type SortMode } from "./format";
+import { clearStoryParam, NEEDS, sortQueue, storyRef, writeStoryParam, type SortMode } from "./format";
 import { ActivityPanel, type DetailsTab } from "./ActivityPanel";
 import { DashboardSkeleton } from "./DashboardSkeleton";
 import { FilterPill, type FilterOption } from "./FilterPill";
@@ -16,6 +16,8 @@ import { QueueTable } from "./QueueTable";
 import { SetupBanner } from "./SetupBanner";
 import { useConnectionSetup } from "./setup";
 import { StoryPanel, type StoryAction } from "./StoryPanel";
+import { storyOutcome } from "./storyActions";
+import { useIsWide, useUrlStory } from "./urlState";
 import { SummaryCards } from "./SummaryCards";
 import { Toast, type ToastMessage } from "./Toast";
 
@@ -34,28 +36,6 @@ function useStateOverride(): DashboardStateOverride {
   );
 }
 
-function subscribeUrl(onChange: () => void) {
-  window.addEventListener("popstate", onChange);
-  window.addEventListener(URL_EVENT, onChange);
-  return () => {
-    window.removeEventListener("popstate", onChange);
-    window.removeEventListener(URL_EVENT, onChange);
-  };
-}
-const useUrlStory = () => useSyncExternalStore(subscribeUrl, () => readStoryParam(window.location.search), () => null);
-
-const WIDE = "(min-width: 1024px)";
-function useIsWide() {
-  return useSyncExternalStore(
-    (onChange) => {
-      const mq = window.matchMedia(WIDE);
-      mq.addEventListener("change", onChange);
-      return () => mq.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(WIDE).matches,
-    () => true,
-  );
-}
 
 const visibleStoryButton = (id: number) =>
   Array.from(document.querySelectorAll<HTMLElement>(`[data-story="${id}"]`)).find((el) => el.offsetParent !== null);
@@ -200,50 +180,10 @@ export function Dashboard({ data }: { data: DashboardData }) {
 
   // ---- Acting on a story ----
   const act = (story: Story, action: StoryAction) => {
-    const ref = storyRef(story.id);
-    let status: StoryStatus;
-    let message: string;
-    switch (action.type) {
-      case "accept":
-        status = "done";
-        message = `${ref} accepted and moved to Done.`;
-        break;
-      case "approve":
-        status = "approved";
-        message = `${ref} approved. The agent starts building within a minute.`;
-        break;
-      case "defaults":
-        status = "approved";
-        message = `Defaults kept for ${ref}, and it’s approved.`;
-        break;
-      case "restart":
-        status = "in_progress";
-        message = `Restarting ${ref}. It’s back with the agent.`;
-        break;
-      case "plan":
-        status = "planning";
-        message = `${ref} moved to Planning.`;
-        break;
-      case "cancel":
-        status = "cancelled";
-        message = `${ref} cancelled.`;
-        break;
-      case "note":
-        if (action.intent === "changes") {
-          status = "approved";
-          message = `Changes sent. ${ref} is back with the agent.`;
-        } else if (action.intent === "question") {
-          status = "planning";
-          message = `Question sent. The agent replies on ${ref}.`;
-        } else if (story.need === "stuck") {
-          // A note doesn't unstick anything on its own; the story stays on the list.
-          showToast(`Note sent on ${ref}.`);
-          return;
-        } else {
-          status = "planning";
-          message = `Note sent. The agent picks up ${ref}.`;
-        }
-        break;
+    const { status, message } = storyOutcome(story, action);
+    if (!status) {
+      showToast(message);
+      return;
     }
 
     const index = visible.findIndex((s) => s.id === story.id);

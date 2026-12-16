@@ -1,12 +1,13 @@
 ---
 import AppLayout from "@/layouts/AppLayout.astro";
-import { Dashboard } from "@/components/dashboard/Dashboard";
+import { PMHome } from "@/components/dashboard/PMHome";
+import { askData, askSearch, askViewer } from "@/components/ask/askData";
 import { dashboardData } from "./_sample-data";
 
-// The top bar's search gets a slim list; it's a separate island and can't share the dashboard's state.
-const search = dashboardData.stories.map(({ id, title, status }) => ({ id, title, status }));
+// The dashboard is the PM chat (Himalay, 16 Dec): ask the PM what's happening, and it brings in the right agent.
+// The stories go along for the story panel, which still opens here from ?story=hq-21.
 ---
 
-<AppLayout title="Dashboard · CraftHQ" viewer={dashboardData.viewer} search={search}>
-  <Dashboard client:load data={dashboardData} />
+<AppLayout title="Chats · CraftHQ" viewer={askViewer} search={askSearch}>
+  <PMHome client:load data={askData} stories={dashboardData.stories} />
 </AppLayout>
