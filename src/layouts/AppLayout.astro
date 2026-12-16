@@ -33,10 +33,10 @@ const { title, viewer, search, project = dashboardData.project } = Astro.props;
   {/* The canvas behind the sheet's corner is white, the sidebar's colour (Shubham, 26 Nov: the sidebar went white, the
       top bar stays grey), so the curve is cut out beside the sidebar and the top bar stays one straight band. Utilities,
       not the `.page` class: that class isn't in a CSS layer and would beat the `lg:` one. */}
-  <div class:list={[tokens.tokens, "min-h-dvh bg-[var(--page)] text-[var(--tx)] lg:bg-white"]}>
+  <div class:list={[tokens.tokens, "min-h-dvh bg-[var(--page)] text-[var(--tx)] lg:bg-[var(--frame)]"]}>
     <a
       href="#main"
-      class="sr-only z-50 rounded-full bg-white px-4 py-2 text-[14px] font-medium ring-1 ring-black/[0.08] focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      class="sr-only z-50 rounded-full bg-card px-4 py-2 text-[14px] font-medium ring-1 ring-[var(--ring)] focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
     >
       Skip to content
     </a>
@@ -46,7 +46,7 @@ const { title, viewer, search, project = dashboardData.project } = Astro.props;
       <Sidebar client:idle current={Astro.url.pathname} />
       {/* `overflow-clip` (not hidden) rounds what the page paints without making a scroll box, so sticky parts still stick. */}
       {/* 40 px = the cards' 24 px corner + the 16 px gap around them, so the two curves run parallel (concentric). */}
-      <div class="min-w-0 flex-1 lg:overflow-clip lg:rounded-tl-[40px] lg:bg-[var(--page)] lg:ring-1 lg:ring-black/[0.08]">
+      <div class="min-w-0 flex-1 lg:overflow-clip lg:rounded-tl-[40px] lg:bg-[var(--page)] lg:ring-1 lg:ring-[var(--ring)]">
         <slot />
       </div>
     </div>

@@ -21,7 +21,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** A message from the PM. `wait` is the bot working while you wait for it. */
-const pm = (blocks: Block[], delay = 700, more: Pick<Turn, "wait" | "status"> = {}): Turn => ({ from: "pm", delay, blocks, ...more });
+const pm = (blocks: Block[], delay = 700, more: Pick<Turn, "wait"> = {}): Turn => ({ from: "pm", delay, blocks, ...more });
 
 const FIX = /\bfix\b/i;
 const DESIGN = /\b(design|sketch|mock ?up|screens?|layout|ui|wireframe|look)\b/i;
@@ -176,7 +176,6 @@ function stuck(d: AskData): Turn[] {
         { kind: "handoff", to: "debugger", task: `Get hq-${first.id} running again`, story: first.id },
       ],
       700,
-      { status: { bot: "debugger", now: `Retrying hq-${first.id}`, working: true } },
     ),
     pm(
       [
@@ -193,7 +192,7 @@ function stuck(d: AskData): Turn[] {
         { kind: "stories", items: [{ ...first, status: "building", detail: "Preview restarting" }] },
       ],
       1600,
-      { wait: "debugger", status: { bot: "debugger", now: `Restarting hq-${first.id}`, working: true } },
+      { wait: "debugger" },
     ),
   ];
 }
@@ -207,7 +206,6 @@ function check(d: AskData): Turn[] {
         { kind: "handoff", to: "tester", task: `Check hq-${story.id} again`, story: story.id },
       ],
       700,
-      { status: { bot: "tester", now: `Checking hq-${story.id}`, working: true } },
     ),
     pm(
       [
@@ -231,7 +229,7 @@ function check(d: AskData): Turn[] {
         },
       ],
       2200,
-      { wait: "tester", status: { bot: "tester", now: `Checked hq-${story.id} · 1 to fix`, working: false } },
+      { wait: "tester" },
     ),
   ];
 }
@@ -245,7 +243,6 @@ function design(d: AskData, q: string): Turn[] {
         { kind: "handoff", to: "designer", task: `Sketch the ${what}` },
       ],
       700,
-      { status: { bot: "designer", now: `Sketching the ${what}`, working: true } },
     ),
     pm(
       [
@@ -269,7 +266,7 @@ function design(d: AskData, q: string): Turn[] {
         },
       ],
       2400,
-      { wait: "designer", status: { bot: "designer", now: "Sent three directions", working: false } },
+      { wait: "designer" },
     ),
   ];
 }
@@ -304,7 +301,6 @@ function build(d: AskData, q: string): Turn[] {
         { kind: "handoff", to: "developer", task: `Build hq-${story.id}` },
       ],
       700,
-      { status: { bot: "developer", now: `Building hq-${story.id}`, working: true } },
     ),
     pm(
       [
@@ -326,7 +322,6 @@ function fix(d: AskData): Turn[] {
         { kind: "handoff", to: "developer", task: `Fix the date on hq-${story.id}`, story: story.id },
       ],
       700,
-      { status: { bot: "developer", now: `Fixing hq-${story.id}`, working: true } },
     ),
     pm(
       [
@@ -348,55 +343,4 @@ function topicOf(q: string, verbs: string[]) {
     if (t) return t.length <= 60 && !/^(it|this|that)\b/i.test(t) ? t : "";
   }
   return "";
-}
-
-// ---------- A bot's page (/ask/developer …): its workbench, with the PM answering ----------
-// himalay's bot pages meet Shubham's rule here: you only talk to the PM (25 Nov). On a bot's page, a question that
-// doesn't name another bot is about that bot: the PM says what it's doing, explains its job, or hands it the work.
-
-/** Each bot's quick asks, under its workbench. */
-export const BOT_ASKS: Record<Exclude<BotId, "pm">, string[]> = {
-  developer: ["What are you building?", "Show me the preview", "Build dark mode", "Fix the Android date bug"],
-  designer: ["What are you sketching?", "Show me your sketches", "Design a settings page", "Sketch the onboarding flow"],
-  tester: ["What are you testing?", "Check hq-43 again", "What failed this week?", "What’s ready to review?"],
-  debugger: ["What are you fixing?", "What’s broken?", "Why did hq-21 fail?", "What did you fix this week?"],
-};
-
-/** First-time quick asks, for a bot with nothing on yet (?state=new). */
-export const BOT_FIRST_ASKS: Record<Exclude<BotId, "pm">, string[]> = {
-  developer: ["What can you do?", "Build check-in reminders", "How do you work with the Tester?"],
-  designer: ["What can you do?", "Design a settings page", "Sketch an onboarding flow"],
-  tester: ["What can you do?", "What do you check?", "How do I review a story?"],
-  debugger: ["What can you do?", "What do you do when a build fails?", "How do I know something’s stuck?"],
-};
-
-const ASKING_STATUS = /\b(what are you|doing|working on|up to|busy)\b/i;
-const INTRO = /\b(what can you do|who are you|how do you|what do you (check|do)|how do i)\b/i;
-
-/** The PM on a bot's job, for "What can you do?" on its page. */
-const JOB: Record<Exclude<BotId, "pm">, string> = {
-  developer:
-    "Developer writes the code. Tell me what you need and I hand it over: Developer makes the change, runs the tests and opens a pull request. Tester tests it on web and phones before it reaches you, and Debugger steps in if a build fails.",
-  designer:
-    "Designer sketches screens and flows. Tell me what you need and I’ll bring you a few directions to pick from; the one you pick becomes a story for Developer.",
-  tester:
-    "Tester tests every change against what the story asked for, on web, Android and iOS. When everything passes, I bring it to you: open it, try it, then accept it or ask for changes.",
-  debugger:
-    "Debugger picks up anything that fails: a preview that won’t start, a check that breaks, a stuck build. It retries, fixes what it can, and I tell you what it found.",
-};
-
-/**
- * Who answers on a bot's page: always the PM (Shubham, 25 Nov). A question that doesn't name another bot is about
- * this one, so "What are you building?" on Developer's page gets the PM's word on what Developer is building, and "Build
- * dark mode" goes to Developer through the PM.
- */
-export function answerAs(bot: BotId, question: string, d: AskData, fresh = false): Turn[] {
-  const q = question.trim();
-  if (bot === "pm" || named(q)) return answer(q, d);
-  const name = bot.charAt(0).toUpperCase() + bot.slice(1);
-  if (INTRO.test(q)) return [pm([{ kind: "text", text: JOB[bot] }, { kind: "suggest", items: BOT_FIRST_ASKS[bot].filter((a) => !INTRO.test(a)) }])];
-  if (fresh && ASKING_STATUS.test(q)) {
-    return [pm([{ kind: "text", text: `${name} has nothing on yet. Tell me what you need and I’ll hand it over.` }, { kind: "suggest", items: BOT_FIRST_ASKS[bot] }])];
-  }
-  return answer(`@${name} ${q}`, d);
 }

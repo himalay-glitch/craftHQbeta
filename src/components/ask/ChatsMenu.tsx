@@ -2,7 +2,33 @@ import { useRef, useState } from "react";
 import { History, Search, Trash2 } from "lucide-react";
 import { Popover } from "radix-ui";
 import { MENU_CONTENT } from "@/components/dashboard/classes";
-import { ago, lastLine, touched, type ListedChat } from "./AskPanel";
+import type { ChatMessage, SavedChat } from "@/types/ask";
+
+/** "just now", "12m ago", "3h ago", "Yesterday", "3 days ago": when a chat was last touched. */
+export function ago(ms: number) {
+  const m = Math.floor(ms / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  return h < 48 ? "Yesterday" : `${Math.floor(h / 24)} days ago`;
+}
+
+/** The last thing the PM said in a chat, for the line under its title. */
+export function lastLine(messages: ChatMessage[]) {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (m.from === "me") continue;
+    const text = m.blocks.find((b) => b.kind === "text");
+    if (text && text.kind === "text") return text.text;
+  }
+  return "";
+}
+
+export type ListedChat = SavedChat & { agoMinutes?: number };
+
+/** When a chat was last touched: stored chats carry a time, the examples an age. */
+export const touched = (c: ListedChat, now: number) => c.updatedAt || now - (c.agoMinutes ?? 0) * 60000;
 
 /**
  * Every past chat, from the clock icon at the top of the chat, next to New chat (Himalay, 16 Dec: no panel beside the
@@ -57,7 +83,7 @@ export function ChatsMenu({
           aria-label="Your chats"
           className={`${MENU_CONTENT} flex max-h-[min(460px,var(--radix-popover-content-available-height))] w-80 flex-col py-0`}
         >
-          <label className="m-2 flex h-9 flex-none items-center gap-2 rounded-lg bg-field px-3 focus-within:bg-white focus-within:ring-1 focus-within:ring-[var(--ctl)]">
+          <label className="m-2 flex h-9 flex-none items-center gap-2 rounded-lg bg-field px-3 focus-within:bg-[var(--field-bg-focus)] focus-within:ring-1 focus-within:ring-[var(--ctl)]">
             <Search aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none text-[var(--tx2)]" />
             <span className="sr-only">Search chats</span>
             <input

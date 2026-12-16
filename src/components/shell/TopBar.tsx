@@ -7,6 +7,7 @@ import { Notifications } from "@/components/notifications";
 import { AvatarMenu } from "./AvatarMenu";
 import { NAV, currentPath, isCurrent } from "./nav";
 import { SearchBox } from "./SearchBox";
+import { ThemeToggle } from "./ThemeSwitch";
 
 interface TopBarProps {
   viewer: Viewer;
@@ -29,7 +30,7 @@ export function TopBar({ viewer, search, current, project }: TopBarProps) {
     <Tooltip.Provider delayDuration={400}>
       {/* White, like the sidebar (Shubham, 26 Nov): one white frame around the tinted page. Below 1024 px, where pages are
           white too, a hairline keeps it apart from the page. */}
-      <header className="sticky top-0 z-40 h-[var(--bar-h)] bg-white max-lg:border-b max-lg:border-[var(--line)]">
+      <header className="sticky top-0 z-40 h-[var(--bar-h)] bg-[var(--frame)] max-lg:border-b max-lg:border-[var(--line)]">
         <div className="flex h-full items-center gap-2 px-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
           <div className="flex min-w-0 items-center gap-1">
             <DropdownMenu.Root modal={false}>
@@ -59,12 +60,12 @@ export function TopBar({ viewer, search, current, project }: TopBarProps) {
                 width={68}
                 height={24}
                 alt="CraftHQ"
-                className="block h-6 w-auto"
+                className="block h-6 w-auto [html[data-theme=dark]_&]:[filter:invert(1)_hue-rotate(180deg)]"
               />
             </a>
             {project && (
               <>
-                <span aria-hidden="true" className="mx-2.5 h-4 w-px flex-none bg-black/[0.12]" />
+                <span aria-hidden="true" className="mx-2.5 h-4 w-px flex-none bg-border-strong" />
                 <span className="min-w-0 truncate text-[14px] leading-5 font-medium text-[var(--tx)]">{project}</span>
               </>
             )}
@@ -77,6 +78,7 @@ export function TopBar({ viewer, search, current, project }: TopBarProps) {
           <div className="flex items-center justify-end gap-2">
             {/* Manual | Auto: how your stories run (Shubham, 30 Nov). */}
             <ModeSwitch />
+            <ThemeToggle />
             <Notifications />
             <AvatarMenu viewer={viewer} />
           </div>

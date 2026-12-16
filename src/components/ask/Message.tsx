@@ -23,7 +23,7 @@ function Linked({ text }: { text: string }) {
     <>
       {parts.map((p, i) =>
         /^hq-\d+$/.test(p) ? (
-          <a key={i} href={`/dashboard?story=${p}`} className="font-medium text-[var(--cta)] underline-offset-2 hover:underline">
+          <a key={i} href={`/dashboard?story=${p}`} className="font-medium text-[var(--cta-text)] underline-offset-2 hover:underline">
             {p}
           </a>
         ) : (
@@ -38,7 +38,7 @@ function FileChips({ files }: { files: { name: string; size: number }[] }) {
   return (
     <ul className="flex list-none flex-wrap justify-end gap-1.5">
       {files.map((f) => (
-        <li key={f.name} className="inline-flex max-w-[240px] items-center gap-1.5 rounded-[10px] border border-[var(--card-line)] bg-white px-2.5 py-1.5 text-[12px] leading-4">
+        <li key={f.name} className="inline-flex max-w-[240px] items-center gap-1.5 rounded-[10px] border border-[var(--card-line)] bg-card px-2.5 py-1.5 text-[12px] leading-4">
           <FileText aria-hidden="true" size={14} strokeWidth={1.75} className="flex-none text-[var(--tx2)]" />
           <span className="truncate text-[var(--tx)]">{f.name}</span>
           <span className="flex-none text-[var(--tx2)] tabular-nums">{formatSize(f.size)}</span>
@@ -56,7 +56,7 @@ export function UserMessage({ message }: { message: ChatMessage }) {
     <div className={`flex flex-col items-end gap-1.5 ${styles.rise}`}>
       {message.files && message.files.length > 0 && <FileChips files={message.files} />}
       {text && (
-        <p title={time(message.at)} className="max-w-[80%] rounded-[20px] bg-[#F2F2F4] px-4 py-2.5 text-[15px] leading-6 whitespace-pre-wrap text-[var(--tx)]">
+        <p title={time(message.at)} className="max-w-[80%] rounded-[20px] bg-[var(--fill-4)] px-4 py-2.5 text-[15px] leading-6 whitespace-pre-wrap text-[var(--tx)]">
           {text}
         </p>
       )}
@@ -74,7 +74,7 @@ function Actions({ text, always }: { text: string; always: boolean }) {
     return () => window.clearTimeout(t);
   }, [copied]);
   const BTN =
-    "inline-flex size-7 items-center justify-center rounded-full text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-black/5 hover:text-[var(--tx)]";
+    "inline-flex size-7 items-center justify-center rounded-full text-[var(--tx2)] transition-colors duration-[120ms] hover:bg-hover hover:text-[var(--tx)]";
   return (
     <div
       className={`mt-2 -ml-1.5 flex items-center gap-0.5 transition-opacity duration-[120ms] focus-within:opacity-100 ${always ? "opacity-100" : "opacity-0 group-hover/msg:opacity-100"}`}
@@ -182,7 +182,7 @@ export function Thinking({ from, wait }: { from: BotId; wait?: BotId }): ReactNo
   return (
     <div className={`flex items-center gap-3 ${styles.rise}`} role="status">
       <BotAvatar id={from} size={30} />
-      <span className="inline-flex h-8 items-center gap-2 rounded-full bg-[#F4F4F5] pr-3.5 pl-3 text-[13px] leading-[18px] text-[var(--tx2)]">
+      <span className="inline-flex h-8 items-center gap-2 rounded-full bg-[var(--fill-3)] pr-3.5 pl-3 text-[13px] leading-[18px] text-[var(--tx2)]">
         {wait ? (
           <BotAvatar id={wait} size={18} className="-ml-1" />
         ) : (
